@@ -78,6 +78,8 @@ E veya H girin. Bütçede virgül veya nokta kullanılabilir. Başlangıç biti�
 önce olmalıdır. Kontenjan 1–120, etkinlik maliyeti 0–50.000 TL aralığındadır.
 
 4. Öneriler, kayıtlar ve sınırlar
+
+Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır.
 ---------------------------------
 Grup bütçesi, tanımlı kişi başı üst sınırların en küçüğüdür. Tarihli öneriler
 bütçe, müsaitlik ve kapasite denetiminden geçer. Uyum hesabı ilgi %45,
@@ -112,7 +114,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-20.12.2026 temiz derleme sonucu 34 test geçti, hata ve atlanan test yok.
+21.12.2026 temiz derleme sonucu 37 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için

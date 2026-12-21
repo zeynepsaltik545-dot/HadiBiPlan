@@ -1,6 +1,8 @@
 # HadiBiPlan • Ek isteklerin doğrulanması
 
-21 Aralık 2026 • Mevcut durum denetimi
+21 Aralık 2026 • Yetki düzeltmesi öncesindeki denetim
+
+**Güncelleme** — Aşağıdaki yönetici izni bulguları düzeltildi. Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır. Temiz derlemede 37 test geçti. Konsolda iki izin kapalıyken iki işlem de reddedildi.
 
 Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test geçti, başarısız, hatalı ve atlanan test sayıları sıfır. Ana kaynaklar ve gerçek veri dosyaları değiştirilmedi. T kodları [proje raporunun test dizinine](PROJE_DOKUMANTASYONU.md#test-kanıtları) aittir. “Ek deney” ifadesi geçici kopyada çalıştırılan, 34 teste dahil olmayan kontrolleri belirtir.
 
