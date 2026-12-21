@@ -153,7 +153,7 @@ classDiagram
 
 Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama ve Raporlama Kuralları* belgesinin 1–12. bölümleri esas alındı. Sunum ve teslimde ayrı *Dönem Projesi Teslim ve Sunum Kılavuzu* esas alındı. Bölüm 14 puanları ölçüt ağırlığıdır. Not tahmini yapılmadı.
 
-**Temiz derleme geçti.** JDK 17 ile `mvn -o clean test` önce target dizinini temizledi. 41 ana kaynak ve 1 test kaynağı derlendi. 37 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T37 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
+**Temiz derleme geçti.** JDK 17 ile `mvn -o clean test` önce target dizinini temizledi. 41 ana kaynak ve 1 test kaynağı derlendi. 39 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T39 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
@@ -164,7 +164,7 @@ Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama
 | 1.2 | 4+ anlamlı paket, ana sınıf app içinde ve import kullanımı | app.Main · model, interfaces, service, repository, util, exception. Main sınıfı servisleri import eder. | Geçti · K, T31, T32 |
 | 1.2 | private ve public | Etkinlik.id özel, getId() açık. VeriYonetimi yapıcısı özel, getInstance() açık. | Geçti · K, T19, T32 |
 | 1.2 | protected ve paket içi erişim gerekçesi | Etkinlik.sureDakikaHesapla() alt türlerin süre hesabını paylaşır. AcikHavaEtkinligi.ozelDetayOzeti() çağırır. EtkinlikDeposu.degistir() yalnız repository içinde çağrılır. Servis bu sayede VeriYonetimi.etkinlikGuncelle() doğrulamasını atlayamaz. | Geçti · K, T23, T28, T30 |
-| 1.3 | Dosya, adlandırma ve açıklamalar | Her dış tür kendi dosyasında. Örnekler GrupService, grupOlustur, TOPLAM_HAFTA. Ana ve test kaynaklarında iç türler dahil 47 adlandırılmış tür, 514 metot ve yapıcı tarandı. Eksik Javadoc sayısı 0. | Geçti · K, J |
+| 1.3 | Dosya, adlandırma ve açıklamalar | Her dış tür kendi dosyasında. Örnekler GrupService, grupOlustur, TOPLAM_HAFTA. Ana ve test kaynaklarında iç türler dahil 47 adlandırılmış tür, 517 metot ve yapıcı tarandı. Eksik Javadoc sayısı 0. | Geçti · K, J |
 | 1.3 | Derleme, çalışma ve README | pom.xml Java 17. README.txt Maven ve JDK komutlarını içerir. Main.main() iki ayrı JVM'de çalıştı. | Geçti · Temiz derleme, T31 |
 | 2.1 | Sekiz primitive | Etkinlik.kontenjan byte, SinemaEtkinligi.filmSuresiDakika short, MeydanOkumaService.TOPLAM_HAFTA int, HatirlatmaService.VARSAYILAN_ARALIK_MS long, OneriService.AGIRLIK_ILGI float, Etkinlik.kisiBasiMaliyet double, StandartUye.bildirimTercihi char, Kullanici.aktif boolean. | Geçti · K, T22, T23, T31 |
 | 2.1 | En az üç wrapper | GrupUyesi.getMaksButce() Double, Oylama.oySayilariniHesapla() Integer, VeriYonetimi.etkinlikleriYukle() Boolean, Byte ve Short dönüşümleri. | Geçti · K, T22, T31 |
@@ -230,12 +230,16 @@ Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama
 
 `GirdiYardimcisi.metinOku()` boş satır ile giriş akışının sonunu ayırır. Akış bittiyse yeni satır okumaz. `Main.main()` bu durumu `EOFException` ile karşılar ve `finally` içinde hatırlatma görevini durdurur. T33 dosya sonunu, T34 ise menü ve yarım kalan form girişlerini denetler.
 
-JDK 17 derleyici ağacında sınıf adları için PascalCase, metot ve değişken adları için camelCase, uygulama sabitleri ve enum değerleri için BÜYÜK_HARF denetlendi. Java nesne serileştirmesinin özel alan adı `serialVersionUID` dört hata sınıfında aynen korundu. 47 adlandırılmış tür ve 514 metot veya yapıcıda Javadoc bulundu. Bu tarama yorumların varlığını ölçer.
+JDK 17 derleyici ağacında sınıf adları için PascalCase, metot ve değişken adları için camelCase, uygulama sabitleri ve enum değerleri için BÜYÜK_HARF denetlendi. Java nesne serileştirmesinin özel alan adı `serialVersionUID` dört hata sınıfında aynen korundu. 47 adlandırılmış tür ve 517 metot veya yapıcıda Javadoc bulundu. Bu tarama yorumların varlığını ölçer.
 
 
 ### Yönetici izinleri
 
 Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır.
+
+### Oylamada bütçe
+
+Öneri ve oylamada kişi başı sınır, üyelerin bildirdiği en düşük bütçedir. Bütçe yoksa sınır uygulanmaz. Sınıra eşit maliyet kabul edilir. Aday listesi, oylama açılışı, oy kullanımı ve ilk kazanan seçimi güncel sınırı kullanır. Tek lider sınırı aşarsa oylama kazanan seçilmeden kapanır.
 
 ### Test kanıtları
 
@@ -280,6 +284,8 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T35 | uyeYonetimIzniKapaliykenKayitDegismez() | Üye yönetimi kapalıyken kayıtlar korunur | Geçti |
 | T36 | etkinlikIzniKapaliykenIkiYolDaEngellenir() | Doğrudan ve şablondan oluşturma engellenir | Geçti |
 | T37 | gecersizYoneticiIkiIslemiDeEngeller() | Geçersiz yöneticiyle iki işlem de reddedilir | Geçti |
+| T38 | butceDisiAdayOylamayaGiremez() | Ortak plan, en düşük bütçe, sınır eşitliği ve doğrudan kimlik kontrolü | Geçti |
+| T39 | oylamaSirasindaButceDuserseOyVeSecimEngellenir() | Sıfır bütçe, ücretsiz plan ve eski oyla seçim kontrolü | Geçti |
 
 ### Konsol deneyi
 
@@ -320,7 +326,7 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 
 ### Doğrulama ve veri kuralları
 
-- Temiz Maven derlemesinde 37 JUnit testi geçti. Ayrı bir çalışma klasöründe iki açılış ve normal çıkış sonrasında dört şablon korundu.
+- Temiz Maven derlemesinde 39 JUnit testi geçti. Ayrı bir çalışma klasöründe iki açılış ve normal çıkış sonrasında dört şablon korundu.
 - Zaman kesin filtredir. Uygun adayların zaman puanı 100 olur. Gün kısıtında etkinliğin kapsadığı günler kontrol edilir. Günlük saat sınırı varsa ertesi güne taşan planlar elenir.
 - Genel öneriler grup büyüklüğü ve bilinen bütçeyle sınırlıdır. Şablondan grup planı oluştururken güncel maliyet ve kontenjan yeniden kontrol edilir.
 - Oylama adayları gelecekteki planlanmış ortak etkinliklerden ve grubun kendi etkinliklerinden seçilir. Oy ve katılım işlemlerinde kayıtlı üye kimliği kullanılır.

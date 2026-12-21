@@ -787,4 +787,44 @@ public class HadiBiPlanTest {
             assertThrows(SecurityException.class, () -> planla(g.getId()));
         }
     }
+
+    /** En düşük bütçeyi aşan ortak planın kimlikle de oylamaya alınamadığını doğrular. */
+    @Test
+    void butceDisiAdayOylamayaGiremez() throws OylamaException {
+        var g = grupService.grupOlustur("Gezi", "", "Ece");
+        var uye = grupService.uyeEkle(g.getId(), "Ada", false);
+        var bas = LocalDateTime.now().plusDays(3);
+        var ucuz = planla(g.getId());
+        var sinir = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", g.getId(),
+                bas, bas.plusHours(2), 100, "Park", (byte) 5);
+        var pahali = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", null,
+                bas, bas.plusHours(2), 500, "Park", (byte) 5);
+        assertTrue(oylamaService.uygunAdaylar(g.getId()).contains(pahali));
+        grupService.uyeBul(g.getId(), g.getYoneticiId()).setMaksButce(600.0);
+        uye.setMaksButce(100.0);
+        var adaylar = oylamaService.uygunAdaylar(g.getId());
+        assertTrue(adaylar.containsAll(List.of(ucuz, sinir)));
+        assertFalse(adaylar.contains(pahali));
+        assertThrows(OylamaException.class, () -> oylamaService.oylamaOlustur(g.getId(),
+                "Gezi", bas.minusDays(1), List.of(ucuz.getId(), sinir.getId(), pahali.getId())));
+        oylamaService.oylamaOlustur(g.getId(), "Gezi", bas.minusDays(1), List.of(ucuz.getId(), sinir.getId()));
+    }
+
+    /** Bütçe sıfıra düştüğünde eski oyların ücretli planı kazandırmasını önler. */
+    @Test
+    void oylamaSirasindaButceDuserseOyVeSecimEngellenir() throws OylamaException {
+        var g = grupService.grupOlustur("Park", "", "Ece");
+        var uye = grupService.uyeEkle(g.getId(), "Ada", false);
+        var a = planla(g.getId());
+        var bas = LocalDateTime.now().plusDays(3);
+        var b = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-PIKNIK", g.getId(),
+                bas, bas.plusHours(2), 0, "Park", (byte) 5);
+        var o = oylamaService.oylamaOlustur(g.getId(), "Park", bas.minusDays(1), List.of(a.getId(), b.getId()));
+        oylamaService.oyKullan(o.getId(), g.getYoneticiId(), a.getId());
+        uye.setMaksButce(0.0);
+        assertEquals(List.of(b), oylamaService.uygunAdaylar(g.getId()));
+        assertThrows(OylamaException.class, () -> oylamaService.oyKullan(o.getId(), uye.getId(), a.getId()));
+        oylamaService.oylamayiSonuclandir(o.getId());
+        assertNull(o.getSecilenEtkinlikId());
+    }
 }

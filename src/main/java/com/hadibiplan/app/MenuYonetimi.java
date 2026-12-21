@@ -734,7 +734,7 @@ public class MenuYonetimi {
                     boolean oyDegistirme = girdi.evetHayirOku("Üyelerin sonradan oyunu değiştirmesine izin verilsin mi?");
                     List<Etkinlik> adaylar = oylamaService.uygunAdaylar(grupId);
                     if (adaylar.size() < 2) {
-                        System.out.println("[!] Oylama için en az 2 planlanmış etkinlik gereklidir.");
+                        System.out.println("[!] Oylama için grup bütçesine ve oylama koşullarına uyan en az 2 planlanmış etkinlik gereklidir.");
                         return;
                     }
                     KoleksiyonAraclari.etkinlikOzetiYazdir(adaylar);

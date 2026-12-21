@@ -30,13 +30,15 @@ public class OylamaService {
         this.grupService = grupService;
     }
 
-    /** Gelecekteki ortak ve gruba ait planları oylamaya sunar. */
+    /** Grup bütçesine uyan gelecekteki ortak ve gruba ait planları oylamaya sunar. */
     public List<com.hadibiplan.model.Etkinlik> uygunAdaylar(String grupId) {
         LocalDateTime simdi = LocalDateTime.now();
+        Double sinir = GrupService.ortakButceSiniri(grupService.grupUyeleriniGetir(grupId));
         return veri.getEtkinlikDeposu().tumunuGetir().stream()
                 .filter(e -> !e.isSablonMu() && e.getDurum() == com.hadibiplan.model.EtkinlikDurumu.PLANLANDI)
                 .filter(e -> e.getBaslangicZamani() != null && e.getBaslangicZamani().isAfter(simdi))
                 .filter(e -> e.getGrupId() == null || e.getGrupId().equalsIgnoreCase(grupId))
+                .filter(e -> sinir == null || e.getKisiBasiMaliyet() <= sinir)
                 .sorted().toList();
     }
 
@@ -75,7 +77,7 @@ public class OylamaService {
         Oylama oylama = new Oylama(id, grupId, baslik, bitisTarihi, OylamaDurumu.HAZIR, oyDegistirmeIzni);
         for (String aday : adayEtkinlikIdleri) {
             var etkinlik = uygun.stream().filter(e -> e.getId().equalsIgnoreCase(aday))
-                    .findFirst().orElseThrow(() -> new OylamaException("Geçersiz etkinlik adayı: " + aday));
+                    .findFirst().orElseThrow(() -> new OylamaException("Grup bütçesine veya oylama koşullarına uymayan aday: " + aday));
             oylama.adayEkle(etkinlik.getId());
         }
         // Interface referansı (Oylanabilir) kullanımı
@@ -129,10 +131,8 @@ public class OylamaService {
                     + "). Tekrar oylama veya yönetici kararı önerilir.";
         } else {
             String kazanan = liderler.get(0);
-            var aday = veri.getEtkinlikDeposu().idIleBul(kazanan);
-            if (oylama.getSecilenEtkinlikId() == null && (aday == null
-                    || aday.getDurum() != com.hadibiplan.model.EtkinlikDurumu.PLANLANDI
-                    || !aday.getBaslangicZamani().isAfter(LocalDateTime.now()))) {
+            if (oylama.getSecilenEtkinlikId() == null && uygunAdaylar(oylama.getGrupId()).stream()
+                    .noneMatch(e -> e.getId().equalsIgnoreCase(kazanan))) {
                 mesaj = "Oylama kapatıldı. En çok oy alan etkinlik artık uygun olmadığı için seçilmedi.";
             } else {
                 oylama.setSecilenEtkinlikId(kazanan);

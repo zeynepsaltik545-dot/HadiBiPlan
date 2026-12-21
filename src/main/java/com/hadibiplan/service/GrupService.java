@@ -314,4 +314,10 @@ public class GrupService {
         }
         return uye.getRolAdi();
     }
+
+    /** Öneri ve oylama için bildirilen en düşük kişi başı sınırı, bütçe yoksa null döndürür. */
+    static Double ortakButceSiniri(List<GrupUyesi> uyeler) {
+        return uyeler.stream().map(GrupUyesi::getMaksButce)
+                .filter(java.util.Objects::nonNull).min(Double::compare).orElse(null);
+    }
 }

@@ -39,20 +39,8 @@ public final class OneriService {
     public List<OneriSonucu> akilliOnerilerUret(String grupId) {
         if (grupId != null && grupService.grupBul(grupId) == null) throw new IllegalArgumentException("Grup bulunamadı.");
         List<GrupUyesi> uyeler = (grupId == null) ? new ArrayList<>() : grupService.grupUyeleriniGetir(grupId);
-        boolean herhangiTercihVar = false;
-        Double grupMaksOrtakButce = null;
-
-        for (GrupUyesi u : uyeler) {
-            if (u.tercihGirildiMi()) {
-                herhangiTercihVar = true;
-            }
-            if (u.getMaksButce() != null) {
-                if (grupMaksOrtakButce == null || u.getMaksButce() < grupMaksOrtakButce) {
-                    grupMaksOrtakButce = u.getMaksButce();
-                }
-            }
-        }
-
+        boolean herhangiTercihVar = uyeler.stream().anyMatch(GrupUyesi::tercihGirildiMi);
+        Double grupMaksOrtakButce = GrupService.ortakButceSiniri(uyeler);
         // Durum 1: Henüz hiç tercih girilmemişse 4 varsayılan öneriyi genel olarak göster
         if (!herhangiTercihVar) {
             return genelAlternatifleriOlustur(uyeler.size(), null, "Tercih girilmediği için genel öneri gösteriliyor.");

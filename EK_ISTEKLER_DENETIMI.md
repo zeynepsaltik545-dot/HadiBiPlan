@@ -2,7 +2,7 @@
 
 21 Aralık 2026 • Yetki düzeltmesi öncesindeki denetim
 
-**Güncelleme** — Aşağıdaki yönetici izni bulguları düzeltildi. Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır. Temiz derlemede 37 test geçti. Konsolda iki izin kapalıyken iki işlem de reddedildi.
+**Güncelleme** — Aşağıdaki yönetici izni bulguları düzeltildi. Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır. Temiz derlemede 39 test geçti. Konsolda iki izin kapalıyken iki işlem de reddedildi.
 
 Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test geçti, başarısız, hatalı ve atlanan test sayıları sıfır. Ana kaynaklar ve gerçek veri dosyaları değiştirilmedi. T kodları [proje raporunun test dizinine](PROJE_DOKUMANTASYONU.md#test-kanıtları) aittir. “Ek deney” ifadesi geçici kopyada çalıştırılan, 34 teste dahil olmayan kontrolleri belirtir.
 
@@ -15,7 +15,7 @@ Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test 
 | 3–5. Tercihler | İlgi, bütçe, gün ve saat kaydı ve kullanımı geçti. T06, T22, T26, T31 | GrupService.java · uyeTercihGuncelle, VeriYonetimi.java · uyeleriKaydet ve uyeleriYukle | Bu senaryolarda engel görülmedi. | Mevcut testleri koru. |
 | 6. Etkinlik işlemleri | Listeleme, planlama, düzenleme ve silme geçti. T05, T28, T31 | EtkinlikService.java · etkinlikEkle, duzenlemeKopyasi, etkinlikGuncelle, etkinlikSil | Oluşturma yetkisi işlemde denetlenmiyor. | İzin kontrolünü servis girişinde yap. |
 | 7. Akıllı öneri | Bütçe, kapasite, kategori ve zaman filtreleri çalışıyor. T02, T06, T07, T15 | OneriService.java · akilliOnerilerUret ve etkinlikDegerlendir | Konum değerlendirmeye girmiyor. Tercih eksikse ilgi 60, bütçe 80. Zaman filtresini geçenlere 100 veriliyor. | Konum tercihi tanımla. Eksik ölçütlerin ağırlığını kalanlara dağıt ve zamanın kesin filtre olduğunu belirt. |
-| 8. Önerilenler arasında oylama | Önerilen kimliklerle oylama açılabiliyor. T22 | OylamaService.java · uygunAdaylar, oylamaOlustur | 100 TL sınırını aşan 500 TL'lik plan öneriden elendiği halde oylamaya kabul edildi. | Öneri listesinden oylamaya doğrudan geçiş ekle. Bu akışta kimlikleri servis tarafında tekrar doğrula. |
+| 8. Önerilenler arasında oylama | Önerilen kimliklerle oylama açılabiliyor. T22 | OylamaService.java · uygunAdaylar, oylamaOlustur | Düzeltildi. 100 TL sınırında 500 TL tutarındaki aday kimlikle de reddedildi (T38). | Öneri listesinden oylamaya doğrudan geçiş ekle. Bu akışta kimlikleri servis tarafında tekrar doğrula. |
 | 9. Sonuç ve kazanan | Tek oy, değişiklik izni, eşitlik, kazanan ve iptal geçti. T08, T21, T22, T28. Ek deneyde geçmiş bitişli oylama reddedildi. | Oylama.java · oyKullan, liderAdaylariBul. OylamaService.java · oylamayiSonuclandir | Denenen akışlarda sorun görülmedi. | Değişiklik açıkken bir üyeye ait tek güncel kaydı koru. |
 | 10. Katılım | Durum güncelleme, kapasite ve üyelik geçti. T01, T16, T22 | KatilimService.java · katilimKaydetVeyaGuncelle | Denenen akışlarda sorun görülmedi. | Mevcut kontrolleri koru. |
 | 11. Geçmiş | Biten etkinliğin geçmişe taşınması geçti. T10 | EtkinlikService.java · gecmisEtkinlikleriGuncelle | Geçmiş kaydının yeniden açılışını özel olarak doğrulayan test saptanmadı. | T10'a yeniden yükleme doğrulaması ekle. |
@@ -29,7 +29,7 @@ Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test 
 | Senaryo | Yeniden çalıştırılan kanıt |
 |---|---|
 | 1–3 Grup, üyelik ve tercih güncellemesi | T03, T06, T22, T31 |
-| 4–5 Öneri ve bütçeye göre eleme | T02, T06, T07, T15. Ek deneyde elenen aday oylamaya girebildi. |
+| 4–5 Öneri ve bütçeye göre eleme | T02, T06, T07, T15. Düzeltme sonrası T38 ve T39 geçti. |
 | 6–7 Tekrar oy ve sonuç | T08, T21, T22, T28 |
 | 8–9 Doğal sıralama ve iki karşılaştırıcı | T10, T15, T31 |
 | 10–11 Hatırlatma ve eşzamanlı oy | T09, T23, T24 |
