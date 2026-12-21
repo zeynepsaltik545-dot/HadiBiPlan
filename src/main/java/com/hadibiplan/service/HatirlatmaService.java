@@ -1,6 +1,8 @@
 package com.hadibiplan.service;
 
 import com.hadibiplan.model.Etkinlik;
+import com.hadibiplan.model.StandartUye;
+import com.hadibiplan.model.KatilimDurumu;
 import com.hadibiplan.interfaces.Hatirlatilabilir;
 import com.hadibiplan.repository.VeriYonetimi;
 
@@ -99,6 +101,32 @@ public class HatirlatmaService {
         }
     }
 
+    /** Grup planını kendi üyeleriyle sınırlar ve ortak planlarda kayıtlı üyeleri tarar. */
+    private List<String> alicilariBul(Etkinlik etkinlik) {
+        var gruplar = veri.getGrupUyeleriMap();
+        if (etkinlik.getGrupId() == null && gruplar.values().stream().allMatch(List::isEmpty)) {
+            return List.of("Genel");
+        }
+        var katilmayanlar = new java.util.HashSet<String>();
+        for (var kayit : veri.getKatilimKayitlari()) {
+            if (etkinlik.getId().equalsIgnoreCase(kayit.getEtkinlikId())
+                    && kayit.getDurum() == KatilimDurumu.KATILMIYOR) {
+                katilmayanlar.add(kayit.getUyeId());
+            }
+        }
+        List<String> alicilar = new ArrayList<>();
+        for (var grup : gruplar.entrySet()) {
+            if (etkinlik.getGrupId() != null && !etkinlik.getGrupId().equalsIgnoreCase(grup.getKey())) continue;
+            for (var uye : grup.getValue()) {
+                if (!uye.isAktif() || katilmayanlar.contains(uye.getId())) continue;
+                // Yaklaşan etkinlikler rutin bildirimdir. Yöneticilerde tercih alanı bulunmaz.
+                if (uye instanceof StandartUye s && (!s.isHatirlatmaIstiyorMu() || s.getBildirimTercihi() != 'K')) continue;
+                alicilar.add(uye.getAdSoyad() + " (" + uye.getId() + ")");
+            }
+        }
+        return alicilar;
+    }
+
     /** Süresi gelen kayıtları işaretler, yazma başarısızsa işareti geri alır. */
     private List<String> hatirlatmalariTopla(LocalDateTime simdi) {
         List<String> mesajlar = new ArrayList<>();
@@ -111,7 +139,9 @@ public class HatirlatmaService {
 
             Hatirlatilabilir hedef = e;
             if (hedef.hatirlatmaZamaniGeldiMi(simdi)) {
-                mesajlar.add(hedef.hatirlatmaMesajiOlustur());
+                var alicilar = alicilariBul(e);
+                if (alicilar.isEmpty()) continue;
+                mesajlar.add(hedef.hatirlatmaMesajiOlustur() + " | Alıcılar: " + String.join(", ", alicilar));
                 hedef.hatirlatildiOlarakIsaretle();
                 isaretlenen.add(e);
             }

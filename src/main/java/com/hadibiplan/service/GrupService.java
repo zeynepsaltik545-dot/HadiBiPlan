@@ -288,6 +288,16 @@ public class GrupService {
                                    Set<EtkinlikKategorisi> ilgiAlanlari,
                                    Set<DayOfWeek> musaitGunler,
                                    LocalTime baslangic, LocalTime bitis, String konum) throws GecersizButceException {
+        uyeTercihGuncelle(grupId, uyeId, maksButce, ilgiAlanlari, musaitGunler, baslangic, bitis, konum, null);
+    }
+
+    /** Bildirim seçimini diğer tercihlerle birlikte kaydeder. Boş seçim eski ayarı korur. */
+    public void uyeTercihGuncelle(String grupId, String uyeId, Double maksButce,
+                                  Set<EtkinlikKategorisi> ilgiAlanlari, Set<DayOfWeek> musaitGunler,
+                                  LocalTime baslangic, LocalTime bitis, String konum, String bildirim) {
+        if (bildirim != null && !bildirim.isBlank() && !bildirim.matches("[KkSs0]")) {
+            throw new IllegalArgumentException("Bildirim seçimi K, S veya 0 olmalıdır.");
+        }
         GrupUyesi uye = uyeBul(grupId, uyeId);
         if (uye == null) {
             throw new IllegalArgumentException("Üye bulunamadı: " + uyeId);
@@ -306,7 +316,13 @@ public class GrupService {
         if (baslangic != null && bitis != null) {
             uye.setMusaitSaatAraligi(baslangic, bitis);
         }
-        veri.uyeleriKaydet();
+        synchronized (veri) {
+            if (uye instanceof StandartUye s && bildirim != null && !bildirim.isBlank()) {
+                s.setHatirlatmaIstiyorMu(!bildirim.equals("0"));
+                if (s.isHatirlatmaIstiyorMu()) s.setBildirimTercihi(bildirim.charAt(0));
+            }
+            veri.uyeleriKaydet();
+        }
     }
 
     /**
@@ -320,7 +336,7 @@ public class GrupService {
         } else if (uye instanceof StandartUye) {
             StandartUye standart = (StandartUye) uye;
             return "Standart Üye | Katılım: " + standart.getKatilimTarihi()
-                    + " | Bildirim: " + standart.getBildirimTercihi();
+                    + " | Bildirim: " + (standart.isHatirlatmaIstiyorMu() ? standart.getBildirimTercihi() : "Kapalı");
         }
         return uye.getRolAdi();
     }

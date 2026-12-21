@@ -106,6 +106,45 @@ public class HadiBiPlanTest {
         assertTrue(grupService.uyeBul(g.getId(), id).getKonumTercihi().isEmpty());
     }
 
+    /** Ortak konsolda sadece ilgili grubun uygun alıcılarının yer aldığını doğrular. */
+    @Test
+    void hatirlatmaAlicilariTerciheGoreSuzulur() {
+        var g = grupService.grupOlustur("Gezi", "", "Deniz");
+        grupService.grupOlustur("Diğer", "", "Bora");
+        grupService.uyeEkle(g.getId(), "Ada", false);
+        var kapali = grupService.uyeEkle(g.getId(), "Ece", false);
+        var kritik = grupService.uyeEkle(g.getId(), "Oya", false);
+        grupService.uyeEkle(g.getId(), "Can", false).setAktif(false);
+        grupService.uyeTercihGuncelle(g.getId(), kapali.getId(), null, null, null, null, null, null, "0");
+        grupService.uyeTercihGuncelle(g.getId(), kritik.getId(), null, null, null, null, null, null, "s");
+        var e = planla(g.getId());
+        veri.verileriYukle();
+        var simdi = e.getBaslangicZamani().minusHours(1);
+        var mesajlar = hatirlatmaService.yaklasanlariKontrolEt(simdi);
+        assertEquals(1, mesajlar.size());
+        String mesaj = mesajlar.get(0);
+        assertTrue(mesaj.contains("Deniz (") && mesaj.contains("Ada ("));
+        for (String ad : List.of("Bora", "Ece", "Oya", "Can")) assertFalse(mesaj.contains(ad + " ("));
+        assertTrue(hatirlatmaService.yaklasanlariKontrolEt(simdi).isEmpty());
+    }
+
+    /** Alıcısız ortak planın tercih açılana kadar bildirildi sayılmadığını sınar. */
+    @Test
+    void alicisizPlanTercihAcilincaBildirilir() {
+        var g = grupService.grupOlustur("Gezi", "", "Deniz");
+        var u = grupService.uyeEkle(g.getId(), "Ece", false);
+        var e = planla(null);
+        katilimService.katilimKaydetVeyaGuncelle(e.getId(), g.getYoneticiId(), KatilimDurumu.KATILMIYOR, "");
+        grupService.uyeTercihGuncelle(g.getId(), u.getId(), null, null, null, null, null, null, "0");
+        var simdi = e.getBaslangicZamani().minusHours(1);
+        assertTrue(hatirlatmaService.yaklasanlariKontrolEt(simdi).isEmpty());
+        assertFalse(e.isHatirlatildi());
+        grupService.uyeTercihGuncelle(g.getId(), u.getId(), null, null, null, null, null, null, "K");
+        var mesaj = hatirlatmaService.yaklasanlariKontrolEt(simdi).get(0);
+        assertTrue(mesaj.contains("Ece ("));
+        assertFalse(mesaj.contains("Deniz ("));
+    }
+
     /** Her test için boş geçici dizin ve ortak servisleri hazırlar. */
     @BeforeEach
     void setup() {
@@ -716,6 +755,9 @@ public class HadiBiPlanTest {
             assertEquals(entry.getValue().intValue(), java.nio.file.Files.readAllLines(yol).size());
             once.put(yol, java.nio.file.Files.readString(yol));
         }
+        var satir = once.get(dizin.resolve("members.txt")).lines()
+                .filter(s -> s.startsWith("STANDART|UYE-002|")).findFirst().orElseThrow();
+        assertEquals("false", satir.split("[|]", -1)[15]);
         String ikinci = konsol("11\nGRP-001\n1\n7\n2\n8\nETK-002\n2\n0\n");
         assertTrue(ikinci.contains("1 / 52") && ikinci.contains("ETK-002: 1 oy") && ikinci.contains("Geliyorum"));
         for (var entry : once.entrySet()) assertEquals(entry.getValue(), java.nio.file.Files.readString(entry.getKey()));

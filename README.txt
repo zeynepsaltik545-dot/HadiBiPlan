@@ -68,6 +68,7 @@ otomatik numaralandırır. Aşağıdaki akışta ekranda verilen kimlikleri kull
  8  Etkinlik için katılımı girin. Aynı üyenin sonraki girişi kaydı günceller.
  9  Tarih, maliyet, grup uyumu veya ad sırasını seçin.
 10  Yaklaşan planları ve hatırlatma hizmetinin durumunu kontrol edin.
+    3. menüde standart üye için K rutin konsol hatırlatmalarını açar, 0 kapatır. S yalnız kritik bildirimlere ayrılmıştır. Yaklaşan planlar rutin sayılır. Boş giriş tercihi korur. Aktif yöneticiler varsayılan alıcıdır. Katılmayanlar hariç tutulur. Grup planları kendi grubuna, ortak planlar tüm uygun üyelere yöneliktir. Üye yoksa ortak plan için genel uyarı verilir. Etkinlik başına tek mesaj alıcı adlarıyla ortak konsolda görünür.
 11  1–52 arasındaki bir haftayı işaretleyin ve grup ilerlemesini inceleyin.
 12  Aynı üyenin iki eşzamanlı oy girişimini deneyin. Beklenen sonuç tek oydur.
     Bu gösterim gerçek oy kayıtlarına yazılmaz.
@@ -117,7 +118,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-21.12.2026 temiz derleme sonucu 42 test geçti, hata ve atlanan test yok.
+21.12.2026 temiz derleme sonucu 44 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için

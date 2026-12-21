@@ -2,7 +2,7 @@
 
 21 Aralık 2026 • Yetki düzeltmesi öncesindeki denetim
 
-**Güncelleme** — Aşağıdaki yönetici izni bulguları düzeltildi. Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır. Temiz derlemede 42 test geçti. Konsolda iki izin kapalıyken iki işlem de reddedildi.
+**Güncelleme** — Aşağıdaki yönetici izni bulguları düzeltildi. Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır. Temiz derlemede 44 test geçti. Konsolda iki izin kapalıyken iki işlem de reddedildi.
 
 Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test geçti, başarısız, hatalı ve atlanan test sayıları sıfır. Ana kaynaklar ve gerçek veri dosyaları değiştirilmedi. T kodları [proje raporunun test dizinine](PROJE_DOKUMANTASYONU.md#test-kanıtları) aittir. “Ek deney” ifadesi geçici kopyada çalıştırılan, 34 teste dahil olmayan kontrolleri belirtir.
 
@@ -20,7 +20,7 @@ Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test 
 | 10. Katılım | Durum güncelleme, kapasite ve üyelik geçti. T01, T16, T22 | KatilimService.java · katilimKaydetVeyaGuncelle | Denenen akışlarda sorun görülmedi. | Mevcut kontrolleri koru. |
 | 11. Geçmiş | Biten etkinliğin geçmişe taşınması geçti. T10 | EtkinlikService.java · gecmisEtkinlikleriGuncelle | Geçmiş kaydının yeniden açılışını özel olarak doğrulayan test saptanmadı. | T10'a yeniden yükleme doğrulaması ekle. |
 | 12–13. Sıralama | Tarih, bütçe, uyum ve ad geçti. T10, T15, T31 | Etkinlik.java · compareTo. EtkinlikService.java · butceyeGoreSirala, uyumaGoreSirala, adaGoreSirala | Denenen akışlarda sorun görülmedi. | Menü seçeneklerini koru. |
-| 14. Hatırlatma | Gerçek thread, tek bildirim ve yeniden planlama geçti. T23 | HatirlatmaService.java · HatirlatmaThread.run, yaklasanlariKontrolEt, guvenliDurdur | Bildirim ortak konsola gider. Üye tercihi dosyada tutulsa da kişisel filtre uygulanmıyor. | Bireysel bildirim iddiasında bulunma. |
+| 14. Hatırlatma | Gerçek thread, tek bildirim ve yeniden planlama geçti. T23 | HatirlatmaService.java · HatirlatmaThread.run, yaklasanlariKontrolEt, guvenliDurdur | Bildirim ortak konsola gider. Alıcılar aktiflik, katılım ve tercih bilgisine göre süzülür. T43 ve T44 geçti. | Bireysel bildirim iddiasında bulunma. |
 | 15. Yıllık takip | T11, T22, T31. Ek deneyde 52 haftanın tamamı işaretlendi, yeniden yüklemede 52/52 ve %100 elde edildi. | MeydanOkumaService.java · haftaDurumuGuncelle, ilerlemeYuzdesi, tumGruplarMatrisiOlustur | Denenen akışlarda sorun görülmedi. | Mevcut yapıyı koru. |
 | 16. Kalıcılık | T22 ve T31 altı dosya ile iki açılışı kapsıyor. T25, T27, T33, T34 okuma ve giriş hatalarını kapsıyor. | VeriYonetimi.java · verileriYukle, tumVerileriKaydet. DosyaIslemleri.java · scannerIleOku, bufferedReaderIleOku, satirlariYaz | Altı dosya birlikte tek işlem olarak yazılmıyor. | Çoklu dosya yazımının sınırını README'de koru. |
 

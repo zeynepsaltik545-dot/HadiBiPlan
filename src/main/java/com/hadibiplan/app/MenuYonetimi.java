@@ -6,6 +6,7 @@ import com.hadibiplan.exception.OylamaException;
 import com.hadibiplan.model.AcikHavaEtkinligi;
 import com.hadibiplan.model.ArkadasGrubu;
 import com.hadibiplan.model.Etkinlik;
+import com.hadibiplan.model.StandartUye;
 import com.hadibiplan.model.EtkinlikDurumu;
 import com.hadibiplan.model.EtkinlikKategorisi;
 import com.hadibiplan.model.GrupUyesi;
@@ -381,8 +382,14 @@ public class MenuYonetimi {
 
             String konum = girdi.metinOku("Konum tercihi [" + uye.getKonumTercihi()
                     + "] (boş bırakınca korunur, silmek için -): ");
+            String bildirim = null;
+            if (uye instanceof StandartUye s) {
+                String durum = s.isHatirlatmaIstiyorMu() ? String.valueOf(s.getBildirimTercihi()) : "Kapalı";
+                bildirim = girdi.metinOku("Hatırlatma [" + durum
+                        + "] (K: konsol, S: yalnız kritik, 0: kapalı, boş: koru): ");
+            }
             grupService.uyeTercihGuncelle(grupId, uyeId, butce, ilgiler, gunler, bas, bit,
-                    konum.isBlank() ? null : "-".equals(konum.strip()) ? "" : konum);
+                    konum.isBlank() ? null : "-".equals(konum.strip()) ? "" : konum, bildirim);
             System.out.println("[OK] Üye tercihleri güncellendi ve kaydedildi.");
         } catch (GecersizButceException | IllegalArgumentException e) {
             System.out.println("[HATA] " + e.getMessage());
