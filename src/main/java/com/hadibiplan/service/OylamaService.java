@@ -1,0 +1,269 @@
+package com.hadibiplan.service;
+
+import com.hadibiplan.exception.OylamaException;
+import com.hadibiplan.model.Oylama;
+import com.hadibiplan.model.OylamaDurumu;
+import com.hadibiplan.interfaces.Oylanabilir;
+import com.hadibiplan.repository.VeriYonetimi;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+
+/**
+ * Grup oylamalarını ve Runnable tabanlı eşzamanlı oy kullanma testini yöneten servis sınıfı.
+ */
+public class OylamaService {
+
+    private final VeriYonetimi veri;
+    private final GrupService grupService;
+
+    /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
+    public OylamaService(VeriYonetimi veri) {
+        this(veri, new GrupService(veri));
+    }
+
+    /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
+    public OylamaService(VeriYonetimi veri, GrupService grupService) {
+        this.veri = veri;
+        this.grupService = grupService;
+    }
+
+    /** Gelecekteki ortak ve gruba ait planları oylamaya sunar. */
+    public List<com.hadibiplan.model.Etkinlik> uygunAdaylar(String grupId) {
+        LocalDateTime simdi = LocalDateTime.now();
+        return veri.getEtkinlikDeposu().tumunuGetir().stream()
+                .filter(e -> !e.isSablonMu() && e.getDurum() == com.hadibiplan.model.EtkinlikDurumu.PLANLANDI)
+                .filter(e -> e.getBaslangicZamani() != null && e.getBaslangicZamani().isAfter(simdi))
+                .filter(e -> e.getGrupId() == null || e.getGrupId().equalsIgnoreCase(grupId))
+                .sorted().toList();
+    }
+
+    /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
+    public String yeniOylamaIdUret() {
+        int maks = 0;
+        for (String id : veri.getOylamalar().keySet()) {
+            if (id.startsWith("OYL-")) {
+                try {
+                    int n = Integer.parseInt(id.substring(4));
+                    if (n > maks) {
+                        maks = n;
+                    }
+                } catch (NumberFormatException ignored) {
+                }
+            }
+        }
+        return veri.yeniIdUret("OYL", maks + 1);
+    }
+
+    /** Grubu ve adayları doğruladıktan sonra oylamayı açar. */
+    public Oylama oylamaOlustur(String grupId, String baslik, LocalDateTime bitisTarihi,
+                                List<String> adayEtkinlikIdleri) throws OylamaException {
+        return oylamaOlustur(grupId, baslik, bitisTarihi, adayEtkinlikIdleri, Oylama.VARSAYILAN_OY_DEGISTIRME_IZNI);
+    }
+
+    /** Grubu ve adayları doğruladıktan sonra oylamayı açar. */
+    public Oylama oylamaOlustur(String grupId, String baslik, LocalDateTime bitisTarihi,
+                                List<String> adayEtkinlikIdleri, boolean oyDegistirmeIzni) throws OylamaException {
+        if (grupService.grupBul(grupId) == null) {
+            throw new OylamaException("Oylama oluşturmak için geçerli bir grup bulunamadı: " + grupId);
+        }
+        String id = yeniOylamaIdUret();
+        if (adayEtkinlikIdleri == null) throw new OylamaException("Aday listesi eksik.");
+        var uygun = uygunAdaylar(grupId);
+        Oylama oylama = new Oylama(id, grupId, baslik, bitisTarihi, OylamaDurumu.HAZIR, oyDegistirmeIzni);
+        for (String aday : adayEtkinlikIdleri) {
+            var etkinlik = uygun.stream().filter(e -> e.getId().equalsIgnoreCase(aday))
+                    .findFirst().orElseThrow(() -> new OylamaException("Geçersiz etkinlik adayı: " + aday));
+            oylama.adayEkle(etkinlik.getId());
+        }
+        // Interface referansı (Oylanabilir) kullanımı
+        Oylanabilir oylanabilirRef = oylama;
+        oylanabilirRef.oylamayiBaslat();
+        veri.oylamaEkle(oylama);
+        veri.oylamalariKaydet();
+        return oylama;
+    }
+
+    /** Üyelik ve aday koşullarını doğrulayıp kabul edilen oyu kaydeder. */
+    public void oyKullan(String oylamaId, String uyeId, String etkinlikId) throws OylamaException {
+        Oylama oylama = oylamaBul(oylamaId);
+        if (oylama == null) {
+            throw new OylamaException("Oylama bulunamadı: " + oylamaId, oylamaId);
+        }
+        var uye = grupService.uyeBul(oylama.getGrupId(), uyeId);
+        if (uye == null || !uye.isAktif()) {
+            throw new OylamaException(
+                    String.format("'%s' kimlikli kullanıcı '%s' grubunun üyesi değildir.", uyeId, oylama.getGrupId()),
+                    oylamaId);
+        }
+        if (etkinlikId == null || uygunAdaylar(oylama.getGrupId()).stream()
+                .noneMatch(e -> e.getId().equalsIgnoreCase(etkinlikId.trim()))) {
+            throw new OylamaException("Etkinlik artık oylamaya uygun değil.", oylamaId);
+        }
+        Oylanabilir ref = oylama;
+        ref.oyKullan(uye.getId(), etkinlikId);
+        veri.oylamalariKaydet();
+    }
+
+    /**
+     * Oylamayı kapatır ve kazanan tek aday varsa secilenEtkinlikId olarak kaydeder.
+     * Eşitlik durumunda açıklama döndürür.
+     */
+    public String oylamayiSonuclandir(String oylamaId) throws OylamaException {
+        Oylama oylama = oylamaBul(oylamaId);
+        if (oylama == null) {
+            throw new OylamaException("Oylama bulunamadı: " + oylamaId, oylamaId);
+        }
+        List<String> liderler;
+        synchronized (oylama) {
+            oylama.setDurum(OylamaDurumu.KAPALI);
+            liderler = oylama.liderAdaylariBul();
+        }
+        String mesaj;
+        if (liderler.isEmpty()) {
+            mesaj = "Oylama kapatıldı ancak hiç oy kullanılmadığı için etkinlik seçilemedi.";
+        } else if (liderler.size() > 1) {
+            mesaj = "Oylama eşitlikle sonuçlandı (" + String.join(", ", liderler)
+                    + "). Tekrar oylama veya yönetici kararı önerilir.";
+        } else {
+            String kazanan = liderler.get(0);
+            var aday = veri.getEtkinlikDeposu().idIleBul(kazanan);
+            if (oylama.getSecilenEtkinlikId() == null && (aday == null
+                    || aday.getDurum() != com.hadibiplan.model.EtkinlikDurumu.PLANLANDI
+                    || !aday.getBaslangicZamani().isAfter(LocalDateTime.now()))) {
+                mesaj = "Oylama kapatıldı. En çok oy alan etkinlik artık uygun olmadığı için seçilmedi.";
+            } else {
+                oylama.setSecilenEtkinlikId(kazanan);
+                mesaj = "Kazanan etkinlik seçildi: " + kazanan;
+            }
+        }
+        veri.oylamalariKaydet();
+        return mesaj;
+    }
+
+    /** Kimlik karşılaştırmasıyla ilgili oturumu bulur. */
+    public Oylama oylamaBul(String oylamaId) {
+        if (oylamaId == null) {
+            return null;
+        }
+        for (Oylama o : veri.getOylamalar().values()) {
+            if (o.getOylamaId().equalsIgnoreCase(oylamaId.trim())) {
+                return o;
+            }
+        }
+        return null;
+    }
+
+    /** Oylama oturumlarını ayrı bir listeyle verir. */
+    public List<Oylama> tumOylamalariGetir() {
+        return new ArrayList<>(veri.getOylamalar().values());
+    }
+
+    /**
+     * Runnable arayüzünü uygulayan eşzamanlı oy kullanma görevi.
+     */
+    public static class OyKullanmaGorevi implements Runnable {
+        private final Oylama oylama;
+        private final String uyeId;
+        private final String etkinlikId;
+        private final String gorevAdi;
+        private final CountDownLatch baslamaBariyeri;
+        private volatile String sonucMesaji;
+        private volatile boolean basarili;
+
+        /** Yarışacak göreve üye, aday ve oylama bilgilerini bağlar. */
+        public OyKullanmaGorevi(Oylama oylama, String uyeId, String etkinlikId, String gorevAdi) {
+            this(oylama, uyeId, etkinlikId, gorevAdi, null);
+        }
+
+        /** Yarışacak göreve üye, aday ve oylama bilgilerini bağlar. */
+        public OyKullanmaGorevi(Oylama oylama, String uyeId, String etkinlikId, String gorevAdi,
+                                CountDownLatch baslamaBariyeri) {
+            this.oylama = oylama;
+            this.uyeId = uyeId;
+            this.etkinlikId = etkinlikId;
+            this.gorevAdi = gorevAdi;
+            this.baslamaBariyeri = baslamaBariyeri;
+        }
+
+        /** Başlama işaretini bekler ve tek bir oy girişiminin sonucunu saklar. */
+        @Override
+        public void run() {
+            try {
+                if (baslamaBariyeri != null) {
+                    baslamaBariyeri.await();
+                }
+                // Oylama.oyKullan() synchronized olduğu için check-then-act yarışı engellenir
+                oylama.oyKullan(uyeId, etkinlikId);
+                basarili = true;
+                sonucMesaji = String.format("[%s] BAŞARILI: %s -> %s oyu kaydedildi.", gorevAdi, uyeId, etkinlikId);
+            } catch (OylamaException e) {
+                basarili = false;
+                sonucMesaji = String.format("[%s] ENGELLENDİ: %s", gorevAdi, e.getMessage());
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                basarili = false;
+                sonucMesaji = String.format("[%s] KESİLDİ.", gorevAdi);
+            }
+        }
+
+        /** Görev tamamlandığında konsolda gösterilecek oy sonucunu verir. */
+        public String getSonucMesaji() {
+            return sonucMesaji;
+        }
+
+        /** Bu görevin oyunun kabul edilip edilmediğini bildirir. */
+        public boolean isBasarili() {
+            return basarili;
+        }
+    }
+
+    /**
+     * İki farklı Thread ile aynı üyenin aynı oylamada eşzamanlı oy kullanmasını test eder.
+     * CountDownLatch ile iki thread aynı anda yarışa sokulur, bitişler join() ile beklenir.
+     */
+    public List<String> eszamanliOyTestiCalistir(String grupId, String uyeId, String aday1, String aday2) {
+        List<String> rapor = new ArrayList<>();
+        Oylama testOylama = new Oylama("TEST-OYL", grupId, "Eşzamanlılık Test Oylaması",
+                LocalDateTime.now().plusDays(1));
+        testOylama.adayEkle(aday1);
+        testOylama.adayEkle(aday2);
+        try {
+            testOylama.oylamayiBaslat();
+        } catch (OylamaException e) {
+            rapor.add("Test başlatılamadı: " + e.getMessage());
+            return rapor;
+        }
+
+        CountDownLatch bariyer = new CountDownLatch(1);
+        OyKullanmaGorevi gorev1 = new OyKullanmaGorevi(testOylama, uyeId, aday1, "Thread-1", bariyer);
+        OyKullanmaGorevi gorev2 = new OyKullanmaGorevi(testOylama, uyeId, aday2, "Thread-2", bariyer);
+
+        Thread t1 = new Thread(gorev1, "OyThread-1");
+        Thread t2 = new Thread(gorev2, "OyThread-2");
+
+        t1.start();
+        t2.start();
+        bariyer.countDown();
+
+        try {
+            t1.join();
+            t2.join();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            t1.interrupt();
+            t2.interrupt();
+            return List.of("Test bekleme sırasında kesildi.");
+        }
+
+        if (gorev1.isBasarili() == gorev2.isBasarili() || testOylama.getUyeOylari().size() != 1) {
+            return List.of("Test başarısız. Tam olarak bir oy kabul edilmeliydi.");
+        }
+        rapor.add(gorev1.getSonucMesaji());
+        rapor.add(gorev2.getSonucMesaji());
+        rapor.add("Oylamada kaydedilen toplam oy sayısı: " + testOylama.getUyeOylari().size() + " (beklenen: 1)");
+        return rapor;
+    }
+}

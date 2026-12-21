@@ -1,0 +1,317 @@
+package com.hadibiplan.service;
+
+import com.hadibiplan.exception.GecersizButceException;
+import com.hadibiplan.model.ArkadasGrubu;
+import com.hadibiplan.model.EtkinlikKategorisi;
+import com.hadibiplan.model.GrupUyesi;
+import com.hadibiplan.model.GrupYoneticisi;
+import com.hadibiplan.model.StandartUye;
+import com.hadibiplan.repository.VeriYonetimi;
+
+import java.time.DayOfWeek;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * Arkadaş gruplarını, üyelerini ve üye tercihlerini yöneten servis sınıfı.
+ */
+public class GrupService {
+
+    private final VeriYonetimi veri;
+
+    /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
+    public GrupService(VeriYonetimi veri) {
+        this.veri = veri;
+    }
+
+    /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
+    public String yeniGrupIdUret() {
+        int maks = 0;
+        for (String id : veri.getGruplar().keySet()) {
+            if (id.startsWith("GRP-")) {
+                try {
+                    int n = Integer.parseInt(id.substring(4));
+                    if (n > maks) {
+                        maks = n;
+                    }
+                } catch (NumberFormatException ignored) {
+                    // Özel formatlı ID varsa atla
+                }
+            }
+        }
+        return veri.yeniIdUret("GRP", maks + 1);
+    }
+
+    /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
+    public String yeniUyeIdUret() {
+        int maks = 0;
+        for (Collection<GrupUyesi> liste : veri.getGrupUyeleriMap().values()) {
+            for (GrupUyesi u : liste) {
+                if (u.getId().startsWith("UYE-")) {
+                    try {
+                        int n = Integer.parseInt(u.getId().substring(4));
+                        if (n > maks) {
+                            maks = n;
+                        }
+                    } catch (NumberFormatException ignored) {
+                    }
+                }
+            }
+        }
+        return veri.yeniIdUret("UYE", maks + 1);
+    }
+
+    /** Oturumsuz konsolda grubun kayıtlı birincil yöneticisini her işlemde yeniden doğrular. */
+    private GrupYoneticisi aktifYonetici(ArkadasGrubu grup) {
+        var sorumlu = uyeBul(grup.getId(), grup.getYoneticiId());
+        if (!(sorumlu instanceof GrupYoneticisi yonetici) || !yonetici.isAktif()) {
+            throw new SecurityException("Grubun aktif bir yöneticisi bulunamadı.");
+        }
+        return yonetici;
+    }
+
+    /** Üye kayıtlarını değiştirmeden önce birincil yöneticinin iznini denetler. */
+    private void uyeYonetiminiDogrula(ArkadasGrubu grup) {
+        if (!aktifYonetici(grup).isUyeYonetimYetkisi()) {
+            throw new SecurityException("Grup yöneticisinin üye yönetimi yetkisi kapalı.");
+        }
+    }
+
+    /** Grup planı oluşturacak servise yalnızca izin verilmiş grubu döndürür. */
+    ArkadasGrubu planlamaIcinGrupBul(String grupId) {
+        var grup = grupBul(grupId);
+        if (grup == null) throw new IllegalArgumentException("Grup bulunamadı.");
+        if (!aktifYonetici(grup).isEtkinlikOlusturmaYetkisi()) {
+            throw new SecurityException("Grup yöneticisinin etkinlik oluşturma yetkisi kapalı.");
+        }
+        return grup;
+    }
+
+    /** Grubu ilk yöneticiyle birlikte kaydeder. */
+    public ArkadasGrubu grupOlustur(String ad, String aciklama, String yoneticiAd) {
+        String grupId = yeniGrupIdUret();
+        String yoneticiId = yeniUyeIdUret();
+        ArkadasGrubu grup = new ArkadasGrubu(grupId, ad, aciklama, yoneticiId, java.time.LocalDate.now());
+        GrupYoneticisi yonetici = new GrupYoneticisi(yoneticiId, yoneticiAd, grupId);
+        grup.uyeEkle(yonetici);
+
+        veri.grupEkle(grup);
+        veri.tumVerileriKaydet();
+        return grup;
+    }
+
+    /** Girilen ad ve açıklama değişikliklerini kaydeder. */
+    public boolean grupGuncelle(String grupId, String yeniAd, String yeniAciklama) {
+        ArkadasGrubu grup = grupBul(grupId);
+        if (grup == null) {
+            return false;
+        }
+        if (yeniAd != null && !yeniAd.trim().isEmpty()) {
+            grup.setGrupAdi(yeniAd);
+        }
+        if (yeniAciklama != null) {
+            grup.setAciklama(yeniAciklama);
+        }
+        veri.gruplariKaydet();
+        return true;
+    }
+
+    /** Grup ve bağlı kayıtların silinmesini kalıcı hale getirir. */
+    public boolean grupSil(String grupId) {
+        ArkadasGrubu silinen = grupBul(grupId);
+        if (silinen == null) {
+            return false;
+        }
+        veri.grupKaydiniSil(silinen.getGrupId());
+        veri.tumVerileriKaydet();
+        return true;
+    }
+
+    /** Kimliği eşleşen grubu bulur. */
+    public ArkadasGrubu grupBul(String grupId) {
+        if (grupId == null) {
+            return null;
+        }
+        for (Map.Entry<String, ArkadasGrubu> entry : veri.getGruplar().entrySet()) {
+            if (entry.getKey().equalsIgnoreCase(grupId.trim())) {
+                return entry.getValue();
+            }
+        }
+        return null;
+    }
+
+    /** Grup listesinin bağımsız bir kopyasını verir. */
+    public List<ArkadasGrubu> tumGruplariGetir() {
+        return new ArrayList<>(veri.getGruplar().values());
+    }
+
+    /**
+     * Method overloading 1: Minimal bilgilerle standart üye ekler.
+     */
+    public GrupUyesi uyeEkle(String grupId, String adSoyad, boolean yoneticiMi) {
+        return uyeEkle(grupId, adSoyad, "belirtilmedi@hadibiplan.local", "-", yoneticiMi);
+    }
+
+    /**
+     * Method overloading 2: İletişim bilgileriyle üye ekler.
+     */
+    public GrupUyesi uyeEkle(String grupId, String adSoyad, String eposta, String telefon, boolean yoneticiMi) {
+        ArkadasGrubu grup = grupBul(grupId);
+        if (grup == null) {
+            throw new IllegalArgumentException("Grup bulunamadı: " + grupId);
+        }
+        uyeYonetiminiDogrula(grup);
+        String uyeId = yeniUyeIdUret();
+        GrupUyesi yeniUye = yoneticiMi
+                ? new GrupYoneticisi(uyeId, adSoyad, grup.getGrupId())
+                : new StandartUye(uyeId, adSoyad, grup.getGrupId());
+        if (eposta != null && !eposta.trim().isEmpty()) {
+            yeniUye.setEposta(eposta);
+        }
+        if (telefon != null && !telefon.trim().isEmpty()) {
+            yeniUye.setTelefon(telefon);
+        }
+        grup.uyeEkle(yeniUye);
+        veri.uyeleriKaydet();
+        return yeniUye;
+    }
+
+    /** Kimliği eşleşen üyeyi çıkarır ve sonucu bildirir. */
+    public boolean uyeSil(String grupId, String uyeId) {
+        ArkadasGrubu grup = grupBul(grupId);
+        if (grup == null) {
+            return false;
+        }
+        uyeYonetiminiDogrula(grup);
+        String temizUyeId = uyeId == null ? "" : uyeId.trim();
+        if (veri.getKatilimKayitlari().stream().anyMatch(k -> k.getUyeId().equalsIgnoreCase(temizUyeId))
+                || veri.getOylamalar().values().stream().anyMatch(o -> o.getUyeOylari().keySet().stream()
+                        .anyMatch(temizUyeId::equalsIgnoreCase))) {
+            throw new IllegalArgumentException("Oy veya katılım kaydı olan üye silinemez.");
+        }
+        if (temizUyeId.equalsIgnoreCase(grup.getYoneticiId()) && grup.getUyeler().size() == 1) {
+            throw new IllegalArgumentException("Tek yöneticiyi kaldırmadan önce gruba bir üye ekleyin.");
+        }
+        if (grup.uyeSil(temizUyeId)) {
+            if (temizUyeId.equalsIgnoreCase(grup.getYoneticiId())) {
+                var kalanlar = grup.getUyeler();
+                var aday = kalanlar.stream().filter(GrupYoneticisi.class::isInstance).findFirst()
+                        .orElseGet(() -> kalanlar.stream().findFirst().orElse(null));
+                if (aday != null && !(aday instanceof GrupYoneticisi)) {
+                    var yonetici = new GrupYoneticisi(aday.getId(), aday.getAdSoyad(), aday.getEposta(),
+                            aday.getTelefon(), grup.getId(), aday.getMaksButce(), aday.getIlgiAlanlari(),
+                            aday.getMusaitGunler(), aday.getMusaitBaslangic(), aday.getMusaitBitis(),
+                            java.time.LocalDate.now(), "Yönetici değişikliği");
+                    yonetici.setAktif(aday.isAktif());
+                    grup.uyeSil(aday.getId());
+                    grup.uyeEkle(yonetici);
+                }
+                grup.setYoneticiId(aday == null ? null : aday.getId());
+                veri.gruplariKaydet();
+            }
+            veri.uyeleriKaydet();
+            return true;
+        }
+        return false;
+    }
+
+    /** Girilen iletişim ve ad değişikliklerini kaydeder. */
+    public boolean uyeBilgiGuncelle(String grupId, String uyeId, String yeniAd, String yeniEposta, String yeniTelefon) {
+        GrupUyesi uye = uyeBul(grupId, uyeId);
+        if (uye == null) {
+            return false;
+        }
+        uyeYonetiminiDogrula(grupBul(grupId));
+        if (yeniAd != null && !yeniAd.trim().isEmpty()) {
+            uye.setAdSoyad(yeniAd);
+        }
+        if (yeniEposta != null && !yeniEposta.trim().isEmpty()) {
+            uye.setEposta(yeniEposta);
+        }
+        if (yeniTelefon != null && !yeniTelefon.trim().isEmpty()) {
+            uye.setTelefon(yeniTelefon);
+        }
+        veri.uyeleriKaydet();
+        return true;
+    }
+
+    /** Üyelik kümesini değiştirmeden listeleme için kopyalar. */
+    public List<GrupUyesi> grupUyeleriniGetir(String grupId) {
+        ArkadasGrubu grup = grupBul(grupId);
+        if (grup == null) {
+            return new ArrayList<>();
+        }
+        return new ArrayList<>(grup.getUyeler());
+    }
+
+    /** Üye kimliğini yalnızca belirtilen grup içinde arar. */
+    public GrupUyesi uyeBul(String grupId, String uyeId) {
+        if (uyeId == null) return null;
+        for (GrupUyesi u : grupUyeleriniGetir(grupId)) {
+            if (u.getId().equalsIgnoreCase(uyeId.trim())) {
+                return u;
+            }
+        }
+        return null;
+    }
+
+    /** Ortak etkinlikler için tüm gruplarda üyeyi arar. */
+    public GrupUyesi herhangiGruptanUyeBul(String uyeId) {
+        if (uyeId == null) {
+            return null;
+        }
+        for (List<GrupUyesi> liste : veri.getGrupUyeleriMap().values()) {
+            for (GrupUyesi u : liste) {
+                if (u.getId().equalsIgnoreCase(uyeId.trim())) {
+                    return u;
+                }
+            }
+        }
+        return null;
+    }
+
+    /** Müsaitlik aralığını doğrular, tercihleri kaydeder. */
+    public void uyeTercihGuncelle(String grupId, String uyeId, Double maksButce,
+                                   Set<EtkinlikKategorisi> ilgiAlanlari,
+                                   Set<DayOfWeek> musaitGunler,
+                                   LocalTime baslangic, LocalTime bitis) throws GecersizButceException {
+        GrupUyesi uye = uyeBul(grupId, uyeId);
+        if (uye == null) {
+            throw new IllegalArgumentException("Üye bulunamadı: " + uyeId);
+        }
+        if ((baslangic == null) != (bitis == null) || (bitis != null && !bitis.isAfter(baslangic))) {
+            throw new IllegalArgumentException("Müsaitlik aralığı geçersiz.");
+        }
+        uye.setMaksButce(maksButce);
+        if (ilgiAlanlari != null) {
+            uye.setIlgiAlanlari(ilgiAlanlari);
+        }
+        if (musaitGunler != null) {
+            uye.setMusaitGunler(musaitGunler);
+        }
+        if (baslangic != null && bitis != null) {
+            uye.setMusaitSaatAraligi(baslangic, bitis);
+        }
+        veri.uyeleriKaydet();
+    }
+
+    /**
+     * instanceof ile güvenli downcasting örneği: üyenin alt sınıfına özel rol notunu döndürür.
+     */
+    public String uyeDetayliRolMetni(GrupUyesi uye) {
+        if (uye instanceof GrupYoneticisi) {
+            GrupYoneticisi yonetici = (GrupYoneticisi) uye;
+            return "Yönetici | Atama: " + yonetici.getYoneticiAtamaTarihi()
+                    + " | " + yonetici.yetkiOzetiOlustur() + " | Not: " + yonetici.getYoneticiNotu();
+        } else if (uye instanceof StandartUye) {
+            StandartUye standart = (StandartUye) uye;
+            return "Standart Üye | Katılım: " + standart.getKatilimTarihi()
+                    + " | Bildirim: " + standart.getBildirimTercihi();
+        }
+        return uye.getRolAdi();
+    }
+}

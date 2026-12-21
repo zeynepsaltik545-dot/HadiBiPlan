@@ -1,0 +1,4 @@
+KAPALI_MEKAN|TPL-KAFE|Kafeye çıkmak|KAFE|||120.0|Şehir merkezi / kampüs çevresi kafe|10|SABLON|true|false||Kahve eşliğinde sohbet edip haftayı değerlendirmek için genel öneri.|Tercih Edilen Kafe|false|true|Yürüyüş veya toplu taşıma
+ACIK_HAVA|TPL-KAMPUS|Kampüste dolaşmak|KAMPUS|||0.0|Üniversite kampüsü|15|SABLON|true|false||Ücretsiz, rahat ve spontane bir yürüyüş ve kampüs keşif önerisi.|Açık / Hafif Serin|true|Rahat yürüyüş ayakkabısı|Yürüyüş yolu
+KAPALI_MEKAN|TPL-OYUN|Birlikte kutu oyunu oynamak|OYUN|||50.0|Oyun kafesi veya ev ortamı|8|SABLON|true|false||Ekipçe eğlenceli masa/kutu oyunları oynayarak sosyalleşme önerisi.|Oyun Alanı / Masa|false|true|Merkezi ulaşım
+PIKNIK|TPL-PIKNIK|Parkta piknik yapmak|PIKNIK|||80.0|Şehir parkı / yeşil alan|20|SABLON|true|false||Açık havada hafif atıştırmalıklarla keyifli bir park buluşması önerisi.|Güneşli / Parçalı Bulutlu|true|Piknik örtüsü, termos, su|Çim alan|true|false|Sandviç, meyve, kuruyemiş|180
