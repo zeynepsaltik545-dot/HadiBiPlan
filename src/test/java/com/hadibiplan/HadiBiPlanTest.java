@@ -54,6 +54,58 @@ public class HadiBiPlanTest {
     private HatirlatmaService hatirlatmaService;
     private MeydanOkumaService meydanOkumaService;
 
+    /** Yalnızca konum belirtenlerin sıralamayı etkilediğini ve Türkçe eşleşmeyi sınar. */
+    @Test
+    void konumTercihiSiralamayiDegistirir() {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        grupService.uyeEkle(g.getId(), "Ali", false);
+        planla(g.getId());
+        var bas = LocalDateTime.now().plusDays(5);
+        var sahil = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", g.getId(),
+                bas, bas.plusHours(1), 50, "Kadıköy / Sahil", (byte) 8);
+        grupService.uyeTercihGuncelle(g.getId(), g.getYoneticiId(), null, null, null, null, null, "KADIKÖY");
+        var liste = etkinlikService.akilliOnerilerUret(g.getId());
+        assertEquals(sahil.getId(), liste.get(0).getEtkinlik().getId());
+        assertEquals(100.0, liste.get(0).getGenelUyumYuzdesi());
+        assertEquals(0.0, liste.get(1).getGenelUyumYuzdesi());
+        assertNull(liste.get(0).getButceUyumuYuzde());
+        assertNull(liste.get(0).getIlgiUyumuYuzde());
+        assertNull(liste.get(0).getZamanUyumuYuzde());
+    }
+
+    /** İki tercihten birinin eşleşmesini ve yalnızca dolu ölçütlerin ortalamasını sınar. */
+    @Test
+    void eksikTercihlerPuaniDusurmez() {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var u = grupService.uyeEkle(g.getId(), "Ali", false);
+        planla(g.getId());
+        grupService.uyeTercihGuncelle(g.getId(), g.getYoneticiId(), null,
+                EnumSet.of(EtkinlikKategorisi.PIKNIK), null, null, null, "Park");
+        u.setKonumTercihi("Sahil");
+        var sonuc = etkinlikService.akilliOnerilerUret(g.getId()).get(0);
+        assertEquals(50, sonuc.getKonumUyumuYuzde());
+        assertEquals(82.1, sonuc.getGenelUyumYuzdesi());
+    }
+
+    /** Yeni konum alanını, eski kayıt biçimini ve tercih silmeyi doğrular. */
+    @Test
+    void konumKaydiGeriyeUyumludur() throws Exception {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var id = g.getYoneticiId();
+        grupService.uyeTercihGuncelle(g.getId(), id, null, null, null, null, null, "Üsküdar");
+        veri.verileriYukle();
+        assertEquals("Üsküdar", grupService.uyeBul(g.getId(), id).getKonumTercihi());
+        var dosya = tempDir.resolve("members.txt");
+        String kayit = java.nio.file.Files.readString(dosya);
+        java.nio.file.Files.writeString(dosya, kayit.substring(0, kayit.lastIndexOf('|')));
+        veri.verileriYukle();
+        assertFalse(grupService.uyeBul(g.getId(), id).tercihGirildiMi());
+        grupService.uyeTercihGuncelle(g.getId(), id, null, null, null, null, null, "Park");
+        grupService.uyeTercihGuncelle(g.getId(), id, null, null, null, null, null, "");
+        veri.verileriYukle();
+        assertTrue(grupService.uyeBul(g.getId(), id).getKonumTercihi().isEmpty());
+    }
+
     /** Her test için boş geçici dizin ve ortak servisleri hazırlar. */
     @BeforeEach
     void setup() {

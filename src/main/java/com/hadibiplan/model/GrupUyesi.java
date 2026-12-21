@@ -18,6 +18,7 @@ public class GrupUyesi extends Kullanici implements Comparable<GrupUyesi> {
 
     private String grupId;
     private Set<EtkinlikKategorisi> ilgiAlanlari;
+    private String konumTercihi = "";
     private Double maksButce; // Wrapper Double: null = tercih henüz girilmedi
     private Set<DayOfWeek> musaitGunler;
     private LocalTime musaitBaslangic;
@@ -63,11 +64,21 @@ public class GrupUyesi extends Kullanici implements Comparable<GrupUyesi> {
         return "Tercih düzenleme, etkinlik oylama ve katılım durumu bildirme.";
     }
 
+    /** Boş değer konum tercihinin belirtilmediğini gösterir. */
+    public String getKonumTercihi() {
+        return konumTercihi;
+    }
+
+    /** Konum metnini tek satırda saklar ve kayıt ayıracını temizler. */
+    public void setKonumTercihi(String konum) {
+        konumTercihi = konum == null ? "" : konum.replace('|', ' ').strip().replaceAll("\\s+", " ");
+    }
+
     /**
      * Kullanıcının herhangi bir kişiselleştirme tercihi girip girmediğini belirtir.
      */
     public boolean tercihGirildiMi() {
-        return maksButce != null
+        return !konumTercihi.isBlank() || maksButce != null
                 || !ilgiAlanlari.isEmpty()
                 || !musaitGunler.isEmpty()
                 || (musaitBaslangic != null && musaitBitis != null);

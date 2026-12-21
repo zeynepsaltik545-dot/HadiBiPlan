@@ -84,9 +84,10 @@ E veya H girin. Bütçede virgül veya nokta kullanılabilir. Başlangıç biti�
 Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır.
 ---------------------------------
 Grup bütçesi, tanımlı kişi başı üst sınırların en küçüğüdür. Tarihli öneriler
-bütçe, müsaitlik ve kapasite denetiminden geçer. Uyum hesabı ilgi %45,
-bütçe %30 ve zaman %25 kullanır. Zaman kesin filtre olduğu için elenmeyen
-adaylarda zaman puanı 100'dür. Tercih veya eşleşme yoksa bütçe ve kontenjana
+bütçe, müsaitlik ve kapasite denetiminden geçer. İlgi %45, bütçe %30 ve konum %25 ağırlık taşır. Yalnızca belirtilen ölçütlerin ağırlıklı toplamı kullanılan ağırlıkların toplamına bölünür. Konum puanı, yer adı eşleşenlerin konum belirten üyelere oranıdır. Zaman kesin filtredir. Yalnızca zaman girilmişse uygun planlar %100 alır.
+Üye tercihleri ekranında semt veya mekân adı girin. Boş giriş mevcut tercihi korur, - siler.
+Kadıköy tercihi Kadıköy Sahil ile eşleşir. Mesafe hesaplanmaz.
+Tercih veya eşleşme yoksa bütçe ve kontenjana
 uyan genel fikirler gösterilir. Uyum puanı etkinliğe aittir.
 
 data/groups.txt              Gruplar, yönetici ve kuruluş tarihi
@@ -116,7 +117,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-21.12.2026 temiz derleme sonucu 39 test geçti, hata ve atlanan test yok.
+21.12.2026 temiz derleme sonucu 42 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için

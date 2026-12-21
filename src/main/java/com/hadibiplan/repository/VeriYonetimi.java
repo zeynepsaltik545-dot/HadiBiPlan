@@ -321,6 +321,7 @@ public final class VeriYonetimi {
                     uye = new StandartUye(id, adSoyad, eposta, telefon, grupId, maksButce, ilgiler, gunler, bas, bit, katilim, true, not, tercih);
                 }
 
+                if (p.length > 18) uye.setKonumTercihi(p[18]);
                 if (p.length > 14) uye.setAktif(Boolean.parseBoolean(p[14]));
                 if (uye instanceof StandartUye s && p.length > 15) s.setHatirlatmaIstiyorMu(Boolean.parseBoolean(p[15]));
                 if (uye instanceof GrupYoneticisi y && p.length > 17) {
@@ -387,7 +388,8 @@ public final class VeriYonetimi {
                         ekChar, String.valueOf(u.isAktif()),
                         String.valueOf(u instanceof StandartUye s && s.isHatirlatmaIstiyorMu()),
                         String.valueOf(u instanceof GrupYoneticisi y && y.isUyeYonetimYetkisi()),
-                        String.valueOf(u instanceof GrupYoneticisi y && y.isEtkinlikOlusturmaYetkisi())));
+                        String.valueOf(u instanceof GrupYoneticisi y && y.isEtkinlikOlusturmaYetkisi()),
+                        DosyaIslemleri.temizle(u.getKonumTercihi())));
             }
         }
         DosyaIslemleri.satirlariYaz(veriDizini, DOSYA_UYELER, satirlar);

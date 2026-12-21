@@ -8,9 +8,10 @@ package com.hadibiplan.model;
 public final class OneriSonucu {
 
     private final Etkinlik etkinlik;
-    private final int ilgiUyumuYuzde;
-    private final int butceUyumuYuzde;
-    private final int zamanUyumuYuzde;
+    private final Integer ilgiUyumuYuzde;
+    private final Integer butceUyumuYuzde;
+    private final Integer zamanUyumuYuzde;
+    private final Integer konumUyumuYuzde;
     private final double genelUyumYuzdesi;
     private final boolean kisisellestirilmisMi;
     private final boolean uygunMu;
@@ -19,10 +20,21 @@ public final class OneriSonucu {
     /** Adayın uyum yüzdelerini doğrular ve sonuç açıklamasını saklar. */
     public OneriSonucu(Etkinlik etkinlik, int ilgiUyumuYuzde, int butceUyumuYuzde, int zamanUyumuYuzde,
                        double genelUyumYuzdesi, boolean kisisellestirilmisMi, boolean uygunMu, String aciklama) {
+        this(etkinlik, ilgiUyumuYuzde, butceUyumuYuzde, zamanUyumuYuzde, null,
+                genelUyumYuzdesi, kisisellestirilmisMi, uygunMu, aciklama);
+    }
+
+    /** Eksik ölçütleri sıfırdan ayırmak için null olarak saklar. */
+    public OneriSonucu(Etkinlik etkinlik, Integer ilgiUyumuYuzde, Integer butceUyumuYuzde,
+                       Integer zamanUyumuYuzde, Integer konumUyumuYuzde, double genelUyumYuzdesi,
+                       boolean kisisellestirilmisMi, boolean uygunMu, String aciklama) {
+        this.konumUyumuYuzde = konumUyumuYuzde;
         if (etkinlik == null) {
             throw new IllegalArgumentException("Öneri sonucu için etkinlik null olamaz.");
         }
-        for (double oran : new double[]{ilgiUyumuYuzde, butceUyumuYuzde, zamanUyumuYuzde, genelUyumYuzdesi}) {
+        for (Number deger : new Number[]{konumUyumuYuzde, ilgiUyumuYuzde, butceUyumuYuzde, zamanUyumuYuzde, genelUyumYuzdesi}) {
+            if (deger == null) continue;
+            double oran = deger.doubleValue();
             if (!Double.isFinite(oran) || oran < 0 || oran > 100) {
                 throw new IllegalArgumentException("Uyum yüzdesi 0 ile 100 arasında olmalıdır.");
             }
@@ -42,6 +54,7 @@ public final class OneriSonucu {
         if (!kisisellestirilmisMi) {
             return "Genel Öneri";
         }
+        if (ilgiUyumuYuzde == null) return "Belirtilmedi";
         if (ilgiUyumuYuzde >= 75) {
             return "Yüksek";
         } else if (ilgiUyumuYuzde >= 40) {
@@ -56,17 +69,17 @@ public final class OneriSonucu {
     }
 
     /** İlgi alanı eşleşmesinin yüzde değerini verir. */
-    public int getIlgiUyumuYuzde() {
+    public Integer getIlgiUyumuYuzde() {
         return ilgiUyumuYuzde;
     }
 
     /** Maliyetin ortak bütçeyle uyumunu yüzde olarak verir. */
-    public int getButceUyumuYuzde() {
+    public Integer getButceUyumuYuzde() {
         return butceUyumuYuzde;
     }
 
     /** Müsaitlik denetiminden gelen zaman puanını verir. */
-    public int getZamanUyumuYuzde() {
+    public Integer getZamanUyumuYuzde() {
         return zamanUyumuYuzde;
     }
 
@@ -90,6 +103,16 @@ public final class OneriSonucu {
         return aciklama;
     }
 
+    /** Konum tercihleriyle eşleşme yüzdesini verir. */
+    public Integer getKonumUyumuYuzde() {
+        return konumUyumuYuzde;
+    }
+
+    /** Eksik tercihi yüzde sıfırdan ayırır. */
+    private static String oranMetni(Integer oran) {
+        return oran == null ? "Belirtilmedi" : "%" + oran;
+    }
+
     /** Konsolda gösterilecek okunabilir kayıt özetini üretir. */
     @Override
     public String toString() {
@@ -97,7 +120,9 @@ public final class OneriSonucu {
             return String.format("%s | GENEL ALTERNATİF (kişiselleştirilmiş değildir) | %.0f TL | %s",
                     etkinlik.getAd(), etkinlik.getKisiBasiMaliyet(), aciklama);
         }
-        return String.format("%s | İlgi: %s (%%%d) | Bütçe: %%%d | Zaman: %%%d | Genel Uyum: %%%.0f",
-                etkinlik.getAd(), getIlgiSeviyesi(), ilgiUyumuYuzde, butceUyumuYuzde, zamanUyumuYuzde, genelUyumYuzdesi);
+        return String.format("%s | İlgi: %s | Bütçe: %s | Zaman: %s | Konum: %s | Genel uyum: %%%.1f",
+                etkinlik.getAd(), oranMetni(ilgiUyumuYuzde), oranMetni(butceUyumuYuzde),
+                zamanUyumuYuzde == null ? "Belirtilmedi" : zamanUyumuYuzde == 100 ? "Uygun" : "Uygun değil",
+                oranMetni(konumUyumuYuzde), genelUyumYuzdesi);
     }
 }

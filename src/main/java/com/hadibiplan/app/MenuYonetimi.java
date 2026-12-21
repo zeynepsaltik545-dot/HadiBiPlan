@@ -379,7 +379,10 @@ public class MenuYonetimi {
                 bit = girdi.saatOku("Bitiş saati");
             }
 
-            grupService.uyeTercihGuncelle(grupId, uyeId, butce, ilgiler, gunler, bas, bit);
+            String konum = girdi.metinOku("Konum tercihi [" + uye.getKonumTercihi()
+                    + "] (boş bırakınca korunur, silmek için -): ");
+            grupService.uyeTercihGuncelle(grupId, uyeId, butce, ilgiler, gunler, bas, bit,
+                    konum.isBlank() ? null : "-".equals(konum.strip()) ? "" : konum);
             System.out.println("[OK] Üye tercihleri güncellendi ve kaydedildi.");
         } catch (GecersizButceException | IllegalArgumentException e) {
             System.out.println("[HATA] " + e.getMessage());
@@ -694,10 +697,7 @@ public class MenuYonetimi {
             Etkinlik e = o.getEtkinlik();
             System.out.printf("%n%d. %s [%s]%n", i + 1, e.getAd(), e.getId());
             if (o.isKisisellestirilmisMi()) {
-                System.out.printf("   İlgi alanı uyumu : %s (%%%d)%n", o.getIlgiSeviyesi(), o.getIlgiUyumuYuzde());
-                System.out.printf("   Bütçe uygunluğu : Uygun (%%%d - %.2f TL)%n", o.getButceUyumuYuzde(), e.getKisiBasiMaliyet());
-                System.out.printf("   Zaman uygunluğu : Uygun (%%%d)%n", o.getZamanUyumuYuzde());
-                System.out.printf("   Genel uyum       : %%%.1f%n", o.getGenelUyumYuzdesi());
+                System.out.printf("   %s | %.2f TL%n   %s%n", e.getKonum(), e.getKisiBasiMaliyet(), o);
             } else {
                 System.out.printf("   Tür / Kategori   : %s | Tahmini maliyet: %.0f TL%n",
                         e.getKategori().getGorunenAd(), e.getKisiBasiMaliyet());

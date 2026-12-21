@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  * ve sıralama işlemlerini yürüten servis sınıfı.
  *
  * Öneri uyum yüzdesi formülü (yalnızca etkinlik adaylarını karşılaştırmak içindir):
- *   Genel Uyum = (İlgi Uyumu * 0.45) + (Bütçe Uyumu * 0.30) + (Zaman Uyumu * 0.25)
+ *   Belirtilen ilgi, bütçe ve konum ölçütlerinin ağırlıklı ortalaması.
  * Kesin filtreleme: Bütçeyi, müsaitlik aralığını veya kontenjanı ihlal eden etkinlikler
  * kişiselleştirilmiş uygun öneri listesine alınmaz.
  */
@@ -33,7 +33,7 @@ public class EtkinlikService {
 
     public static final float AGIRLIK_ILGI = OneriService.AGIRLIK_ILGI;
     public static final float AGIRLIK_BUTCE = OneriService.AGIRLIK_BUTCE;
-    public static final float AGIRLIK_ZAMAN = OneriService.AGIRLIK_ZAMAN;
+    public static final float AGIRLIK_KONUM = OneriService.AGIRLIK_KONUM;
 
     private final VeriYonetimi veri;
     private final GrupService grupService;

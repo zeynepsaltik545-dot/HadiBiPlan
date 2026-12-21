@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 public final class OneriService {
     public static final float AGIRLIK_ILGI = 0.45f;
     public static final float AGIRLIK_BUTCE = 0.30f;
-    public static final float AGIRLIK_ZAMAN = 0.25f;
+    public static final float AGIRLIK_KONUM = 0.25f;
 
     private final VeriYonetimi veri;
     private final GrupService grupService;
@@ -107,19 +107,27 @@ public final class OneriService {
         }
 
         // Kesin filtre 3 + zaman uyumu
-        // Zaman kesin filtredir. Elenmeyen her aday tam zaman puanı alır.
+        boolean zamanVar = false;
         for (GrupUyesi u : uyeler) {
             boolean gun = !u.getMusaitGunler().isEmpty();
             boolean saat = u.getMusaitBaslangic() != null && u.getMusaitBitis() != null;
+            zamanVar |= gun || saat;
             if ((gun || saat) && !zamanUygunMu(etkinlik, u, gun, saat)) {
                 return new OneriSonucu(etkinlik, 0, 0, 0, 0.0, true, false,
                         u.getAdSoyad() + " için müsait zaman aralığı dışında.");
             }
         }
-        int zamanYuzde = 100;
+        int konumSayisi = 0;
+        int konumEslesen = 0;
+        String yer = konumAnahtari(etkinlik.getKonum());
         int ilgiTercihli = 0;
         int ilgiEslesen = 0;
         for (GrupUyesi u : uyeler) {
+            if (!u.getKonumTercihi().isBlank()) {
+                konumSayisi++;
+                String tercih = konumAnahtari(u.getKonumTercihi());
+                if (!tercih.isEmpty() && yer.contains(tercih)) konumEslesen++;
+            }
             if (!u.getIlgiAlanlari().isEmpty()) {
                 ilgiTercihli++;
                 if (u.getIlgiAlanlari().contains(etkinlik.getKategori())) {
@@ -127,27 +135,29 @@ public final class OneriService {
                 }
             }
         }
-        int ilgiYuzde = (ilgiTercihli == 0) ? 60 : (int) Math.round((ilgiEslesen * 100.0) / ilgiTercihli);
-
-        // Bütçe uyumu (ücretsiz veya bütçenin altında ne kadar rahat?)
-        int butceYuzde;
-        if (grupMaksButce == null) {
-            butceYuzde = 80;
-        } else if (grupMaksButce == 0.0) {
-            butceYuzde = (etkinlik.getKisiBasiMaliyet() == 0.0) ? 100 : 0;
-        } else {
-            double oran = 1.0 - (etkinlik.getKisiBasiMaliyet() / grupMaksButce);
-            butceYuzde = (int) Math.round(Math.max(40.0, Math.min(100.0, 50.0 + oran * 50.0)));
+        Integer ilgi = ilgiTercihli == 0 ? null : (int) Math.round(100.0 * ilgiEslesen / ilgiTercihli);
+        Integer konum = konumSayisi == 0 ? null : (int) Math.round(100.0 * konumEslesen / konumSayisi);
+        Integer butce = null;
+        if (grupMaksButce != null) {
+            butce = grupMaksButce == 0 ? 100
+                    : (int) Math.round(100 - 50 * etkinlik.getKisiBasiMaliyet() / grupMaksButce);
         }
 
-        // Implicit casting (int -> double) + explicit casting örneği
-        double hamUyum = (ilgiYuzde * (double) AGIRLIK_ILGI)
-                + (butceYuzde * (double) AGIRLIK_BUTCE)
-                + (zamanYuzde * (double) AGIRLIK_ZAMAN);
-        double yuvarlanmis = Math.round(hamUyum * 10.0) / 10.0;
-
-        return new OneriSonucu(etkinlik, ilgiYuzde, butceYuzde, zamanYuzde, yuvarlanmis,
+        // Yalnızca bildirilen ölçütlerin ağırlıklarını kullan. Tek koşul zamansa uygunluk tamdır.
+        double agirlik = (ilgi == null ? 0 : AGIRLIK_ILGI) + (butce == null ? 0 : AGIRLIK_BUTCE)
+                + (konum == null ? 0 : AGIRLIK_KONUM);
+        double toplam = (ilgi == null ? 0 : ilgi * AGIRLIK_ILGI) + (butce == null ? 0 : butce * AGIRLIK_BUTCE)
+                + (konum == null ? 0 : konum * AGIRLIK_KONUM);
+        double puan = agirlik > 0 ? Math.round(toplam / agirlik * 10) / 10.0 : (zamanVar ? 100 : 0);
+        return new OneriSonucu(etkinlik, ilgi, butce, zamanVar ? 100 : null, konum, puan,
                 true, true, "Grup koşullarıyla uyumlu.");
+    }
+
+    /** Türkçe harfleri ve sözcük sınırlarını koruyarak yer adlarını karşılaştırır. */
+    private static String konumAnahtari(String metin) {
+        String ad = metin == null ? "" : metin.toLowerCase(java.util.Locale.forLanguageTag("tr"))
+                .replaceAll("[^\\p{L}\\p{N}]+", " ").strip();
+        return ad.isEmpty() ? "" : " " + ad + " ";
     }
 
     /** Etkinliğin kapsadığı gün ve saatleri üyenin aralığıyla karşılaştırır. */
@@ -175,12 +185,7 @@ public final class OneriService {
     public Map<String, Double> uyumHaritasiHesapla(String grupId, List<Etkinlik> kaynak) {
         Map<String, Double> harita = new HashMap<>();
         List<GrupUyesi> uyeler = (grupId == null) ? new ArrayList<>() : grupService.grupUyeleriniGetir(grupId);
-        Double grupMaks = null;
-        for (GrupUyesi u : uyeler) {
-            if (u.getMaksButce() != null && (grupMaks == null || u.getMaksButce() < grupMaks)) {
-                grupMaks = u.getMaksButce();
-            }
-        }
+        Double grupMaks = GrupService.ortakButceSiniri(uyeler);
         for (Etkinlik e : kaynak) {
             if (grupId != null && e.getGrupId() != null && !grupId.equalsIgnoreCase(e.getGrupId())) {
                 harita.put(e.getId(), 0.0);

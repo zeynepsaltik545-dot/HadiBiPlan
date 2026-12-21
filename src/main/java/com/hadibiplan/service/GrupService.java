@@ -207,6 +207,7 @@ public class GrupService {
                             aday.getMusaitGunler(), aday.getMusaitBaslangic(), aday.getMusaitBitis(),
                             java.time.LocalDate.now(), "Yönetici değişikliği");
                     yonetici.setAktif(aday.isAktif());
+                    yonetici.setKonumTercihi(aday.getKonumTercihi());
                     grup.uyeSil(aday.getId());
                     grup.uyeEkle(yonetici);
                 }
@@ -279,6 +280,14 @@ public class GrupService {
                                    Set<EtkinlikKategorisi> ilgiAlanlari,
                                    Set<DayOfWeek> musaitGunler,
                                    LocalTime baslangic, LocalTime bitis) throws GecersizButceException {
+        uyeTercihGuncelle(grupId, uyeId, maksButce, ilgiAlanlari, musaitGunler, baslangic, bitis, null);
+    }
+
+    /** Konum null ise önceki tercihi korur, boş metinse tercihi kaldırır. */
+    public void uyeTercihGuncelle(String grupId, String uyeId, Double maksButce,
+                                   Set<EtkinlikKategorisi> ilgiAlanlari,
+                                   Set<DayOfWeek> musaitGunler,
+                                   LocalTime baslangic, LocalTime bitis, String konum) throws GecersizButceException {
         GrupUyesi uye = uyeBul(grupId, uyeId);
         if (uye == null) {
             throw new IllegalArgumentException("Üye bulunamadı: " + uyeId);
@@ -287,6 +296,7 @@ public class GrupService {
             throw new IllegalArgumentException("Müsaitlik aralığı geçersiz.");
         }
         uye.setMaksButce(maksButce);
+        if (konum != null) uye.setKonumTercihi(konum);
         if (ilgiAlanlari != null) {
             uye.setIlgiAlanlari(ilgiAlanlari);
         }
