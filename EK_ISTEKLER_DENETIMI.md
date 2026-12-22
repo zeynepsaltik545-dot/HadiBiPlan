@@ -12,7 +12,7 @@ Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test 
 |---|---|---|---|---|
 | 1. Grup yönetimi | Geçti | GrupService.girisYap ve aktifYonetici | T47, T48 | İlk parola için README bölüm 4. |
 | 2. Üye yönetimi | Geçti | GrupService.uyeYonetiminiDogrula | T35, T47 | Aktif yönetici ve işlem izni gerekir. |
-| 3–5. Tercihler | İlgi, bütçe, gün ve saat kaydı ve kullanımı geçti. T06, T22, T26, T31 | GrupService.java · uyeTercihGuncelle, VeriYonetimi.java · uyeleriKaydet ve uyeleriYukle | Bu senaryolarda engel görülmedi. | Mevcut testleri koru. |
+| 3–5. Tercihler | İlgi, bütçe, gün ve saat kaydı ve kullanımı geçti. T06, T22, T26, T31 | GrupService.java · uyeTercihGuncelle, UyeDeposu.java · uyeleriKaydet ve uyeleriYukle | Bu senaryolarda engel görülmedi. | Mevcut testleri koru. |
 | 6. Etkinlik işlemleri | Geçti | EtkinlikService.planYetkisi | T36, T47 | Grup kapsamı ve izin denetlenir. |
 | 7. Akıllı öneri | Bütçe, kapasite, kategori ve zaman filtreleri çalışıyor. T02, T06, T07, T15 | OneriService.java · akilliOnerilerUret ve etkinlikDegerlendir | Düzeltildi. Konum ve eksik ölçütler T40–T42 ile doğrulandı. | Zaman kesin filtre olarak korunur. |
 | 8. Önerilenler arasında oylama | Geçti | OneriService.uygunPlanlar ve OylamaMenu.oylamaAc | T31, T38, T39, T46, T51 | Menü 6 ve 7 aynı filtreleri kullanır. |

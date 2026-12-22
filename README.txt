@@ -133,7 +133,11 @@ engellenebilir. Grup silme ilişkili kayıtları da kaldırır.
 
 5. Proje ve testler
 -------------------
-src/main/java/com/hadibiplan/ altında 8 paket ve 51 Java kaynağı bulunur.
+src/main/java/com/hadibiplan/ altında 8 paket ve 56 Java kaynağı bulunur.
+VeriYonetimi kayıt sırasını, ilişkili işlemleri ve geri almayı yönetir.
+GrupDeposu grupları ve haftalık ilerlemeyi, UyeDeposu üyelikleri,
+OylamaDeposu oyları ve sonuçları, KatilimDeposu yanıtları işler.
+EtkinlikDosyasi dosya dönüşümleri ve şablonlar için EtkinlikDeposu ile çalışır.
 MenuYonetimi ana döngüyü ve yönlendirmeyi yönetir. app/menu altında
 GirisMenu, GrupMenu, UyeMenu, ProfilMenu, EtkinlikMenu, OneriMenu,
 OylamaMenu ve KatilimMenu bulunur.

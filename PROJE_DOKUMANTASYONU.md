@@ -134,6 +134,17 @@ classDiagram
     MeydanOkumaService --> HaftalikMeydanOkuma
     HatirlatmaService ..> Hatirlatilabilir
     VeriYonetimi *-- EtkinlikDeposu
+    VeriYonetimi *-- EtkinlikDosyasi
+    EtkinlikDosyasi --> EtkinlikDeposu
+    VeriYonetimi *-- GrupDeposu
+    GrupDeposu o-- ArkadasGrubu
+    VeriYonetimi *-- UyeDeposu
+    UyeDeposu --> GrupDeposu
+    VeriYonetimi *-- OylamaDeposu
+    OylamaDeposu o-- Oylama
+    VeriYonetimi *-- KatilimDeposu
+    KatilimDeposu o-- KatilimKaydi
+    VeriYonetimi ..> TopluKayit
     EtkinlikDeposu o-- Etkinlik
     VeriYonetimi ..> DosyaIslemleri
     GrupService --> VeriYonetimi
@@ -157,7 +168,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 h
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
-| 1.1 | En az 12 tür ve bir giriş noktası | 51 ana dosya, 43 sınıf, 4 arayüz ve 4 enum. Main.main() verileri ve servisleri başlatır. | Geçti · K, T31, T32 |
+| 1.1 | En az 12 tür ve bir giriş noktası | 56 ana dosya, 48 sınıf, 4 arayüz ve 4 enum. Main.main() verileri ve servisleri başlatır. | Geçti · K, T31, T32 |
 | 1.1 | 2 soyut sınıf ve iki ailede 4 alt sınıf | Kullanici ve Etkinlik altında 3 kullanıcı ve 4 etkinlik alt sınıfı. GrupService.uyeEkle(), EtkinlikMenu.yeniEtkinlikOlustur(). | Geçti · T17, T30, T32 |
 | 1.1 | En az 2 arayüz, 2 yardımcı ve 2 özel hata | Kimlikli, Depo, Hatirlatilabilir, Oylanabilir. DosyaIslemleri, GirdiYardimcisi, KoleksiyonAraclari ve TarihIslemleri. Dört özel hata §9'da. | Geçti · K, T12, T13, T18, T29 |
 | 1.1 | Generic sınıf ve Singleton | EtkinlikDeposu&lt;T extends Etkinlik&gt;. VeriYonetimi.getInstance(). | Geçti · T19, T20 |
@@ -167,10 +178,10 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 h
 | 1.3 | Dosya, adlandırma ve açıklamalar | Her dış tür kendi dosyasında. Örnekler GrupService, grupOlustur, TOPLAM_HAFTA. Ana ve test kaynaklarında iç türler dahil 49 adlandırılmış tür, 568 metot ve yapıcı tarandı. Eksik Javadoc sayısı 0. | Geçti · K, J |
 | 1.3 | Derleme, çalışma ve README | pom.xml Java 17. README.txt Maven ve JDK komutlarını içerir. Main.main() iki ayrı JVM'de çalıştı. | Geçti · Temiz derleme, T31 |
 | 2.1 | Sekiz primitive | Etkinlik.kontenjan byte, SinemaEtkinligi.filmSuresiDakika short, MeydanOkumaService.TOPLAM_HAFTA int, HatirlatmaService.VARSAYILAN_ARALIK_MS long, OneriService.AGIRLIK_ILGI float, Etkinlik.kisiBasiMaliyet double, StandartUye.bildirimTercihi char, Kullanici.aktif boolean. | Geçti · K, T22, T23, T31 |
-| 2.1 | En az üç wrapper | GrupUyesi.getMaksButce() Double, Oylama.oySayilariniHesapla() Integer, VeriYonetimi.etkinlikleriYukle() Boolean, Byte ve Short dönüşümleri. | Geçti · K, T22, T31 |
+| 2.1 | En az üç wrapper | GrupUyesi.getMaksButce() Double, Oylama.oySayilariniHesapla() Integer, EtkinlikDosyasi.etkinlikleriYukle() Boolean, Byte ve Short dönüşümleri. | Geçti · K, T22, T31 |
 | 2.2 | Toplama, çıkarma, çarpma, bölme ve mod | OneriService.etkinlikDegerlendir() ağırlıklı toplam ve bütçe oranı. GrupMenu.meydanOkumaEkrani() her 13 haftada bir ayraç için % kullanır. | Geçti · K, T06, T31 |
 | 2.2 | En az dört karşılaştırma ve mantık işleci | Etkinlik.setZamanAraligi(), OneriService.zamanUygunMu() ve Oylama.oyKullan() içinde &&, mantıksal veya, !, ==, !=, &lt; ve &gt;. | Geçti · K, T08, T15 |
-| 2.2 | Yedi String metodu ve içerik eşitliği | EtkinlikService.yeniEtkinlikIdUret() startsWith, substring. DosyaIslemleri.temizle() trim, replace. VeriYonetimi.uyeleriYukle() split, isEmpty, charAt, equalsIgnoreCase. GirdiYardimcisi.evetHayirOku() equals ve toUpperCase. null denetimleri referans kontrolüdür. | Geçti · K, T22, T31 |
+| 2.2 | Yedi String metodu ve içerik eşitliği | EtkinlikService.yeniEtkinlikIdUret() startsWith, substring. DosyaIslemleri.temizle() trim, replace. UyeDeposu.uyeleriYukle() split, isEmpty, charAt, equalsIgnoreCase. GirdiYardimcisi.evetHayirOku() equals ve toUpperCase. null denetimleri referans kontrolüdür. | Geçti · K, T22, T31 |
 | 2.2 | Örtük ve açık tür dönüşümü | OneriService.etkinlikDegerlendir() içinde ilgiEslesen * 100.0 ifadesinde int double'a genişler. Math.round sonucu (int) ile daralır. Menü kontenjanı (byte) yapar. | Geçti · K, T06, T31 |
 | 2.3 | Scanner ve hatalı girişten dönüş | Main.main(), GirdiYardimcisi.tamSayiOku(), tarihSaatOku(). abc, 99 ve 31 Şubat reddedildi, sonraki geçerli değerlerle işlem sürdü. | Geçti · T30, T31, T34 |
 | 3 | Parametreli ve değer döndüren metotlar, ortak işlevler | GrupService.uyeBul(grupId, uyeId) ve KoleksiyonAraclari.filtrele() çağıranlarla ortak arama ve filtreleme davranışı paylaşır. | Geçti · T01, T03, T10 |
@@ -194,9 +205,9 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 h
 | 6.4 | En az beş @Override ve üç overload | Örnek override metotları getRolAdi, yetkiOzetiOlustur, etkinlikTuruAdi, ozelDetayOzeti, planlanmisKopyaOlustur. Overload örnekleri GrupUyesi.ilgiAlaniEkle, GrupService.uyeEkle, OylamaService.oylamaOlustur. | Geçti · K, T03, T22, T30 |
 | 6.4 | Dinamik bağlama, ortak koleksiyon ve güvenli dönüşüm | UyeMenu.uyeleriListele() List&lt;GrupUyesi&gt; içinde iki alt türde getRolAdi() çağırır. EtkinlikService.etkinlikAltSinifDetayi() instanceof sonrasında alt türe dönüştürür. | Geçti · T17, T30, T31 |
 | 6.5 | İç veya anonim sınıf | EtkinlikService.adaGoreSirala() anonim Comparator, HatirlatmaService.HatirlatmaThread iç sınıf kullanır. | Geçti · T10, T23 |
-| 7 | En az üç koleksiyon ve arayüz türüyle referans | EtkinlikDeposu.kayitlar List/ArrayList, VeriYonetimi.gruplar Map/TreeMap, katilimKayitlari List/LinkedList, GrupUyesi.ilgiAlanlari Set/HashSet, OneriService.uyumHaritasiHesapla() HashMap. | Geçti · K, T03, T11, T15 |
-| 7 | Ekleme, silme, güncelleme, arama, sıralama | EtkinlikDeposu.ekle() add, sil() removeIf, degistir() indexOf ve set, VeriYonetimi.grupKaydiniSil() remove, KoleksiyonAraclari.dogalSirala() Collections.sort. | Geçti · T01, T10, T20, T28, T31 |
-| 7 | İç içe koleksiyon ve Map dolaşımı | VeriYonetimi.getGrupUyeleriMap() Map&lt;String, List&lt;GrupUyesi&gt;&gt; üretir. uyeleriKaydet() entrySet(), GrupService.yeniGrupIdUret() keySet() kullanır. | Geçti · K, T19, T22 |
+| 7 | En az üç koleksiyon ve arayüz türüyle referans | EtkinlikDeposu.kayitlar List/ArrayList, GrupDeposu.gruplar Map/TreeMap, KatilimDeposu.katilimKayitlari List/LinkedList, GrupUyesi.ilgiAlanlari Set/HashSet, OneriService.uyumHaritasiHesapla() HashMap. | Geçti · K, T03, T11, T15 |
+| 7 | Ekleme, silme, güncelleme, arama, sıralama | EtkinlikDeposu.ekle() add, sil() removeIf, degistir() indexOf ve set, GrupDeposu.sil() remove, KoleksiyonAraclari.dogalSirala() Collections.sort. | Geçti · T01, T10, T20, T28, T31 |
+| 7 | İç içe koleksiyon ve Map dolaşımı | GrupDeposu.getGrupUyeleriMap() Map&lt;String, List&lt;GrupUyesi&gt;&gt; üretir. UyeDeposu.uyeleriKaydet() entrySet(), GrupService.yeniGrupIdUret() keySet() kullanır. | Geçti · K, T19, T22 |
 | 8.1 | Generic sınıf ve sınırlı parametre | EtkinlikDeposu&lt;T extends Etkinlik&gt; ve Depo&lt;T extends Kimlikli&gt;. Piknik alt türünden depo kuruldu. | Geçti · T20 |
 | 8.1 | İki generic metot ve wildcard | KoleksiyonAraclari.filtrele(), dogalSirala(), ortalama(List&lt;? extends Number&gt;). Depo.filtrele(Predicate&lt;? super T&gt;). | Geçti · T10, T20, T30 |
 | 8.2 | Comparable ve doğal sıralama | Etkinlik.compareTo() tarih ve kimlik kullanır. KoleksiyonAraclari.dogalSirala() Collections.sort çağırır. | Geçti · T10, T31 |
