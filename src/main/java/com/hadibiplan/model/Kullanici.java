@@ -65,10 +65,14 @@ public abstract class Kullanici implements Kimlikli {
 
     /** Ad ve soyadı 2–120 karakter aralığında doğrular. */
     public void setAdSoyad(String adSoyad) {
+        this.adSoyad = adSoyadDogrula(adSoyad);
+    }
+
+    private static String adSoyadDogrula(String adSoyad) {
         if (adSoyad == null || adSoyad.trim().length() < 2 || adSoyad.trim().length() > 120) {
             throw new com.hadibiplan.exception.GecersizAlanException("Ad soyad", 2, 120);
         }
-        this.adSoyad = adSoyad.trim();
+        return adSoyad.trim();
     }
 
     /** Kullanıcının kayıtlı e-posta adresini verir. */
@@ -78,10 +82,14 @@ public abstract class Kullanici implements Kimlikli {
 
     /** Adresin temel biçimini denetler ve küçük harfle saklar. */
     public void setEposta(String eposta) {
+        this.eposta = epostaDogrula(eposta);
+    }
+
+    private static String epostaDogrula(String eposta) {
         if (eposta != null && !eposta.trim().isEmpty() && !eposta.contains("@")) {
             throw new IllegalArgumentException("Geçerli bir e-posta adresi giriniz (ör: ad@mail.com).");
         }
-        this.eposta = (eposta == null || eposta.trim().isEmpty()) ? "belirtilmedi@hadibiplan.local" : eposta.trim().toLowerCase(java.util.Locale.ROOT);
+        return (eposta == null || eposta.trim().isEmpty()) ? "belirtilmedi@hadibiplan.local" : eposta.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     /** Üyenin kayıtlı telefon bilgisini verir. */
@@ -91,7 +99,22 @@ public abstract class Kullanici implements Kimlikli {
 
     /** Telefon belirtilmemişse kısa çizgi kullanır. */
     public void setTelefon(String telefon) {
-        this.telefon = (telefon == null || telefon.trim().isEmpty()) ? "-" : telefon.trim();
+        this.telefon = telefonDuzenle(telefon);
+    }
+
+    private static String telefonDuzenle(String telefon) {
+        return (telefon == null || telefon.trim().isEmpty()) ? "-" : telefon.trim();
+    }
+
+    /** Boş alanları korur ve tüm doğrulamalar geçtikten sonra bilgileri değiştirir. */
+    public void bilgileriGuncelle(String yeniAd, String yeniEposta, String yeniTelefon) {
+        String ad = yeniAd == null || yeniAd.trim().isEmpty() ? adSoyad : adSoyadDogrula(yeniAd);
+        String adres = yeniEposta == null || yeniEposta.trim().isEmpty() ? eposta : epostaDogrula(yeniEposta);
+        String tel = yeniTelefon == null || yeniTelefon.trim().isEmpty() ? telefon : telefonDuzenle(yeniTelefon);
+
+        adSoyad = ad;
+        eposta = adres;
+        telefon = tel;
     }
 
     /** Kullanıcı kaydının etkin olup olmadığını bildirir. */

@@ -301,15 +301,7 @@ public class GrupService {
             return false;
         }
         uyeYonetiminiDogrula(grupBul(grupId));
-        if (yeniAd != null && !yeniAd.trim().isEmpty()) {
-            uye.setAdSoyad(yeniAd);
-        }
-        if (yeniEposta != null && !yeniEposta.trim().isEmpty()) {
-            uye.setEposta(yeniEposta);
-        }
-        if (yeniTelefon != null && !yeniTelefon.trim().isEmpty()) {
-            uye.setTelefon(yeniTelefon);
-        }
+        uye.bilgileriGuncelle(yeniAd, yeniEposta, yeniTelefon);
         veri.uyeleriKaydet();
         return true;
     }

@@ -324,6 +324,40 @@ public class HadiBiPlanTest {
         assertFalse(cikti.contains("TestParola123"));
     }
 
+    @Test
+    void gecersizEpostaUyeBilgileriniKismenDegistirmez() {
+        var grup = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
+        String id = grup.getYoneticiId();
+        var uye = grupService.uyeBul(grup.getId(), id);
+        String eposta = uye.getEposta();
+        String telefon = uye.getTelefon();
+        assertThrows(IllegalArgumentException.class, () ->
+                grupService.uyeBilgiGuncelle(grup.getId(), id, "Deniz", "gecersiz", "555"));
+        assertEquals("Ada", uye.getAdSoyad());
+        assertEquals(eposta, uye.getEposta());
+        assertEquals(telefon, uye.getTelefon());
+
+        veri.tumVerileriKaydet();
+        veri.verileriYukle();
+        var kayit = grupService.uyeBul(grup.getId(), id);
+        assertEquals("Ada", kayit.getAdSoyad());
+        assertEquals(eposta, kayit.getEposta());
+        assertEquals(telefon, kayit.getTelefon());
+    }
+
+    @Test
+    void gecerliUyeGuncellemesiBosAlanlariKorur() {
+        var grup = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
+        String id = grup.getYoneticiId();
+        assertTrue(grupService.uyeBilgiGuncelle(grup.getId(), id, " Deniz ", "Deniz@example.com", "555"));
+        assertTrue(grupService.uyeBilgiGuncelle(grup.getId(), id, " ", null, "556"));
+        veri.verileriYukle();
+        var kayit = grupService.uyeBul(grup.getId(), id);
+        assertEquals("Deniz", kayit.getAdSoyad());
+        assertEquals("deniz@example.com", kayit.getEposta());
+        assertEquals("556", kayit.getTelefon());
+    }
+
     /** Her test için boş geçici dizin ve ortak servisleri hazırlar. */
     @BeforeEach
     void setup() {
