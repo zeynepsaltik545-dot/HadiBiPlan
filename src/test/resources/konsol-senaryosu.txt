@@ -83,8 +83,6 @@ Deniz
 UYE-002
 UyeParola123
 3
-GRP-001
-UYE-002
 E
 100
 E
@@ -123,12 +121,10 @@ UyeParola123
 7
 3
 OYL-001
-UYE-002
 ETK-002
 7
 3
 OYL-001
-uye-002
 ETK-001
 13
 UYE-001
@@ -142,13 +138,11 @@ UyeParola123
 8
 ETK-002
 1
-UYE-002
 3
 Belki
 8
 ETK-002
 1
-UYE-002
 1
 Geliyorum
 8

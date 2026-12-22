@@ -805,6 +805,37 @@ public class HadiBiPlanTest {
         }
     }
 
+    @Test
+    void kisiselAnaEkranOturumVeYanitlarlaYenilenir() throws Exception {
+        veri.veriDizininiAyarla(tempDir.resolve("data").toString());
+        var g = grupService.grupOlustur("Kampüs", "", "Ada", "TestParola123".toCharArray());
+        var u = grupService.uyeEkle(g.getId(), "Ece", "", "", false, "TestParola123".toCharArray());
+        var a = planla(g.getId());
+        var b = planla(null);
+        meydanOkumaService.haftaDurumuGuncelle(g.getId(), 1, true);
+        var o = oylamaService.oylamaOlustur(g.getId(), "Gezi", LocalDateTime.now().plusDays(1),
+                List.of(a.getId(), b.getId()));
+        grupService.uyeTercihGuncelle(g.getId(), g.getYoneticiId(), 100.0, null, null, null, null);
+        var diger = grupService.grupOlustur("Diğer", "", "Can", "TestParola123".toCharArray());
+        planla(diger.getId());
+        veri.tumVerileriKaydet();
+        String cikti = konsol("13\n" + g.getYoneticiId() + "\nTestParola123\n7\n3\n" + o.getId()
+                + "\n" + a.getId() + "\n8\n" + a.getId() + "\n1\n1\n\n8\n" + b.getId()
+                + "\n1\n2\n\n13\n" + u.getId() + "\nTestParola123\n13\n\n0\n");
+        assertFalse(cikti.substring(0, cikti.indexOf("Giriş başarılı")).contains("Hoş geldin"));
+        String ada = cikti.substring(cikti.indexOf("Hoş geldin, Ada"), cikti.indexOf("Hoş geldin, Ece"));
+        assertTrue(ada.contains("Grubun: Kampüs") && ada.contains("Bütçen: 100"));
+        assertTrue(ada.contains("Grup ilerlemesi: 1/52"));
+        assertTrue(ada.contains("Oy bekleyen oylamalar: 1") && ada.contains("Oy bekleyen oylamalar: 0"));
+        assertTrue(ada.contains("Yaklaşan etkinlikler: 2  |  Yanıt bekleyenler: 2"));
+        assertTrue(ada.contains("Yaklaşan etkinlikler: 1  |  Yanıt bekleyenler: 0"));
+        assertTrue(ada.contains("En yakın etkinlik: " + a.getAd()));
+        String ece = cikti.substring(cikti.indexOf("Hoş geldin, Ece"));
+        assertTrue(ece.contains("Bütçen: Belirtilmedi") && ece.contains("Oy bekleyen oylamalar: 1"));
+        assertTrue(ece.contains("Yaklaşan etkinlikler: 2  |  Yanıt bekleyenler: 2"));
+        assertFalse(ece.substring(ece.lastIndexOf("Üye ID (boş")).contains("Hoş geldin"));
+    }
+
     /** Yazma hatasında özgün nedenin korunduğunu doğrular. */
     @Test
     void yazmaHatasiBildirilmeli() throws java.io.IOException {

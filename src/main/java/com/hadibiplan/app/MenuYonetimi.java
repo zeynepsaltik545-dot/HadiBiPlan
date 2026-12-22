@@ -16,6 +16,7 @@ import com.hadibiplan.model.KatilimDurumu;
 import com.hadibiplan.model.KatilimKaydi;
 import com.hadibiplan.model.OneriSonucu;
 import com.hadibiplan.model.Oylama;
+import com.hadibiplan.model.OylamaDurumu;
 import com.hadibiplan.model.PiknikEtkinligi;
 import com.hadibiplan.model.SinemaEtkinligi;
 import com.hadibiplan.repository.VeriYonetimi;
@@ -194,9 +195,61 @@ public class MenuYonetimi {
         }
     }
 
+    private GrupUyesi oturumGerekli() {
+        var uye = grupService.oturumSahibi();
+        if (uye == null) throw new SecurityException("Önce 13. menüden giriş yapın.");
+        return uye;
+    }
+
+    /** Her menü dönüşünde geçerli hesabın planlarını ve bekleyen işlemlerini yeniler. */
+    private void kisiselOzetGoster(GrupUyesi uye) {
+        var grup = grupService.grupBul(uye.getGrupId());
+        var simdi = LocalDateTime.now();
+        Map<String, KatilimDurumu> yanitlar = new java.util.TreeMap<>(String.CASE_INSENSITIVE_ORDER);
+        for (var kayit : veri.getKatilimKayitlari()) {
+            if (uye.getId().equalsIgnoreCase(kayit.getUyeId())) {
+                yanitlar.put(kayit.getEtkinlikId(), kayit.getDurum());
+            }
+        }
+        var planlar = etkinlikService.yaklasanEtkinlikleriGetir(simdi).stream()
+                .filter(e -> e.getGrupId() == null || grup.getId().equalsIgnoreCase(e.getGrupId()))
+                .filter(e -> yanitlar.get(e.getId()) != KatilimDurumu.KATILMIYOR)
+                .toList();
+        long bekleyen = planlar.stream().filter(e -> yanitlar.get(e.getId()) != KatilimDurumu.KATILIYOR).count();
+        var butce = uye.getMaksButce() == null ? "Belirtilmedi" : String.format("%.2f TL", uye.getMaksButce());
+        System.out.printf("Hoş geldin, %s!  |  %s  |  %s%n", uye.getAdSoyad(), uye.getId(), uye.getRolAdi());
+        System.out.printf("Grubun: %s (%s)  |  Bütçen: %s%n", grup.getGrupAdi(), grup.getId(), butce);
+        System.out.printf("Yaklaşan etkinlikler: %d  |  Yanıt bekleyenler: %d (8)%n", planlar.size(), bekleyen);
+        System.out.printf("Oy bekleyen oylamalar: %d (7)  |  Grup ilerlemesi: %d/%d hafta (11)%n",
+                bekleyenOylamaSayisi(uye, simdi), meydanOkumaService.tamamlananSayisi(grup.getId()),
+                MeydanOkumaService.TOPLAM_HAFTA);
+        if (planlar.isEmpty()) {
+            System.out.println("Yaklaşan etkinliğin yok.");
+        } else {
+            var ilk = planlar.get(0);
+            var durum = yanitlar.get(ilk.getId());
+            System.out.printf("En yakın etkinlik: %s (%s) | %s | %s | %s%n", ilk.getAd(), ilk.getId(),
+                    TarihIslemleri.tarihSaatFormatla(ilk.getBaslangicZamani()), ilk.getKonum(),
+                    durum == null ? "Yanıt verilmedi" : durum.getGorunenAd());
+        }
+    }
+
+    private long bekleyenOylamaSayisi(GrupUyesi uye, LocalDateTime simdi) {
+        var acik = oylamaService.tumOylamalariGetir().stream()
+                .filter(o -> uye.getGrupId().equalsIgnoreCase(o.getGrupId()))
+                .filter(o -> o.getDurum() == OylamaDurumu.ACIK && o.getBitisTarihi().isAfter(simdi))
+                .filter(o -> !o.getUyeOylari().containsKey(uye.getId())).toList();
+        if (acik.isEmpty()) return 0;
+        var uygun = new java.util.TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        for (var aday : oylamaService.uygunAdaylar(uye.getGrupId())) uygun.add(aday.getId());
+        return acik.stream().filter(o -> o.getAdayEtkinlikIdleri().stream().anyMatch(uygun::contains)).count();
+    }
+
     /** Seçeneklerin numaralarını ve çıkış komutunu yazdırır. */
     private void anaMenuyuGoster() {
         System.out.println();
+        var hesap = grupService.oturumSahibi();
+        if (hesap != null) kisiselOzetGoster(hesap);
         System.out.println("--------------------------- ANA MENÜ ---------------------------------");
         System.out.println("  1. Arkadaş Gruplarını Yönet");
         System.out.println("  2. Grup Üyelerini Yönet");
@@ -210,9 +263,7 @@ public class MenuYonetimi {
         System.out.println(" 10. Yaklaşan Etkinlikler");
         System.out.println(" 11. 52 Haftalık Etkinlik Takibi");
         System.out.println(" 12. Eşzamanlı İşlem Testi");
-        var hesap = grupService.oturumSahibi();
-        System.out.println(" 13. Giriş / hesap değiştir / çıkış | " + (hesap == null ? "Misafir"
-                : hesap.getId() + " " + hesap.getAdSoyad() + " (" + hesap.getRolAdi() + ")"));
+        System.out.println(hesap == null ? " 13. Giriş yap | Misafir" : " 13. Hesap değiştir / oturumu kapat");
         System.out.println("  0. Programdan Çık");
         System.out.println("----------------------------------------------------------------------");
     }
@@ -378,19 +429,9 @@ public class MenuYonetimi {
     /** Üyenin ilgi, bütçe ve müsaitlik bilgilerini toplar. */
     private void uyeTercihDuzenle() throws EOFException {
         System.out.println("=== ÜYE TERCİHLERİNİ DÜZENLE ===");
-        if (!gruplariListele()) {
-            return;
-        }
-        String grupId = girdi.zorunluMetinOku("Grup ID: ");
-        if (!uyeleriListele(grupId)) {
-            return;
-        }
-        String uyeId = girdi.zorunluMetinOku("Tercihi düzenlenecek üye ID: ");
-        GrupUyesi uye = grupService.uyeBul(grupId, uyeId);
-        if (uye == null) {
-            System.out.println("[!] Üye bulunamadı.");
-            return;
-        }
+        GrupUyesi uye = oturumGerekli();
+        String grupId = uye.getGrupId();
+        String uyeId = uye.getId();
 
         try {
             Double butce = uye.getMaksButce();
@@ -835,13 +876,14 @@ public class MenuYonetimi {
                     }
                     break;
                 case 3:
+                    var oyVeren = oturumGerekli();
                     for (Oylama o : oylamaService.tumOylamalariGetir()) {
+                        if (!oyVeren.getGrupId().equalsIgnoreCase(o.getGrupId())) continue;
                         System.out.println("  " + o);
                     }
                     String oId = girdi.zorunluMetinOku("Oylama ID: ");
-                    String uId = girdi.zorunluMetinOku("Oy kullanan üye ID: ");
                     String eId = girdi.zorunluMetinOku("Oy verilecek etkinlik ID: ");
-                    oylamaService.oyKullan(oId, uId, eId);
+                    oylamaService.oyKullan(oId, oyVeren.getId(), eId);
                     System.out.println("[OK] Oy başarıyla kaydedildi.");
                     break;
                 case 4:
@@ -878,7 +920,7 @@ public class MenuYonetimi {
         System.out.println("  2. Katılım Listesini ve Özeti Gör");
         int secim = girdi.tamSayiOku("Seçim: ", 1, 2);
         if (secim == 1) {
-            String uId = girdi.zorunluMetinOku("Üye ID: ");
+            String uId = oturumGerekli().getId();
             System.out.println("  1. KATILIYOR  2. KATILMIYOR  3. BELIRSIZ");
             int d = girdi.tamSayiOku("Durum (1-3): ", 1, 3);
             KatilimDurumu durum = (d == 1) ? KatilimDurumu.KATILIYOR
