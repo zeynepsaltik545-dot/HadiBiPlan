@@ -1,11 +1,17 @@
 package com.hadibiplan.service;
 
 import com.hadibiplan.model.Etkinlik;
+import com.hadibiplan.model.EtkinlikDurumu;
 import com.hadibiplan.model.KatilimDurumu;
 import com.hadibiplan.model.KatilimKaydi;
 import com.hadibiplan.repository.VeriYonetimi;
+import com.hadibiplan.util.TarihIslemleri;
 
 import java.time.LocalDateTime;
+import java.time.Duration;
+import java.util.Optional;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -47,13 +53,72 @@ public class KatilimService {
         return veri.yeniIdUret("KTL", maks + 1);
     }
 
+    /** Bir etkinliğin bitiş anında başka bir etkinlik başlayabilir. */
+    private static Optional<String> cakismaBul(VeriYonetimi veri, Etkinlik aday, Set<String> uyeler) {
+        var simdi = LocalDateTime.now();
+        if (uyeler.isEmpty() || aday.getDurum() != EtkinlikDurumu.PLANLANDI
+                || !aday.getBitisZamani().isAfter(simdi)) return Optional.empty();
+        var planlar = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        for (var kayit : veri.getKatilimKayitlari()) {
+            if (kayit.getDurum() == KatilimDurumu.KATILIYOR && uyeler.contains(kayit.getUyeId())) {
+                planlar.add(kayit.getEtkinlikId());
+            }
+        }
+        planlar.remove(aday.getId());
+        if (planlar.isEmpty()) return Optional.empty();
+        for (var mevcut : veri.getEtkinlikDeposu().tumunuGetir()) {
+            if (!planlar.contains(mevcut.getId()) || mevcut.getDurum() != EtkinlikDurumu.PLANLANDI
+                    || !mevcut.getBitisZamani().isAfter(simdi)) continue;
+            var bas = mevcut.getBaslangicZamani().isAfter(aday.getBaslangicZamani())
+                    ? mevcut.getBaslangicZamani() : aday.getBaslangicZamani();
+            var son = mevcut.getBitisZamani().isBefore(aday.getBitisZamani())
+                    ? mevcut.getBitisZamani() : aday.getBitisZamani();
+            if (bas.isBefore(son)) {
+                long dakika = Duration.between(bas, son).toMinutes();
+                return Optional.of("Etkinlik çakışması!\n  Mevcut: " + planOzeti(mevcut)
+                        + "\n  Yeni: " + planOzeti(aday) + "\n  Çakışma süresi: "
+                        + (dakika == 0 ? "1 dakikadan az" : dakika + " dakika"));
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static String planOzeti(Etkinlik e) {
+        return e.getAd() + " (" + e.getId() + ") | " + TarihIslemleri.tarihSaatFormatla(e.getBaslangicZamani())
+                + " - " + TarihIslemleri.tarihSaatFormatla(e.getBitisZamani());
+    }
+
+    public Optional<String> oturumCakismasi(Etkinlik aday) {
+        var uye = grupService.oturumSahibi();
+        return uye == null ? Optional.empty() : uyeCakismasi(aday, uye.getId());
+    }
+
+    private Optional<String> uyeCakismasi(Etkinlik aday, String uyeId) {
+        var ids = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        ids.add(uyeId);
+        return cakismaBul(veri, aday, ids);
+    }
+
+    /** Planın saati değiştiğinde katılacağını bildiren tüm üyeleri denetler. */
+    static void planDegisikliginiDogrula(VeriYonetimi veri, Etkinlik aday) {
+        var katilanlar = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
+        for (var kayit : veri.getKatilimKayitlari()) {
+            if (kayit.getEtkinlikId().equalsIgnoreCase(aday.getId()) && kayit.getDurum() == KatilimDurumu.KATILIYOR) {
+                katilanlar.add(kayit.getUyeId());
+            }
+        }
+        if (cakismaBul(veri, aday, katilanlar).isPresent()) {
+            throw new IllegalArgumentException("Yeni saat bir katılımcının başka etkinliğiyle çakışıyor. Plan değiştirilmedi.");
+        }
+    }
+
     /** Kontenjanı denetler ve üye başına tek katılım kaydı tutar. */
     public KatilimKaydi katilimKaydetVeyaGuncelle(String etkinlikId, String uyeId,
                                                   KatilimDurumu durum, String not) {
         synchronized (veri) {
             Etkinlik etkinlik = veri.getEtkinlikDeposu().idIleBul(etkinlikId);
             if (etkinlik == null || etkinlik.isSablonMu()
-                    || etkinlik.getDurum() != com.hadibiplan.model.EtkinlikDurumu.PLANLANDI
+                    || etkinlik.getDurum() != EtkinlikDurumu.PLANLANDI
                     || !etkinlik.getBitisZamani().isAfter(LocalDateTime.now())) {
                 throw new IllegalArgumentException("Katılım için geçerli bir planlanmış etkinlik bulunamadı: " + etkinlikId);
             }
@@ -64,6 +129,8 @@ public class KatilimService {
             etkinlikId = etkinlik.getId();
             uyeId = uye.getId();
             if (durum == KatilimDurumu.KATILIYOR) {
+                var cakisma = uyeCakismasi(etkinlik, uyeId);
+                if (cakisma.isPresent()) throw new IllegalArgumentException(cakisma.get() + "\n  Katılım kaydedilmedi.");
                 int dolu = 0;
                 for (KatilimKaydi k : etkinligeGoreGetir(etkinlikId)) {
                     if (k.getDurum() == durum && !k.getUyeId().equalsIgnoreCase(uyeId)) dolu++;

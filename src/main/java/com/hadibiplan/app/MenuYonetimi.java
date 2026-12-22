@@ -803,6 +803,7 @@ public class MenuYonetimi {
             System.out.printf("%n%d. %s [%s]%n", i + 1, e.getAd(), e.getId());
             if (o.isKisisellestirilmisMi()) {
                 System.out.printf("   %s | %.2f TL%n   %s%n", e.getKonum(), e.getKisiBasiMaliyet(), o);
+                katilimService.oturumCakismasi(e).ifPresent(uyari -> System.out.println("   [UYARI] " + uyari));
             } else {
                 System.out.printf("   Tür / Kategori   : %s | Tahmini maliyet: %.0f TL%n",
                         e.getKategori().getGorunenAd(), e.getKisiBasiMaliyet());

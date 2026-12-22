@@ -101,12 +101,19 @@ public class EtkinlikService {
 
     /** Düzenleme kopyasını doğrulayıp kalıcı kayda geçirir. */
     public void etkinlikGuncelle(Etkinlik kopya) {
-        var asil = etkinlikBul(kopya.getId());
-        if (asil == null) throw new IllegalArgumentException("Etkinlik bulunamadı.");
-        planYetkisi(asil);
-        if (!java.util.Objects.equals(asil.getGrupId(), kopya.getGrupId()))
-            throw new IllegalArgumentException("Plan başka bir gruba taşınamaz.");
-        veri.etkinlikGuncelle(kopya);
+        synchronized (veri) {
+            var asil = etkinlikBul(kopya.getId());
+            if (asil == null) throw new IllegalArgumentException("Etkinlik bulunamadı.");
+            planYetkisi(asil);
+            if (!java.util.Objects.equals(asil.getGrupId(), kopya.getGrupId()))
+                throw new IllegalArgumentException("Plan başka bir gruba taşınamaz.");
+            if (kopya.getDurum() == EtkinlikDurumu.PLANLANDI && (asil.getDurum() != kopya.getDurum()
+                    || !asil.getBaslangicZamani().equals(kopya.getBaslangicZamani())
+                    || !asil.getBitisZamani().equals(kopya.getBitisZamani()))) {
+                KatilimService.planDegisikliginiDogrula(veri, kopya);
+            }
+            veri.etkinlikGuncelle(kopya);
+        }
     }
 
     /** İlişkili kayıtları koruyarak silmeyi dener. */

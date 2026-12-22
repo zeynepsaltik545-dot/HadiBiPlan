@@ -836,6 +836,77 @@ public class HadiBiPlanTest {
         assertFalse(ece.substring(ece.lastIndexOf("Üye ID (boş")).contains("Hoş geldin"));
     }
 
+    private Etkinlik saatliPlan(String grupId, LocalDateTime bas, int dakika) {
+        return etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", grupId,
+                bas, bas.plusMinutes(dakika), 50, "Park", (byte) 10);
+    }
+
+    @Test
+    void geceYarisiCakismasiEskiYanitiKorur() throws Exception {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var id = g.getYoneticiId();
+        var bas = LocalDateTime.now().plusDays(3).toLocalDate().atTime(23, 0);
+        var a = saatliPlan(g.getId(), bas, 120);
+        var b = saatliPlan(null, bas.plusHours(1), 120);
+        katilimService.katilimKaydetVeyaGuncelle(a.getId(), id, KatilimDurumu.KATILIYOR, "");
+        var eski = katilimService.katilimKaydetVeyaGuncelle(b.getId(), id, KatilimDurumu.BELIRSIZ, "Belki");
+        var yol = tempDir.resolve("attendance.txt");
+        var once = java.nio.file.Files.readString(yol);
+        var hata = assertThrows(IllegalArgumentException.class, () ->
+                katilimService.katilimKaydetVeyaGuncelle(b.getId(), id, KatilimDurumu.KATILIYOR, "Yeni"));
+        assertTrue(hata.getMessage().contains("60 dakika"));
+        assertTrue(hata.getMessage().contains(a.getId()) && hata.getMessage().contains(b.getId()));
+        assertEquals(KatilimDurumu.BELIRSIZ, eski.getDurum());
+        assertEquals("Belki", eski.getNot());
+        assertEquals(once, java.nio.file.Files.readString(yol));
+        katilimService.katilimKaydetVeyaGuncelle(a.getId(), id, KatilimDurumu.KATILMIYOR, "");
+        katilimService.katilimKaydetVeyaGuncelle(b.getId(), id, KatilimDurumu.KATILIYOR, "");
+    }
+
+    @Test
+    void bitisikPlanlarSerbestSaatDegisikligiVeYenidenAcmaDenetlenir() {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var id = g.getYoneticiId();
+        var bas = LocalDateTime.now().plusDays(3).toLocalDate().atTime(12, 0);
+        var a = saatliPlan(g.getId(), bas, 120);
+        var b = saatliPlan(g.getId(), bas.plusHours(2), 60);
+        for (var e : List.of(a, b, a)) {
+            katilimService.katilimKaydetVeyaGuncelle(e.getId(), id, KatilimDurumu.KATILIYOR, "Geliyorum");
+        }
+        assertEquals(2, veri.getKatilimKayitlari().size());
+        var yeni = etkinlikService.duzenlemeKopyasi(b.getId());
+        yeni.setZamanAraligi(bas.plusMinutes(30), bas.plusMinutes(90));
+        assertThrows(IllegalArgumentException.class, () -> etkinlikService.etkinlikGuncelle(yeni));
+        assertSame(b, etkinlikService.etkinlikBul(b.getId()));
+        yeni.setDurum(EtkinlikDurumu.IPTAL);
+        etkinlikService.etkinlikGuncelle(yeni);
+        var tekrar = etkinlikService.duzenlemeKopyasi(b.getId());
+        tekrar.setDurum(EtkinlikDurumu.PLANLANDI);
+        assertThrows(IllegalArgumentException.class, () -> etkinlikService.etkinlikGuncelle(tekrar));
+        assertEquals(EtkinlikDurumu.IPTAL, etkinlikService.etkinlikBul(b.getId()).getDurum());
+    }
+
+    @Test
+    void cakismaKisiyeOzeldirVeIptalEdilenPlanEngellemez() {
+        var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
+        var u = grupService.uyeEkle(g.getId(), "Ali", "", "", false, "TestParola123".toCharArray());
+        var bas = LocalDateTime.now().plusDays(2);
+        var a = saatliPlan(g.getId(), bas, 60);
+        var b = saatliPlan(g.getId(), bas, 60);
+        katilimService.katilimKaydetVeyaGuncelle(a.getId(), g.getYoneticiId(), KatilimDurumu.KATILIYOR, "");
+        assertThrows(IllegalArgumentException.class, () -> katilimService.katilimKaydetVeyaGuncelle(
+                b.getId(), g.getYoneticiId(), KatilimDurumu.KATILIYOR, ""));
+        assertTrue(katilimService.etkinligeGoreGetir(b.getId()).isEmpty());
+        giris(u.getId());
+        assertTrue(katilimService.oturumCakismasi(b).isEmpty());
+        katilimService.katilimKaydetVeyaGuncelle(b.getId(), u.getId(), KatilimDurumu.KATILIYOR, "");
+        giris(g.getYoneticiId());
+        var iptal = etkinlikService.duzenlemeKopyasi(a.getId());
+        iptal.setDurum(EtkinlikDurumu.IPTAL);
+        etkinlikService.etkinlikGuncelle(iptal);
+        katilimService.katilimKaydetVeyaGuncelle(b.getId(), g.getYoneticiId(), KatilimDurumu.KATILIYOR, "");
+    }
+
     /** Yazma hatasında özgün nedenin korunduğunu doğrular. */
     @Test
     void yazmaHatasiBildirilmeli() throws java.io.IOException {

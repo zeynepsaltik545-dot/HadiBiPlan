@@ -64,9 +64,11 @@ otomatik numaralandırır. Aşağıdaki akışta ekranda verilen kimlikleri kull
  5  İleri tarihe iki etkinlik ekleyin. Alt menüde 2 bir şablonu planlar.
  6  Grubu seçip önerileri alın. Genel öneriden doğrudan plan oluşturabilirsiniz.
  7  Aynı gruba açık iki gelecek etkinliğini virgülle ayırarak oylayın.
-    Önce oylamayı açın, sonra üye ve aday kimliğiyle oy verin. Eşitlikte
+    Önce oylamayı açın, sonra oylama ve aday kimliğiyle oy verin. Eşitlikte
     otomatik kazanan seçilmez. Oy değiştirme tercihi açılışta belirlenir.
  8  Etkinlik için katılımı girin. Aynı üyenin sonraki girişi kaydı günceller.
+    Saatleri çakışan iki plana aynı anda “Katılıyorum” yanıtı verilemez.
+    İlk plan bittiği anda ikincisi başlayabilir. Menü 6 kişisel çakışmaları gösterir.
  9  Tarih, maliyet, grup uyumu veya ad sırasını seçin.
 10  Yaklaşan planları ve hatırlatma hizmetinin durumunu kontrol edin.
     3. menüde standart üye için K rutin konsol hatırlatmalarını açar, 0 kapatır. S yalnız kritik bildirimlere ayrılmıştır. Yaklaşan planlar rutin sayılır. Boş giriş tercihi korur. Aktif yöneticiler varsayılan alıcıdır. Katılmayanlar hariç tutulur. Grup planları kendi grubuna, ortak planlar tüm uygun üyelere yöneliktir. Üye yoksa ortak plan için genel uyarı verilir. Etkinlik başına tek mesaj alıcı adlarıyla ortak konsolda görünür.
@@ -74,6 +76,8 @@ otomatik numaralandırır. Aşağıdaki akışta ekranda verilen kimlikleri kull
 12  Aynı üyenin iki eşzamanlı oy girişimini deneyin. Beklenen sonuç tek oydur.
     Bu gösterim gerçek oy kayıtlarına yazılmaz.
 13  Oturum açın, hesap değiştirin veya üye kimliğini boş bırakarak çıkış yapın.
+
+Girişten sonra ana menüde kişisel özet görünür. Tercihler (3), oy (7) ve katılım (8) işlemlerinde açık hesap kullanılır. Grup planları ve ortak planlar arasından katılmayacağınızı bildirdikleriniz özetten çıkarılır. Belirsiz veya yanıtsız planlar yanıt bekleyenlere dahildir.
  0  Dosyaları kaydedin ve hatırlatma görevini kapatarak çıkın.
 
 Tarih ve saat örneği 25.12.2030 14:30. Saat örneği 18:00. E/H sorularında
@@ -132,7 +136,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-22.12.2026 tarihinde mvn -o test ile 63 test geçti, hata ve atlanan test yok.
+22.12.2026 tarihinde mvn -o test ile 67 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için
