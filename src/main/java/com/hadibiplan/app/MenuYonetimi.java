@@ -10,6 +10,7 @@ import com.hadibiplan.model.StandartUye;
 import com.hadibiplan.model.EtkinlikDurumu;
 import com.hadibiplan.model.EtkinlikKategorisi;
 import com.hadibiplan.model.GrupUyesi;
+import com.hadibiplan.model.Kullanici;
 import com.hadibiplan.model.KapaliMekanEtkinligi;
 import com.hadibiplan.model.KatilimDurumu;
 import com.hadibiplan.model.KatilimKaydi;
@@ -180,6 +181,19 @@ public class MenuYonetimi {
         return parola;
     }
 
+    /** Geçersiz girişte yalnızca ilgili iletişim alanını tekrar sorar. */
+    private String iletisimOku(String istem, java.util.function.UnaryOperator<String> dogrula) throws EOFException {
+        while (true) {
+            String deger = girdi.metinOku(istem);
+            if (deger.isBlank()) return "";
+            try {
+                return dogrula.apply(deger);
+            } catch (IllegalArgumentException ex) {
+                System.out.println("[GİRİŞ HATASI] " + ex.getMessage());
+            }
+        }
+    }
+
     /** Seçeneklerin numaralarını ve çıkış komutunu yazdırır. */
     private void anaMenuyuGoster() {
         System.out.println();
@@ -295,8 +309,8 @@ public class MenuYonetimi {
                 break;
             case 2:
                 String ad = girdi.zorunluMetinOku("Üye ad soyad: ");
-                String eposta = girdi.metinOku("E-posta (opsiyonel): ");
-                String tel = girdi.metinOku("Telefon (opsiyonel): ");
+                String eposta = iletisimOku("E-posta (opsiyonel): ", Kullanici::epostaDogrula);
+                String tel = iletisimOku("Telefon (opsiyonel): ", Kullanici::telefonDogrula);
                 boolean yonetici = girdi.evetHayirOku("Yönetici yetkisi verilsin mi?");
                 try {
                     grupService.uyeEklemeIzniDogrula(grup.getGrupId());
@@ -316,8 +330,8 @@ public class MenuYonetimi {
                 if (uyeleriListele(grup.getGrupId())) {
                     String guncelId = girdi.zorunluMetinOku("Güncellenecek üye ID: ");
                     String yeniAd = girdi.metinOku("Yeni ad soyad (boş=değişmez): ");
-                    String yeniEposta = girdi.metinOku("Yeni e-posta (boş=değişmez): ");
-                    String yeniTel = girdi.metinOku("Yeni telefon (boş=değişmez): ");
+                    String yeniEposta = iletisimOku("Yeni e-posta (boş=değişmez): ", Kullanici::epostaDogrula);
+                    String yeniTel = iletisimOku("Yeni telefon (boş=değişmez): ", Kullanici::telefonDogrula);
                     try {
                         boolean ok = grupService.uyeBilgiGuncelle(grup.getGrupId(), guncelId,
                                 yeniAd, yeniEposta, yeniTel);

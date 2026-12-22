@@ -84,6 +84,8 @@ E veya H girin. Bütçede virgül veya nokta kullanılabilir. Başlangıç biti�
 
 Öneriler, uyum sıralaması ve oylama adayları yalnızca aktif üyelerin sayısına ve tercihlerine göre hesaplanır. Üye yeniden etkinleştirildiğinde kayıtlı tercihleri tekrar dikkate alınır.
 
+E-posta ve telefon isteğe bağlıdır. Güncellemede boş bırakılan alan korunur. Hatalı alan tekrar sorulur. Türkiye cep ve sabit hat numaraları 05321234567 biçiminde saklanır. +90 (532) 123 45 67 ve 0212 123 45 67 gibi girişler kabul edilir. Yalnızca biçim kontrol edilir. Eski kayıtlardaki geçersiz iletişim alanları boş bırakılır ve özgün members.txt dosyası .bak olarak yedeklenir.
+
 Öneri ve oylamada kişi başı sınır, aktif üyelerin bildirdiği en düşük bütçedir. Bütçe yoksa sınır uygulanmaz. Sınıra eşit maliyet kabul edilir. Aday listesi, oylama açılışı, oy kullanımı ve ilk kazanan seçimi güncel sınırı kullanır. Tek lider sınırı aşarsa oylama kazanan seçilmeden kapanır.
 
 Grup oluştururken kurucu, üye eklerken yeni üye en az 10 karakterlik parolasını girer. Kurucunun oturumu otomatik açılır. Üye eklemek oturumu değiştirmez. Menü 13 ile üye kimliğini ve parolanızı girin. Kimliği boş bırakırsanız oturum kapanır. Hatalı parolada aynı hesap için yeniden deneyin veya Enter ile menüye dönün. Gerçek terminal parolayı gizler. IDE konsolunda giriş görünür olabilir. Parolalar ayrı tuzlarla PBKDF2-HMAC-SHA256 kullanılarak saklanır.
@@ -130,7 +132,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-22.12.2026 tarihinde mvn -o test ile 60 test geçti, hata ve atlanan test yok.
+22.12.2026 tarihinde mvn -o test ile 63 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için

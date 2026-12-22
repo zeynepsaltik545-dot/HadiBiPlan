@@ -1,6 +1,7 @@
 package com.hadibiplan.model;
 
 import com.hadibiplan.interfaces.Kimlikli;
+import java.util.regex.Pattern;
 
 
 /**
@@ -8,6 +9,12 @@ import com.hadibiplan.interfaces.Kimlikli;
  * Kalıtım hiyerarşisi 1: Kullanici -> GrupUyesi -> (GrupYoneticisi, StandartUye).
  */
 public abstract class Kullanici implements Kimlikli {
+    private static final Pattern EPOSTA = Pattern.compile(
+            "[A-Za-z0-9_%+~-]+(?:\\.[A-Za-z0-9_%+~-]+)*@"
+            + "(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\\.)+[A-Za-z]{2,63}");
+    private static final Pattern TELEFON = Pattern.compile(
+            "(?:(?:\\+90|0090|90|0)[ -]?)?(?:\\([2-5][0-9]{2}\\)|[2-5][0-9]{2})"
+            + "[ -]?[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{2}");
 
     private final String id;
     private String adSoyad;
@@ -42,7 +49,7 @@ public abstract class Kullanici implements Kimlikli {
      */
     public String temelBilgiGetir() {
         String durumMetni = aktif ? "Aktif" : "Pasif";
-        String iletisimNotu = iletisimBilgisiGecerliMi() ? "Doğrulanmış e-posta" : "Eksik/geçersiz e-posta";
+        String iletisimNotu = iletisimBilgisiGecerliMi() ? "E-posta kayıtlı" : "E-posta belirtilmedi";
         return String.format("%s [%s] - %s (%s | %s)", adSoyad, id, getRolAdi(), durumMetni, iletisimNotu);
     }
 
@@ -50,7 +57,7 @@ public abstract class Kullanici implements Kimlikli {
      * Somut metot 2: Alt sınıflarda ortak doğrulama için protected yardımcı metot.
      */
     protected boolean iletisimBilgisiGecerliMi() {
-        return eposta != null && eposta.contains("@") && eposta.indexOf('.') > eposta.indexOf('@');
+        return !eposta.endsWith("@hadibiplan.local");
     }
 
     /** Eşitlik ve depo aramasında kullanılan değişmez kimliği verir. */
@@ -85,11 +92,13 @@ public abstract class Kullanici implements Kimlikli {
         this.eposta = epostaDogrula(eposta);
     }
 
-    private static String epostaDogrula(String eposta) {
-        if (eposta != null && !eposta.trim().isEmpty() && !eposta.contains("@")) {
+    public static String epostaDogrula(String eposta) {
+        if (eposta == null || eposta.isBlank()) return "belirtilmedi@hadibiplan.local";
+        String adres = eposta.strip();
+        if (adres.length() > 254 || adres.indexOf('@') > 64 || !EPOSTA.matcher(adres).matches()) {
             throw new IllegalArgumentException("Geçerli bir e-posta adresi giriniz (ör: ad@mail.com).");
         }
-        return (eposta == null || eposta.trim().isEmpty()) ? "belirtilmedi@hadibiplan.local" : eposta.trim().toLowerCase(java.util.Locale.ROOT);
+        return adres.toLowerCase(java.util.Locale.ROOT);
     }
 
     /** Üyenin kayıtlı telefon bilgisini verir. */
@@ -103,7 +112,18 @@ public abstract class Kullanici implements Kimlikli {
     }
 
     private static String telefonDuzenle(String telefon) {
-        return (telefon == null || telefon.trim().isEmpty()) ? "-" : telefon.trim();
+        if (telefon == null || telefon.isBlank() || telefon.equals("-")) return "-";
+        return telefonDogrula(telefon);
+    }
+
+    /** Türkiye cep ve sabit hat numaralarını başında sıfırla saklar. */
+    public static String telefonDogrula(String telefon) {
+        String numara = telefon.strip();
+        if (!TELEFON.matcher(numara).matches()) {
+            throw new IllegalArgumentException("Geçerli bir telefon numarası giriniz (ör: 0532 123 45 67 veya +90 212 123 45 67).");
+        }
+        String rakamlar = numara.replaceAll("[^0-9]", "");
+        return "0" + rakamlar.substring(rakamlar.length() - 10);
     }
 
     /** Boş alanları korur ve tüm doğrulamalar geçtikten sonra bilgileri değiştirir. */

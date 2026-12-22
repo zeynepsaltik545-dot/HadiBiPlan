@@ -332,7 +332,7 @@ public class HadiBiPlanTest {
         String eposta = uye.getEposta();
         String telefon = uye.getTelefon();
         assertThrows(IllegalArgumentException.class, () ->
-                grupService.uyeBilgiGuncelle(grup.getId(), id, "Deniz", "gecersiz", "555"));
+                grupService.uyeBilgiGuncelle(grup.getId(), id, "Deniz", "gecersiz", "05321234565"));
         assertEquals("Ada", uye.getAdSoyad());
         assertEquals(eposta, uye.getEposta());
         assertEquals(telefon, uye.getTelefon());
@@ -349,13 +349,13 @@ public class HadiBiPlanTest {
     void gecerliUyeGuncellemesiBosAlanlariKorur() {
         var grup = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
         String id = grup.getYoneticiId();
-        assertTrue(grupService.uyeBilgiGuncelle(grup.getId(), id, " Deniz ", "Deniz@example.com", "555"));
-        assertTrue(grupService.uyeBilgiGuncelle(grup.getId(), id, " ", null, "556"));
+        assertTrue(grupService.uyeBilgiGuncelle(grup.getId(), id, " Deniz ", "Deniz@example.com", "05321234565"));
+        assertTrue(grupService.uyeBilgiGuncelle(grup.getId(), id, " ", null, "05321234566"));
         veri.verileriYukle();
         var kayit = grupService.uyeBul(grup.getId(), id);
         assertEquals("Deniz", kayit.getAdSoyad());
         assertEquals("deniz@example.com", kayit.getEposta());
-        assertEquals("556", kayit.getTelefon());
+        assertEquals("05321234566", kayit.getTelefon());
     }
 
     /** Her test için boş geçici dizin ve ortak servisleri hazırlar. */
@@ -417,7 +417,7 @@ public class HadiBiPlanTest {
         ArkadasGrubu grup = grupService.grupOlustur("Kampüs Ekibi", "BMT-209 arkadaş grubu", "Zeynep", "TestParola123".toCharArray());
         assertEquals(1, grup.getUyeler().size());
 
-        GrupUyesi yeni = grupService.uyeEkle(grup.getGrupId(), "Deniz", "deniz@mail.com", "0555", false);
+        GrupUyesi yeni = grupService.uyeEkle(grup.getGrupId(), "Deniz", "deniz@mail.com", "05321234565", false);
         assertEquals(2, grupService.grupUyeleriniGetir(grup.getGrupId()).size());
 
         // HashSet aynı ID'li üyenin tekrar eklenmesini engellemelidir
@@ -679,7 +679,7 @@ public class HadiBiPlanTest {
         var hata = java.io.UncheckedIOException.class;
         assertThrows(hata, () -> grupService.grupGuncelle(g.getId(), "Yeni", "Yeni"));
         assertThrows(hata, () -> grupService.uyeEkle(g.getId(), "Can", "", "", false, null));
-        assertThrows(hata, () -> grupService.uyeBilgiGuncelle(g.getId(), u.getId(), "Deniz", "a@b.com", "555"));
+        assertThrows(hata, () -> grupService.uyeBilgiGuncelle(g.getId(), u.getId(), "Deniz", "a@b.com", "05321234565"));
         assertThrows(hata, () -> grupService.uyeTercihGuncelle(g.getId(), u.getId(), 50.0, null, null, null, null, "Park"));
         assertSame(u, grupService.oturumSahibi());
         assertEquals("Ada", u.getAdSoyad());
@@ -753,6 +753,56 @@ public class HadiBiPlanTest {
         assertEquals(100.0, etkinlikService.uyumHaritasiHesapla(g.getId(), List.of(plan)).get(plan.getId()));
         u.setAktif(true);
         assertEquals(50.0, etkinlikService.uyumHaritasiHesapla(g.getId(), List.of(plan)).get(plan.getId()));
+    }
+
+    @Test
+    void iletisimBicimleriVeGecersizTelefonGuncellemesi() {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var u = grupService.uyeEkle(g.getId(), "Ali", "Ali.Kaya+1@posta.example.org", "05321234567", false);
+        for (String adres : List.of("@", "abc@", "@deneme", "abc@@gmail", "a@b", "a..b@c.com",
+                "ad soyad@a.com", "a@-b.com", "a@b..com", "a@b.c")) {
+            assertThrows(IllegalArgumentException.class, () -> u.setEposta(adres));
+        }
+        for (String tel : List.of("123", "053212345678", "0532abc4567", "+49 532 123 45 67", "0532)1234567")) {
+            assertThrows(IllegalArgumentException.class, () ->
+                    grupService.uyeBilgiGuncelle(g.getId(), u.getId(), "Deniz", "d@example.org", tel));
+        }
+        assertEquals("Ali", u.getAdSoyad());
+        assertEquals("ali.kaya+1@posta.example.org", u.getEposta());
+        for (String tel : List.of("5321234567", "0 (532) 123-45-67", "+90 532 123 45 67", "00905321234567")) {
+            u.setTelefon(tel);
+            assertEquals("05321234567", u.getTelefon());
+        }
+        u.setTelefon("+90 (212) 123 45 67");
+        assertEquals("02121234567", u.getTelefon());
+    }
+
+    @Test
+    void konsoldaHataliIletisimAlaniTekrarSorulur() throws Exception {
+        String cikti = konsol("1\n2\nGezi\nTest\nAda\nTestParola123\n"
+                + "2\nGRP-001\n2\nAli\nabc@\nali@example.org\n123\n05321234567\nH\nUyeParola123\n"
+                + "2\nGRP-001\n3\nUYE-002\nDeniz\na@@b.com\n\nabc\n+90 212 123 45 67\n0\n");
+        assertEquals(2, cikti.split("Geçerli bir e-posta", -1).length - 1);
+        assertEquals(2, cikti.split("Geçerli bir telefon", -1).length - 1);
+        String dosya = java.nio.file.Files.readString(tempDir.resolve("data/members.txt"));
+        assertTrue(dosya.contains("Deniz|ali@example.org|02121234567"));
+    }
+
+    @Test
+    void eskiGecersizIletisimUyeKaydiniSilmez() throws Exception {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var u = grupService.uyeEkle(g.getId(), "Ali", "ali@example.org", "05321234567", false);
+        var dosya = tempDir.resolve("members.txt");
+        String eski = java.nio.file.Files.readString(dosya).replace("ali@example.org", "ali@").replace("05321234567", "555");
+        java.nio.file.Files.writeString(dosya, eski);
+        veri.verileriYukle();
+        var kayit = grupService.uyeBul(g.getId(), u.getId());
+        assertEquals("Ali", kayit.getAdSoyad());
+        assertEquals("-", kayit.getTelefon());
+        assertEquals("belirtilmedi@hadibiplan.local", kayit.getEposta());
+        try (var yedekler = java.nio.file.Files.newDirectoryStream(tempDir, "members.txt.*.bak")) {
+            assertEquals(eski, java.nio.file.Files.readString(yedekler.iterator().next()));
+        }
     }
 
     /** Yazma hatasında özgün nedenin korunduğunu doğrular. */

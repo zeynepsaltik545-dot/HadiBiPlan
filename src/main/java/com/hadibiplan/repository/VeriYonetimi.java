@@ -6,6 +6,7 @@ import com.hadibiplan.model.Etkinlik;
 import com.hadibiplan.model.EtkinlikDurumu;
 import com.hadibiplan.model.EtkinlikKategorisi;
 import com.hadibiplan.model.GrupUyesi;
+import com.hadibiplan.model.Kullanici;
 import com.hadibiplan.model.GrupYoneticisi;
 import com.hadibiplan.model.KapaliMekanEtkinligi;
 import com.hadibiplan.model.KatilimDurumu;
@@ -308,8 +309,20 @@ public final class VeriYonetimi {
                 String tip = p[0];
                 String id = p[1];
                 String adSoyad = p[2];
-                String eposta = p[3];
-                String telefon = p[4];
+                String eposta = null;
+                String telefon = null;
+                try {
+                    eposta = Kullanici.epostaDogrula(p[3]);
+                } catch (IllegalArgumentException ex) {
+                    yuklemeUyarilari.add(DOSYA_UYELER + " satır " + (i + 1) + " geçersiz e-posta boş bırakıldı.");
+                }
+                if (!p[4].isBlank() && !p[4].equals("-")) {
+                    try {
+                        telefon = Kullanici.telefonDogrula(p[4]);
+                    } catch (IllegalArgumentException ex) {
+                        yuklemeUyarilari.add(DOSYA_UYELER + " satır " + (i + 1) + " geçersiz telefon boş bırakıldı.");
+                    }
+                }
                 String grupId = p[5].isEmpty() ? null : p[5];
                 Double maksButce = p[6].isEmpty() ? null : Double.parseDouble(p[6]);
 
