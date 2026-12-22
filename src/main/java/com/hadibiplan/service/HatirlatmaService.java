@@ -142,15 +142,16 @@ public class HatirlatmaService {
                 var alicilar = alicilariBul(e);
                 if (alicilar.isEmpty()) continue;
                 mesajlar.add(hedef.hatirlatmaMesajiOlustur() + " | Alıcılar: " + String.join(", ", alicilar));
-                hedef.hatirlatildiOlarakIsaretle();
                 isaretlenen.add(e);
             }
         }
         if (!isaretlenen.isEmpty()) {
             try {
-                veri.etkinlikleriKaydet();
+                veri.geriAlmaliKaydet(() -> {
+                    isaretlenen.forEach(Etkinlik::hatirlatildiOlarakIsaretle);
+                    veri.etkinlikleriKaydet();
+                }, () -> isaretlenen.forEach(e -> e.setHatirlatildi(false)));
             } catch (java.io.UncheckedIOException ex) {
-                isaretlenen.forEach(e -> e.setHatirlatildi(false));
                 mesajlar.clear();
                 System.err.println("[UYARI] " + ex.getMessage() + " Hatırlatma tekrar denenecek.");
             }

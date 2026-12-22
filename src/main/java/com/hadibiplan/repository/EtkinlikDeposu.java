@@ -36,6 +36,10 @@ public final class EtkinlikDeposu<T extends Etkinlik> implements Depo<T> {
         return kayitlar.set(i, yeni);
     }
 
+    synchronized void geriEkle(int sira, T etkinlik) {
+        kayitlar.add(sira, etkinlik);
+    }
+
     /** Kimliğe göre siler ve bir kaydın kaldırılıp kaldırılmadığını bildirir. */
     public synchronized boolean sil(String etkinlikId) {
         if (etkinlikId == null) {

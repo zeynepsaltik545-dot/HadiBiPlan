@@ -173,13 +173,22 @@ public class GrupService {
             return false;
         }
         aktifYonetici(grup);
-        if (yeniAd != null && !yeniAd.trim().isEmpty()) {
-            grup.setGrupAdi(yeniAd);
+        synchronized (veri) {
+            String ad = grup.getGrupAdi();
+            String aciklama = grup.getAciklama();
+            veri.geriAlmaliKaydet(() -> {
+                if (yeniAd != null && !yeniAd.trim().isEmpty()) {
+                    grup.setGrupAdi(yeniAd);
+                }
+                if (yeniAciklama != null) {
+                    grup.setAciklama(yeniAciklama);
+                }
+                veri.gruplariKaydet();
+            }, () -> {
+                grup.setGrupAdi(ad);
+                grup.setAciklama(aciklama);
+            });
         }
-        if (yeniAciklama != null) {
-            grup.setAciklama(yeniAciklama);
-        }
-        veri.gruplariKaydet();
         return true;
     }
 
@@ -247,8 +256,10 @@ public class GrupService {
             yeniUye.setTelefon(telefon);
         }
         if (parola != null) yeniUye.ilkParolaKaydiniAta(Parola.olustur(parola));
-        grup.uyeEkle(yeniUye);
-        veri.uyeleriKaydet();
+        synchronized (veri) {
+            if (!grup.uyeEkle(yeniUye)) throw new IllegalArgumentException("Üye eklenemedi.");
+            veri.geriAlmaliKaydet(veri::uyeleriKaydet, () -> grup.uyeSil(uyeId));
+        }
         return yeniUye;
     }
 
@@ -301,8 +312,13 @@ public class GrupService {
             return false;
         }
         uyeYonetiminiDogrula(grupBul(grupId));
-        uye.bilgileriGuncelle(yeniAd, yeniEposta, yeniTelefon);
-        veri.uyeleriKaydet();
+        synchronized (veri) {
+            String ad = uye.getAdSoyad();
+            String eposta = uye.getEposta();
+            String telefon = uye.getTelefon();
+            uye.bilgileriGuncelle(yeniAd, yeniEposta, yeniTelefon);
+            veri.geriAlmaliKaydet(veri::uyeleriKaydet, () -> uye.bilgileriGuncelle(ad, eposta, telefon));
+        }
         return true;
     }
 
@@ -372,23 +388,43 @@ public class GrupService {
             throw new IllegalArgumentException("Müsaitlik aralığı geçersiz.");
         }
         kendisiOlmali(uye);
-        uye.setMaksButce(maksButce);
-        if (konum != null) uye.setKonumTercihi(konum);
-        if (ilgiAlanlari != null) {
-            uye.setIlgiAlanlari(ilgiAlanlari);
-        }
-        if (musaitGunler != null) {
-            uye.setMusaitGunler(musaitGunler);
-        }
-        if (baslangic != null && bitis != null) {
-            uye.setMusaitSaatAraligi(baslangic, bitis);
-        }
         synchronized (veri) {
-            if (uye instanceof StandartUye s && bildirim != null && !bildirim.isBlank()) {
-                s.setHatirlatmaIstiyorMu(!bildirim.equals("0"));
-                if (s.isHatirlatmaIstiyorMu()) s.setBildirimTercihi(bildirim.charAt(0));
-            }
-            veri.uyeleriKaydet();
+            var eskiButce = uye.getMaksButce();
+            var eskiKonum = uye.getKonumTercihi();
+            var eskiIlgi = uye.getIlgiAlanlari();
+            var eskiGunler = uye.getMusaitGunler();
+            var eskiBaslangic = uye.getMusaitBaslangic();
+            var eskiBitis = uye.getMusaitBitis();
+            boolean hatirlat = uye instanceof StandartUye s && s.isHatirlatmaIstiyorMu();
+            char tercih = uye instanceof StandartUye s ? s.getBildirimTercihi() : 'K';
+            veri.geriAlmaliKaydet(() -> {
+                uye.setMaksButce(maksButce);
+                if (konum != null) uye.setKonumTercihi(konum);
+                if (ilgiAlanlari != null) {
+                    uye.setIlgiAlanlari(ilgiAlanlari);
+                }
+                if (musaitGunler != null) {
+                    uye.setMusaitGunler(musaitGunler);
+                }
+                if (baslangic != null && bitis != null) {
+                    uye.setMusaitSaatAraligi(baslangic, bitis);
+                }
+                if (uye instanceof StandartUye s && bildirim != null && !bildirim.isBlank()) {
+                    s.setHatirlatmaIstiyorMu(!bildirim.equals("0"));
+                    if (s.isHatirlatmaIstiyorMu()) s.setBildirimTercihi(bildirim.charAt(0));
+                }
+                veri.uyeleriKaydet();
+            }, () -> {
+                uye.setMaksButce(eskiButce);
+                uye.setKonumTercihi(eskiKonum);
+                uye.setIlgiAlanlari(eskiIlgi);
+                uye.setMusaitGunler(eskiGunler);
+                uye.setMusaitSaatAraligi(eskiBaslangic, eskiBitis);
+                if (uye instanceof StandartUye s) {
+                    s.setHatirlatmaIstiyorMu(hatirlat);
+                    s.setBildirimTercihi(tercih);
+                }
+            });
         }
     }
 

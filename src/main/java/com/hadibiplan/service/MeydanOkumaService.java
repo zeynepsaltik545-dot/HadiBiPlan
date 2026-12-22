@@ -114,7 +114,6 @@ public class MeydanOkumaService {
         }
         grupService.yoneticiDogrula(grupId);
         veri.haftaGuncelle(grupId, haftaNo, tamamlandi);
-        veri.meydanOkumalariKaydet();
     }
 
     /** Tamamlandı olarak işaretlenen haftaları sayar. */

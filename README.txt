@@ -110,7 +110,7 @@ data/votes.txt               Oylama adayları, oylar ve seçilen etkinlik
 data/attendance.txt          Katılım durumu ve notlar
 data/challenge_progress.txt  Her grup için 52 haftalık durum
 
-Toplu kayıt başlamadan önce altı dosyanın son durumu data/onceki-kayit.zip içinde saklanır. data/.kayit-suruyor işareti varsa açılışta geri yükleme yapılır. Bu iki dosyayı kurtarma sırasında silmeyin. Toplu yazma hatasında uygulama diskten önceki durumu yükler. Tek dosya güncellemelerinde geçici dosya kullanılır. data/.uygulama.lock ile ikinci uygulama engellenir. Bu düzenek uygulama kesintilerine yöneliktir. Disk arızasına karşı ayrı yedek alın.
+Toplu kayıt başlamadan önce altı dosyanın son durumu data/onceki-kayit.zip içinde saklanır. data/.kayit-suruyor işareti varsa açılışta geri yükleme yapılır. Bu iki dosyayı kurtarma sırasında silmeyin. Toplu yazma hatasında uygulama diskten önceki durumu yükler. Tek dosya güncellemeleri önce geçici dosyaya yazılır. Yazma başarısız olursa ortak geri alma mekanizması değiştirilen nesneleri eski durumuna döndürür. Yazma sorunu giderildikten sonra başarısız işlem yeniden yapılmalıdır. data/.uygulama.lock ile ikinci uygulama engellenir. Bu düzenek uygulama kesintilerine yöneliktir. Disk arızasına karşı ayrı yedek alın.
 Okuma hatası
 açılışı durdurur. Bozuk satırlar atlanır ve özgün dosya .bak olarak yedeklenir.
 Metinlerde | ve satır sonları dosya biçimini korumak için dönüştürülür.
@@ -128,7 +128,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-22.12.2026 temiz derleme sonucu 52 test geçti, hata ve atlanan test yok.
+22.12.2026 tarihinde mvn -o test ile 58 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için

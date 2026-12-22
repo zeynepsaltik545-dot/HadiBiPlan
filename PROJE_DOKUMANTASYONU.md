@@ -153,7 +153,7 @@ classDiagram
 
 Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama ve Raporlama Kuralları* belgesinin 1–12. bölümleri esas alındı. Sunum ve teslimde ayrı *Dönem Projesi Teslim ve Sunum Kılavuzu* esas alındı. Bölüm 14 puanları ölçüt ağırlığıdır. Not tahmini yapılmadı.
 
-**Temiz derleme geçti.** JDK 17 ile `mvn -o clean test` önce target dizinini temizledi. 43 ana kaynak ve 1 test kaynağı derlendi. 52 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T52 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
+JDK 17 ile `mvn -o test` çalıştırıldı. 58 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T58 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
@@ -313,6 +313,12 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T50 | topluKayitYazmaHatasindaGeriAlinir() | Yazma hatasında disk ve bellek geri alındı | Geçti |
 | T51 | esitlikteGuncelUygunlukDogrulanir() | Eşitlikte uygun lider seçildi | Geçti |
 | T52 | yanlisParolaSonrasiTekrarVeIptal() | Yanlış paroladan sonra tekrar giriş ve iptal | Geçti |
+| T53 | gecersizEpostaUyeBilgileriniKismenDegistirmez() | Geçersiz e-postada eski bilgilerin korunması | Geçti |
+| T54 | gecerliUyeGuncellemesiBosAlanlariKorur() | Boş bırakılan alanların korunması | Geçti |
+| T55 | basarisizOyVeSonuclandirmaGeriAlinir() | Oylama oluşturma, oy verme, değiştirme ve sonuçlandırma hataları | Geçti |
+| T56 | katilimVeHaftaYazmaHatasindaGeriAlinir() | Katılım ve haftalık ilerlemenin geri alınması | Geçti |
+| T57 | grupUyeVeTercihlerYazmaHatasindaKorunur() | Grup, üye, oturum ve tercihlerin korunması | Geçti |
+| T58 | etkinlikYazmaHatasindaKayitlarVeSiraKorunur() | Etkinliklerin ve liste sırasının korunması | Geçti |
 
 ### Konsol deneyi
 
@@ -358,7 +364,7 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 - Genel öneriler grup büyüklüğü ve bilinen bütçeyle sınırlıdır. Şablondan grup planı oluştururken güncel maliyet ve kontenjan yeniden kontrol edilir.
 - Oylama adayları gelecekteki planlanmış ortak etkinliklerden ve grubun kendi etkinliklerinden seçilir. Oy ve katılım işlemlerinde kayıtlı üye kimliği kullanılır.
 - İlişkili oy veya katılım verilerini korumak için tekil silme işlemleri kısıtlanır. Grup silindiğinde gruba ait kayıtlar ve üyelerin ortak etkinliklerdeki katılımları da silinir.
-Toplu kayıt başlamadan önce altı dosyanın son durumu data/onceki-kayit.zip içinde saklanır. data/.kayit-suruyor işareti varsa açılışta geri yükleme yapılır. Bu iki dosyayı kurtarma sırasında silmeyin. Toplu yazma hatasında uygulama diskten önceki durumu yükler. Tek dosya güncellemelerinde geçici dosya kullanılır. data/.uygulama.lock ile ikinci uygulama engellenir. Bu düzenek uygulama kesintilerine yöneliktir. Disk arızasına karşı ayrı yedek alın.
+Toplu kayıt başlamadan önce altı dosyanın son durumu data/onceki-kayit.zip içinde saklanır. data/.kayit-suruyor işareti varsa açılışta geri yükleme yapılır. Bu iki dosyayı kurtarma sırasında silmeyin. Toplu yazma hatasında uygulama diskten önceki durumu yükler. Tek dosya güncellemeleri önce geçici dosyaya yazılır. Yazma başarısız olursa ortak geri alma mekanizması değiştirilen nesneleri eski durumuna döndürür. Yazma sorunu giderildikten sonra başarısız işlem yeniden yapılmalıdır. data/.uygulama.lock ile ikinci uygulama engellenir. Bu düzenek uygulama kesintilerine yöneliktir. Disk arızasına karşı ayrı yedek alın.
 
 ### Modüllerin birlikte çalışması
 

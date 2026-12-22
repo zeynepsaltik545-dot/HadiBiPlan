@@ -50,39 +50,49 @@ public class KatilimService {
     /** Kontenjanı denetler ve üye başına tek katılım kaydı tutar. */
     public KatilimKaydi katilimKaydetVeyaGuncelle(String etkinlikId, String uyeId,
                                                   KatilimDurumu durum, String not) {
-        Etkinlik etkinlik = veri.getEtkinlikDeposu().idIleBul(etkinlikId);
-        if (etkinlik == null || etkinlik.isSablonMu()
-                || etkinlik.getDurum() != com.hadibiplan.model.EtkinlikDurumu.PLANLANDI
-                || !etkinlik.getBitisZamani().isAfter(LocalDateTime.now())) {
-            throw new IllegalArgumentException("Katılım için geçerli bir planlanmış etkinlik bulunamadı: " + etkinlikId);
-        }
-        var uye = etkinlik.getGrupId() == null ? grupService.herhangiGruptanUyeBul(uyeId)
-                : grupService.uyeBul(etkinlik.getGrupId(), uyeId);
-        if (uye == null || !uye.isAktif()) throw new IllegalArgumentException("Üye bu etkinliğe katılamaz.");
-        grupService.kendisiOlmali(uye);
-        etkinlikId = etkinlik.getId();
-        uyeId = uye.getId();
-        if (durum == KatilimDurumu.KATILIYOR) {
-            int dolu = 0;
-            for (KatilimKaydi k : etkinligeGoreGetir(etkinlikId)) {
-                if (k.getDurum() == durum && !k.getUyeId().equalsIgnoreCase(uyeId)) dolu++;
+        synchronized (veri) {
+            Etkinlik etkinlik = veri.getEtkinlikDeposu().idIleBul(etkinlikId);
+            if (etkinlik == null || etkinlik.isSablonMu()
+                    || etkinlik.getDurum() != com.hadibiplan.model.EtkinlikDurumu.PLANLANDI
+                    || !etkinlik.getBitisZamani().isAfter(LocalDateTime.now())) {
+                throw new IllegalArgumentException("Katılım için geçerli bir planlanmış etkinlik bulunamadı: " + etkinlikId);
             }
-            if (dolu >= etkinlik.getKontenjan()) throw new IllegalArgumentException("Kontenjan dolu.");
-        }
-        for (KatilimKaydi mevcut : veri.getKatilimKayitlari()) {
-            if (mevcut.getEtkinlikId().equalsIgnoreCase(etkinlikId)
-                    && mevcut.getUyeId().equalsIgnoreCase(uyeId)) {
-                mevcut.setDurum(durum);
-                mevcut.setNot(not);
-                mevcut.setGuncellemeZamani(LocalDateTime.now());
-                veri.katilimlariKaydet();
-                return mevcut;
+            var uye = etkinlik.getGrupId() == null ? grupService.herhangiGruptanUyeBul(uyeId)
+                    : grupService.uyeBul(etkinlik.getGrupId(), uyeId);
+            if (uye == null || !uye.isAktif()) throw new IllegalArgumentException("Üye bu etkinliğe katılamaz.");
+            grupService.kendisiOlmali(uye);
+            etkinlikId = etkinlik.getId();
+            uyeId = uye.getId();
+            if (durum == KatilimDurumu.KATILIYOR) {
+                int dolu = 0;
+                for (KatilimKaydi k : etkinligeGoreGetir(etkinlikId)) {
+                    if (k.getDurum() == durum && !k.getUyeId().equalsIgnoreCase(uyeId)) dolu++;
+                }
+                if (dolu >= etkinlik.getKontenjan()) throw new IllegalArgumentException("Kontenjan dolu.");
             }
+            for (KatilimKaydi mevcut : veri.getKatilimKayitlari()) {
+                if (mevcut.getEtkinlikId().equalsIgnoreCase(etkinlikId)
+                        && mevcut.getUyeId().equalsIgnoreCase(uyeId)) {
+                    var eskiDurum = mevcut.getDurum();
+                    var eskiNot = mevcut.getNot();
+                    var eskiZaman = mevcut.getGuncellemeZamani();
+                    veri.geriAlmaliKaydet(() -> {
+                        mevcut.setDurum(durum);
+                        mevcut.setNot(not);
+                        mevcut.setGuncellemeZamani(LocalDateTime.now());
+                        veri.katilimlariKaydet();
+                    }, () -> {
+                        mevcut.setDurum(eskiDurum);
+                        mevcut.setNot(eskiNot);
+                        mevcut.setGuncellemeZamani(eskiZaman);
+                    });
+                    return mevcut;
+                }
+            }
+            KatilimKaydi yeni = new KatilimKaydi(yeniKayitIdUret(), etkinlikId, uyeId, durum, not);
+            veri.katilimEkleVeKaydet(yeni);
+            return yeni;
         }
-        KatilimKaydi yeni = new KatilimKaydi(yeniKayitIdUret(), etkinlikId, uyeId, durum, not);
-        veri.katilimEkle(yeni);
-        veri.katilimlariKaydet();
-        return yeni;
     }
 
     /** Seçilen etkinliğin katılım kayıtlarını süzer. */

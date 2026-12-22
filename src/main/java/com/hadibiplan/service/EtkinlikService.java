@@ -86,7 +86,6 @@ public class EtkinlikService {
         if (!eklendi) {
             throw new IllegalArgumentException("Bu ID ile zaten bir etkinlik mevcut: " + etkinlik.getId());
         }
-        veri.etkinlikleriKaydet();
         return etkinlik;
     }
 
@@ -115,11 +114,7 @@ public class EtkinlikService {
         var asil = etkinlikBul(etkinlikId);
         if (asil == null) return false;
         planYetkisi(asil);
-        boolean silindi = veri.etkinlikSil(etkinlikId);
-        if (silindi) {
-            veri.etkinlikleriKaydet();
-        }
-        return silindi;
+        return veri.etkinlikSil(etkinlikId);
     }
 
     /** Şablonlar dahil kimliğe göre etkinlik arar. */
@@ -145,18 +140,17 @@ public class EtkinlikService {
      * Gerçekleşmiş (bitiş zamanı geçmiş) planlanmış etkinlikleri geçmişe (TAMAMLANDI) taşır.
      */
     public int gecmisEtkinlikleriGuncelle(LocalDateTime simdi) {
-        int guncellenen = 0;
-        for (Etkinlik e : planlanmisVeGecmisEtkinlikleriGetir()) {
-            if (e.getDurum() == EtkinlikDurumu.PLANLANDI
-                    && TarihIslemleri.gecmisMi(e.getBitisZamani(), simdi)) {
-                e.setDurum(EtkinlikDurumu.TAMAMLANDI);
-                guncellenen++;
-            }
+        synchronized (veri) {
+            var gecmis = planlanmisVeGecmisEtkinlikleriGetir().stream()
+                    .filter(e -> e.getDurum() == EtkinlikDurumu.PLANLANDI
+                            && TarihIslemleri.gecmisMi(e.getBitisZamani(), simdi)).toList();
+            if (gecmis.isEmpty()) return 0;
+            veri.geriAlmaliKaydet(() -> {
+                gecmis.forEach(e -> e.setDurum(EtkinlikDurumu.TAMAMLANDI));
+                veri.etkinlikleriKaydet();
+            }, () -> gecmis.forEach(e -> e.setDurum(EtkinlikDurumu.PLANLANDI)));
+            return gecmis.size();
         }
-        if (guncellenen > 0) {
-            veri.etkinlikleriKaydet();
-        }
-        return guncellenen;
     }
 
     /** Yalnızca planlandı durumundaki kayıtları verir. */

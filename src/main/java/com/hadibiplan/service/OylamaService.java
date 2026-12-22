@@ -77,8 +77,7 @@ public class OylamaService {
         // Interface referansı (Oylanabilir) kullanımı
         Oylanabilir oylanabilirRef = oylama;
         oylanabilirRef.oylamayiBaslat();
-        veri.oylamaEkle(oylama);
-        veri.oylamalariKaydet();
+        veri.oylamaEkleVeKaydet(oylama);
         return oylama;
     }
 
@@ -99,9 +98,12 @@ public class OylamaService {
             throw new OylamaException("Etkinlik artık oylamaya uygun değil.", oylamaId);
         }
         grupService.kendisiOlmali(uye);
-        Oylanabilir ref = oylama;
-        ref.oyKullan(uye.getId(), etkinlikId);
-        veri.oylamalariKaydet();
+        synchronized (veri) {
+            var geriAl = oylama.oyGeriAlmaIslemi();
+            Oylanabilir ref = oylama;
+            ref.oyKullan(uye.getId(), etkinlikId);
+            veri.geriAlmaliKaydet(veri::oylamalariKaydet, geriAl);
+        }
     }
 
     /**
@@ -114,33 +116,38 @@ public class OylamaService {
             throw new OylamaException("Oylama bulunamadı: " + oylamaId, oylamaId);
         }
         grupService.yoneticiDogrula(oylama.getGrupId());
-        List<String> liderler;
-        synchronized (oylama) {
-            oylama.setDurum(OylamaDurumu.KAPALI);
-            liderler = oylama.liderAdaylariBul();
+        synchronized (veri) {
+            if (oylama.getSecilenEtkinlikId() != null) {
+                return "Kazanan etkinlik seçildi: " + oylama.getSecilenEtkinlikId();
+            }
+            var eskiDurum = oylama.getDurum();
+            List<String> liderler = oylama.liderAdaylariBul();
+            boolean oyVar = !liderler.isEmpty();
+            var uygun = uygunAdaylar(oylama.getGrupId());
+            liderler = liderler.stream().filter(id -> uygun.stream()
+                    .anyMatch(e -> e.getId().equalsIgnoreCase(id))).toList();
+            String mesaj;
+            String secim = liderler.size() == 1 ? liderler.get(0) : null;
+            if (liderler.isEmpty() && oyVar) {
+                mesaj = "Oylama kapatıldı. En çok oy alan adaylar artık uygun değil.";
+            } else if (liderler.isEmpty()) {
+                mesaj = "Oylama kapatıldı ancak hiç oy kullanılmadığı için etkinlik seçilemedi.";
+            } else if (liderler.size() > 1) {
+                mesaj = "Oylama eşitlikle sonuçlandı (" + String.join(", ", liderler)
+                        + "). Tekrar oylama veya yönetici kararı önerilir.";
+            } else {
+                mesaj = "Kazanan etkinlik seçildi: " + secim;
+            }
+            veri.geriAlmaliKaydet(() -> {
+                oylama.setDurum(OylamaDurumu.KAPALI);
+                oylama.setSecilenEtkinlikId(secim);
+                veri.oylamalariKaydet();
+            }, () -> {
+                oylama.setDurum(eskiDurum);
+                oylama.setSecilenEtkinlikId(null);
+            });
+            return mesaj;
         }
-        if (oylama.getSecilenEtkinlikId() != null) {
-            return "Kazanan etkinlik seçildi: " + oylama.getSecilenEtkinlikId();
-        }
-        boolean oyVar = !liderler.isEmpty();
-        var uygun = uygunAdaylar(oylama.getGrupId());
-        liderler = liderler.stream().filter(id -> uygun.stream()
-                .anyMatch(e -> e.getId().equalsIgnoreCase(id))).toList();
-        String mesaj;
-        if (liderler.isEmpty() && oyVar) {
-            mesaj = "Oylama kapatıldı. En çok oy alan adaylar artık uygun değil.";
-        } else if (liderler.isEmpty()) {
-            mesaj = "Oylama kapatıldı ancak hiç oy kullanılmadığı için etkinlik seçilemedi.";
-        } else if (liderler.size() > 1) {
-            mesaj = "Oylama eşitlikle sonuçlandı (" + String.join(", ", liderler)
-                    + "). Tekrar oylama veya yönetici kararı önerilir.";
-        } else {
-            String kazanan = liderler.get(0);
-            oylama.setSecilenEtkinlikId(kazanan);
-            mesaj = "Kazanan etkinlik seçildi: " + kazanan;
-        }
-        veri.oylamalariKaydet();
-        return mesaj;
     }
 
     /** Kimlik karşılaştırmasıyla ilgili oturumu bulur. */

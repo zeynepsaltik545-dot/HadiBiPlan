@@ -151,7 +151,7 @@ public final class VeriYonetimi {
      * Tüm verileri data klasöründeki ilgili metin dosyalarına kaydeder.
      */
     public synchronized void tumVerileriKaydet() {
-        try {
+        geriAlmaliKaydet(() -> {
             topluKayit().kaydet(() -> {
                 gruplariKaydet();
                 uyeleriKaydet();
@@ -161,9 +161,16 @@ public final class VeriYonetimi {
                 meydanOkumalariKaydet();
             });
             sayaciGuncelle();
+        }, this::verileriYukle);
+    }
+
+    /** Yazma başarısızsa kilidi bırakmadan işlemi geri alır ve asıl hatayı korur. */
+    public synchronized void geriAlmaliKaydet(Runnable islem, Runnable geriAl) {
+        try {
+            islem.run();
         } catch (RuntimeException hata) {
             try {
-                verileriYukle();
+                geriAl.run();
             } catch (RuntimeException kurtarma) {
                 hata.addSuppressed(kurtarma);
                 throw new IllegalStateException("Kurtarma tamamlanamadı. Veri dizinini kontrol edin.", hata);
@@ -736,10 +743,20 @@ public final class VeriYonetimi {
         }
     }
 
+    public synchronized void oylamaEkleVeKaydet(Oylama oylama) {
+        oylamaEkle(oylama);
+        geriAlmaliKaydet(this::oylamalariKaydet, () -> oylamalar.remove(oylama.getId()));
+    }
+
     /** Aynı kayıt kimliğinin ikinci kez eklenmesini önler. */
     public synchronized void katilimEkle(KatilimKaydi kayit) {
         if (katilimKayitlari.contains(kayit)) throw new IllegalArgumentException("Katılım zaten kayıtlı.");
         katilimKayitlari.add(kayit);
+    }
+
+    public synchronized void katilimEkleVeKaydet(KatilimKaydi kayit) {
+        katilimEkle(kayit);
+        geriAlmaliKaydet(this::katilimlariKaydet, () -> katilimKayitlari.remove(kayit));
     }
 
     /** Doğrulanan grubun iç ilerleme dizisine erişir. */
@@ -758,7 +775,9 @@ public final class VeriYonetimi {
     public synchronized void haftaGuncelle(String id, int haftaNo, boolean tamamlandi) {
         boolean[] haftalar = ilerleme(id);
         if (haftaNo < 1 || haftaNo > haftalar.length) throw new IllegalArgumentException("Geçersiz hafta.");
+        boolean onceki = haftalar[haftaNo - 1];
         haftalar[haftaNo - 1] = tamamlandi;
+        geriAlmaliKaydet(this::meydanOkumalariKaydet, () -> haftalar[haftaNo - 1] = onceki);
     }
 
     /** Grupları kimliğe göre sıralı ve değiştirilemez bir haritada sunar. */
@@ -780,7 +799,9 @@ public final class VeriYonetimi {
 
     /** Yeni planı kimlik denetimiyle depoya ekler. */
     public synchronized boolean etkinlikEkle(Etkinlik etkinlik) {
-        return etkinlikDeposu.ekle(etkinlik);
+        if (!etkinlikDeposu.ekle(etkinlik)) return false;
+        geriAlmaliKaydet(this::etkinlikleriKaydet, () -> etkinlikDeposu.sil(etkinlik.getId()));
+        return true;
     }
 
     /** Düzenleme kopyasını doğrulayıp kalıcı kayda geçirir. */
@@ -795,12 +816,7 @@ public final class VeriYonetimi {
         if (katilan > yeni.getKontenjan()) throw new IllegalArgumentException("Kontenjan katılımcı sayısından az olamaz.");
         yeni.setHatirlatildi(eski.isHatirlatildi() && eski.getBaslangicZamani().equals(yeni.getBaslangicZamani()));
         etkinlikDeposu.degistir(yeni);
-        try {
-            etkinlikleriKaydet();
-        } catch (java.io.UncheckedIOException ex) {
-            etkinlikDeposu.degistir(eski);
-            throw ex;
-        }
+        geriAlmaliKaydet(this::etkinlikleriKaydet, () -> etkinlikDeposu.degistir(eski));
     }
 
     /** İlişkili kayıtları koruyarak silmeyi dener. */
@@ -810,7 +826,10 @@ public final class VeriYonetimi {
         if (katilimKayitlari.stream().anyMatch(k -> e.getId().equalsIgnoreCase(k.getEtkinlikId()))
                 || oylamalar.values().stream().anyMatch(o -> o.getAdayEtkinlikIdleri()
                         .stream().anyMatch(e.getId()::equalsIgnoreCase))) return false;
-        return etkinlikDeposu.sil(id);
+        int sira = etkinlikDeposu.tumunuGetir().indexOf(e);
+        if (!etkinlikDeposu.sil(id)) return false;
+        geriAlmaliKaydet(this::etkinlikleriKaydet, () -> etkinlikDeposu.geriEkle(sira, e));
+        return true;
     }
 
     /** Oylamaları kimlikleriyle eşleyen haritanın değiştirilemez kopyasını verir. */

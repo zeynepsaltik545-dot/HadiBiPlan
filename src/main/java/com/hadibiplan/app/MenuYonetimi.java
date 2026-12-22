@@ -155,7 +155,7 @@ public class MenuYonetimi {
                 System.out.println("[YETKİ] " + ex.getMessage());
             } catch (java.io.UncheckedIOException ex) {
                 devam = true;
-                System.err.println("[HATA] " + ex.getMessage() + " Değişiklikler bellekte kalabilir. Kaydı tekrar deneyin.");
+                System.err.println("[HATA] " + ex.getMessage() + " İşlem geri alındı. Yazma sorununu giderip işlemi tekrar deneyin.");
             } catch (IllegalArgumentException ex) {
                 System.err.println("[HATA] " + ex.getMessage());
             }

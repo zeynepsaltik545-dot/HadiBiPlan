@@ -245,6 +245,17 @@ public class Oylama implements Kimlikli, Oylanabilir {
         return new HashMap<>(uyeOylari);
     }
 
+    /** Oy ekleme ve değiştirme işlemleri için önceki oyları saklar. */
+    public synchronized Runnable oyGeriAlmaIslemi() {
+        var onceki = getUyeOylari();
+        return () -> {
+            synchronized (this) {
+                uyeOylari.clear();
+                uyeOylari.putAll(onceki);
+            }
+        };
+    }
+
     /** Seçilen adayın kimliğini, seçim yoksa null değerini verir. */
     public String getSecilenEtkinlikId() {
         return secilenEtkinlikId;

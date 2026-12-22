@@ -608,6 +608,111 @@ public class HadiBiPlanTest {
         assertEquals(4, etkinlikService.varsayilanSablonlariGetir().size());
     }
 
+    /** Veri dizini yerine geçici bir dosya vererek gerçek bir yazma hatası oluşturur. */
+    private void yazmayiEngelle() throws java.io.IOException {
+        veri.veriDizininiAyarla(java.nio.file.Files.createTempFile(tempDir, "engel", ".tmp").toString());
+    }
+
+    private void cikisVeAcilis() {
+        veri.veriDizininiAyarla(tempDir.toString());
+        veri.tumVerileriKaydet();
+        veri.verileriYukle();
+    }
+
+    @Test
+    void basarisizOyVeSonuclandirmaGeriAlinir() throws Exception {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var a = planla(g.getId());
+        var b = planla(g.getId());
+        var adaylar = List.of(a.getId(), b.getId());
+        var bitis = LocalDateTime.now().plusDays(1);
+        var o = oylamaService.oylamaOlustur(g.getId(), "Gezi", bitis, adaylar, true);
+        var hata = java.io.UncheckedIOException.class;
+        yazmayiEngelle();
+        assertThrows(hata, () -> oylamaService.oylamaOlustur(g.getId(), "Yeni", bitis, adaylar));
+        assertEquals(1, veri.getOylamalar().size());
+        assertThrows(hata, () -> oylamaService.oyKullan(o.getId(), g.getYoneticiId(), a.getId()));
+        assertTrue(o.getUyeOylari().isEmpty());
+        veri.veriDizininiAyarla(tempDir.toString());
+        oylamaService.oyKullan(o.getId(), g.getYoneticiId(), a.getId());
+        yazmayiEngelle();
+        assertThrows(hata, () -> oylamaService.oyKullan(o.getId(), g.getYoneticiId(), b.getId()));
+        assertEquals(a.getId(), o.getUyeOylari().get(g.getYoneticiId()));
+        assertThrows(hata, () -> oylamaService.oylamayiSonuclandir(o.getId()));
+        assertNull(o.getSecilenEtkinlikId());
+        assertEquals(com.hadibiplan.model.OylamaDurumu.ACIK, o.getDurum());
+        cikisVeAcilis();
+        var kayit = oylamaService.oylamaBul(o.getId());
+        assertEquals(o.getUyeOylari(), kayit.getUyeOylari());
+        assertEquals(o.getDurum(), kayit.getDurum());
+    }
+
+    @Test
+    void katilimVeHaftaYazmaHatasindaGeriAlinir() throws Exception {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var a = planla(g.getId());
+        var b = planla(g.getId());
+        var id = g.getYoneticiId();
+        var k = katilimService.katilimKaydetVeyaGuncelle(a.getId(), id, KatilimDurumu.BELIRSIZ, "Eski");
+        var zaman = k.getGuncellemeZamani();
+        yazmayiEngelle();
+        var hata = java.io.UncheckedIOException.class;
+        assertThrows(hata, () -> katilimService.katilimKaydetVeyaGuncelle(a.getId(), id, KatilimDurumu.KATILIYOR, "Yeni"));
+        assertThrows(hata, () -> katilimService.katilimKaydetVeyaGuncelle(b.getId(), id, KatilimDurumu.KATILIYOR, ""));
+        assertEquals(zaman, k.getGuncellemeZamani());
+        assertEquals(KatilimDurumu.BELIRSIZ, k.getDurum());
+        assertEquals("Eski", k.getNot());
+        assertEquals(1, veri.getKatilimKayitlari().size());
+        assertThrows(hata, () -> meydanOkumaService.haftaDurumuGuncelle(g.getId(), 1, true));
+        assertFalse(veri.grupIlerlemesi(g.getId())[0]);
+        cikisVeAcilis();
+        assertEquals(1, veri.getKatilimKayitlari().size());
+        assertEquals("Eski", veri.getKatilimKayitlari().get(0).getNot());
+        assertFalse(veri.grupIlerlemesi(g.getId())[0]);
+    }
+
+    @Test
+    void grupUyeVeTercihlerYazmaHatasindaKorunur() throws Exception {
+        var g = grupService.grupOlustur("Gezi", "Eski", "Ada");
+        var u = grupService.oturumSahibi();
+        yazmayiEngelle();
+        var hata = java.io.UncheckedIOException.class;
+        assertThrows(hata, () -> grupService.grupGuncelle(g.getId(), "Yeni", "Yeni"));
+        assertThrows(hata, () -> grupService.uyeEkle(g.getId(), "Can", "", "", false, null));
+        assertThrows(hata, () -> grupService.uyeBilgiGuncelle(g.getId(), u.getId(), "Deniz", "a@b.com", "555"));
+        assertThrows(hata, () -> grupService.uyeTercihGuncelle(g.getId(), u.getId(), 50.0, null, null, null, null, "Park"));
+        assertSame(u, grupService.oturumSahibi());
+        assertEquals("Ada", u.getAdSoyad());
+        assertNull(u.getMaksButce());
+        assertTrue(u.getKonumTercihi().isEmpty());
+        assertEquals("Eski", g.getAciklama());
+        assertEquals(1, g.getUyeler().size());
+        cikisVeAcilis();
+        assertEquals("Gezi", grupService.grupBul(g.getId()).getGrupAdi());
+        assertEquals("Ada", grupService.uyeBul(g.getId(), u.getId()).getAdSoyad());
+    }
+
+    @Test
+    void etkinlikYazmaHatasindaKayitlarVeSiraKorunur() throws Exception {
+        var a = planla(null);
+        var b = planla(null);
+        var once = veri.getEtkinlikDeposu().tumunuGetir();
+        var kopya = etkinlikService.duzenlemeKopyasi(a.getId());
+        kopya.setAd("Yeni");
+        yazmayiEngelle();
+        var hata = java.io.UncheckedIOException.class;
+        assertThrows(hata, () -> planla(null));
+        assertThrows(hata, () -> etkinlikService.etkinlikSil(a.getId()));
+        assertThrows(hata, () -> etkinlikService.etkinlikGuncelle(kopya));
+        assertThrows(hata, () -> etkinlikService.gecmisEtkinlikleriGuncelle(LocalDateTime.now().plusDays(6)));
+        assertSame(a, etkinlikService.etkinlikBul(a.getId()));
+        assertEquals(once, veri.getEtkinlikDeposu().tumunuGetir());
+        assertEquals(com.hadibiplan.model.EtkinlikDurumu.PLANLANDI, b.getDurum());
+        cikisVeAcilis();
+        assertEquals(a.getAd(), etkinlikService.etkinlikBul(a.getId()).getAd());
+        assertEquals(2, etkinlikService.planlanmisVeGecmisEtkinlikleriGetir().size());
+    }
+
     /** Yazma hatasında özgün nedenin korunduğunu doğrular. */
     @Test
     void yazmaHatasiBildirilmeli() throws java.io.IOException {
