@@ -331,6 +331,12 @@ public class GrupService {
         return new ArrayList<>(grup.getUyeler());
     }
 
+    /** Öneri, oylama ve planlamada yalnızca aktif üyeler hesaba katılır. */
+    List<GrupUyesi> aktifUyeler(String grupId) {
+        if (grupId == null) return List.of();
+        return grupUyeleriniGetir(grupId).stream().filter(GrupUyesi::isAktif).toList();
+    }
+
     /** Üye kimliğini yalnızca belirtilen grup içinde arar. */
     public GrupUyesi uyeBul(String grupId, String uyeId) {
         if (uyeId == null) return null;

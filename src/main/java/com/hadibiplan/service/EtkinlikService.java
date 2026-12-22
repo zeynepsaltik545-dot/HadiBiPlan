@@ -190,7 +190,7 @@ public class EtkinlikService {
         if (grupId != null && !grupId.isBlank()) {
             var grup = grupService.planlamaIcinGrupBul(grupId);
             grupId = grup.getGrupId();
-            var uyeler = grupService.grupUyeleriniGetir(grupId);
+            var uyeler = grupService.aktifUyeler(grupId);
             if (uyeler.size() > guncelKontenjan) throw new IllegalArgumentException("Grup için kontenjan yetersiz.");
             if (uyeler.stream().anyMatch(u -> u.getMaksButce() != null && guncelMaliyet > u.getMaksButce()))
                 throw new IllegalArgumentException("Grup bütçesi aşılıyor.");

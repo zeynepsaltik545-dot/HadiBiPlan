@@ -713,6 +713,48 @@ public class HadiBiPlanTest {
         assertEquals(2, etkinlikService.planlanmisVeGecmisEtkinlikleriGetir().size());
     }
 
+    @Test
+    void pasifUyePlanVeOylamaAdaylariniElemez() {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var u = grupService.uyeEkle(g.getId(), "Ali", false);
+        var bas = LocalDateTime.now().plusDays(3);
+        grupService.oturumSahibi().setMaksButce(100.0);
+        u.setMaksButce(10.0);
+        u.setMusaitGunler(EnumSet.of(bas.getDayOfWeek().plus(2)));
+        u.setAktif(false);
+        var plan = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", g.getId(),
+                bas, bas.plusHours(1), 50, "Park", (byte) 1);
+        var sonuc = etkinlikService.akilliOnerilerUret(g.getId()).get(0);
+        assertEquals(plan, sonuc.getEtkinlik());
+        assertEquals(75, sonuc.getButceUyumuYuzde());
+        assertNull(sonuc.getZamanUyumuYuzde());
+        assertEquals(List.of(plan), oylamaService.uygunAdaylar(g.getId()));
+        assertSame(u, grupService.uyeBul(g.getId(), u.getId()));
+        u.setAktif(true);
+        assertTrue(oylamaService.uygunAdaylar(g.getId()).isEmpty());
+    }
+
+    @Test
+    void pasifUyeKisisellestirmeyiVeUyumPuaniniEtkilemez() {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var u = grupService.uyeEkle(g.getId(), "Ali", false);
+        var plan = planla(g.getId());
+        u.setKonumTercihi("Sahil");
+        u.ilgiAlaniEkle(EtkinlikKategorisi.KAFE);
+        u.setAktif(false);
+        var genel = etkinlikService.akilliOnerilerUret(g.getId());
+        assertFalse(genel.isEmpty());
+        assertTrue(genel.stream().allMatch(s -> s.getEtkinlik().isSablonMu()));
+        grupService.uyeTercihGuncelle(g.getId(), g.getYoneticiId(), null,
+                EnumSet.of(EtkinlikKategorisi.PIKNIK), null, null, null, "Park");
+        var sonuc = etkinlikService.akilliOnerilerUret(g.getId()).get(0);
+        assertEquals(100, sonuc.getIlgiUyumuYuzde());
+        assertEquals(100, sonuc.getKonumUyumuYuzde());
+        assertEquals(100.0, etkinlikService.uyumHaritasiHesapla(g.getId(), List.of(plan)).get(plan.getId()));
+        u.setAktif(true);
+        assertEquals(50.0, etkinlikService.uyumHaritasiHesapla(g.getId(), List.of(plan)).get(plan.getId()));
+    }
+
     /** Yazma hatasında özgün nedenin korunduğunu doğrular. */
     @Test
     void yazmaHatasiBildirilmeli() throws java.io.IOException {

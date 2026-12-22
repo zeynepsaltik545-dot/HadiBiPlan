@@ -38,7 +38,7 @@ public final class OneriService {
      */
     public List<OneriSonucu> akilliOnerilerUret(String grupId) {
         if (grupId != null && grupService.grupBul(grupId) == null) throw new IllegalArgumentException("Grup bulunamadı.");
-        List<GrupUyesi> uyeler = (grupId == null) ? new ArrayList<>() : grupService.grupUyeleriniGetir(grupId);
+        var uyeler = grupService.aktifUyeler(grupId);
         boolean herhangiTercihVar = uyeler.stream().anyMatch(GrupUyesi::tercihGirildiMi);
         Double grupMaksOrtakButce = GrupService.ortakButceSiniri(uyeler);
         // Durum 1: Henüz hiç tercih girilmemişse 4 varsayılan öneriyi genel olarak göster
@@ -61,7 +61,7 @@ public final class OneriService {
     List<Etkinlik> oylanabilirPlanlar(String grupId) {
         var grup = grupService.grupBul(grupId);
         if (grup == null) return List.of();
-        var uyeler = grupService.grupUyeleriniGetir(grup.getId());
+        var uyeler = grupService.aktifUyeler(grup.getId());
         return uygunPlanlar(grup.getId(), uyeler, GrupService.ortakButceSiniri(uyeler)).stream()
                 .map(OneriSonucu::getEtkinlik).toList();
     }
@@ -199,7 +199,7 @@ public final class OneriService {
     /** Her etkinlik kimliğini grup uyum yüzdesiyle eşler. */
     public Map<String, Double> uyumHaritasiHesapla(String grupId, List<Etkinlik> kaynak) {
         Map<String, Double> harita = new HashMap<>();
-        List<GrupUyesi> uyeler = (grupId == null) ? new ArrayList<>() : grupService.grupUyeleriniGetir(grupId);
+        var uyeler = grupService.aktifUyeler(grupId);
         Double grupMaks = GrupService.ortakButceSiniri(uyeler);
         for (Etkinlik e : kaynak) {
             if (grupId != null && e.getGrupId() != null && !grupId.equalsIgnoreCase(e.getGrupId())) {

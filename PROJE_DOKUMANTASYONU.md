@@ -153,7 +153,7 @@ classDiagram
 
 Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama ve Raporlama Kuralları* belgesinin 1–12. bölümleri esas alındı. Sunum ve teslimde ayrı *Dönem Projesi Teslim ve Sunum Kılavuzu* esas alındı. Bölüm 14 puanları ölçüt ağırlığıdır. Not tahmini yapılmadı.
 
-JDK 17 ile `mvn -o test` çalıştırıldı. 58 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T58 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
+JDK 17 ile `mvn -o test` çalıştırıldı. 60 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T60 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
@@ -249,7 +249,9 @@ Menü 6 en az iki kişiselleştirilmiş plandan doğrudan oylama açar. Menü 7 
 
 ### Oylamada bütçe
 
-Öneri ve oylamada kişi başı sınır, üyelerin bildirdiği en düşük bütçedir. Bütçe yoksa sınır uygulanmaz. Sınıra eşit maliyet kabul edilir. Aday listesi, oylama açılışı, oy kullanımı ve ilk kazanan seçimi güncel sınırı kullanır. Tek lider sınırı aşarsa oylama kazanan seçilmeden kapanır.
+Öneriler, uyum sıralaması ve oylama adayları yalnızca aktif üyelerin sayısına ve tercihlerine göre hesaplanır. Üye yeniden etkinleştirildiğinde kayıtlı tercihleri tekrar dikkate alınır.
+
+Öneri ve oylamada kişi başı sınır, aktif üyelerin bildirdiği en düşük bütçedir. Bütçe yoksa sınır uygulanmaz. Sınıra eşit maliyet kabul edilir. Aday listesi, oylama açılışı, oy kullanımı ve ilk kazanan seçimi güncel sınırı kullanır. Tek lider sınırı aşarsa oylama kazanan seçilmeden kapanır.
 
 ### Hatırlatma tercihleri
 
@@ -319,6 +321,8 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T56 | katilimVeHaftaYazmaHatasindaGeriAlinir() | Katılım ve haftalık ilerlemenin geri alınması | Geçti |
 | T57 | grupUyeVeTercihlerYazmaHatasindaKorunur() | Grup, üye, oturum ve tercihlerin korunması | Geçti |
 | T58 | etkinlikYazmaHatasindaKayitlarVeSiraKorunur() | Etkinliklerin ve liste sırasının korunması | Geçti |
+| T59 | pasifUyePlanVeOylamaAdaylariniElemez() | Aktif üyelere göre bütçe, kontenjan ve müsaitlik kontrolü | Geçti |
+| T60 | pasifUyeKisisellestirmeyiVeUyumPuaniniEtkilemez() | Pasif üyelerin tercihleri ve yeniden etkinleştirme | Geçti |
 
 ### Konsol deneyi
 
