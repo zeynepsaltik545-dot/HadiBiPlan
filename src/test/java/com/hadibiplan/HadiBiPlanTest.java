@@ -535,6 +535,39 @@ public class HadiBiPlanTest {
         giris("UYE-001");
         String esitlikMesaji = oylamaService.oylamayiSonuclandir(oylama.getOylamaId());
         assertTrue(esitlikMesaji.toUpperCase(new java.util.Locale("tr", "TR")).contains("EŞİT"));
+        String kazanan = oylama.getSecilenEtkinlikId();
+        assertTrue(List.of("ETK-001", "ETK-002").contains(kazanan));
+        assertTrue(esitlikMesaji.contains("kura çekildi"));
+        assertTrue(esitlikMesaji.contains(etkinlikService.etkinlikBul(kazanan).getAd()));
+        assertTrue(oylama.oySonuclariniGoster().contains("Kazanan etkinlik: " + kazanan));
+        veri.verileriYukle();
+        giris("UYE-001");
+        var tekrar = oylamaService.oylamayiSonuclandir(oylama.getId());
+        assertFalse(tekrar.contains("kura çekildi"));
+        assertTrue(tekrar.contains("Kazanan etkinlik seçildi: " + kazanan));
+        assertEquals(kazanan, oylamaService.oylamaBul(oylama.getId()).getSecilenEtkinlikId());
+    }
+
+    @Test
+    void kuraYalnizcaOyAlanLiderlerArasindaCekilir() throws OylamaException {
+        var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
+        var u = grupService.uyeEkle(g.getId(), "Ali", "", "", false, "TestParola123".toCharArray());
+        var a = planla(g.getId());
+        var b = planla(g.getId());
+        var c = planla(g.getId());
+        var adaylar = List.of(a.getId(), b.getId(), c.getId());
+        var son = LocalDateTime.now().plusDays(1);
+        var bos = oylamaService.oylamaOlustur(g.getId(), "Oy yok", son, adaylar);
+        oylamaService.oylamayiSonuclandir(bos.getId());
+        assertNull(bos.getSecilenEtkinlikId());
+        var o = oylamaService.oylamaOlustur(g.getId(), "Gezi", son, adaylar);
+        oylamaService.oyKullan(o.getId(), g.getYoneticiId(), a.getId());
+        giris(u.getId());
+        oylamaService.oyKullan(o.getId(), u.getId(), b.getId());
+        giris(g.getYoneticiId());
+        String mesaj = oylamaService.oylamayiSonuclandir(o.getId());
+        assertFalse(mesaj.contains(c.getId()));
+        assertTrue(List.of(a.getId(), b.getId()).contains(o.getSecilenEtkinlikId()));
     }
 
     /** Yarışan görevlerden yalnız birinin başarılı olduğunu doğrular. */

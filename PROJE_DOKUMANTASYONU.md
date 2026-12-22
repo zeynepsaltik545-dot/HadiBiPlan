@@ -153,7 +153,7 @@ classDiagram
 
 Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama ve Raporlama Kuralları* belgesinin 1–12. bölümleri esas alındı. Sunum ve teslimde ayrı *Dönem Projesi Teslim ve Sunum Kılavuzu* esas alındı. Bölüm 14 puanları ölçüt ağırlığıdır. Not tahmini yapılmadı.
 
-JDK 17 ile `mvn -o test` çalıştırıldı. 67 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T67 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
+JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T68 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
@@ -332,6 +332,7 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T65 | geceYarisiCakismasiEskiYanitiKorur() | Gece yarısında çakışma süresi ve önceki yanıtın korunması | Geçti |
 | T66 | bitisikPlanlarSerbestSaatDegisikligiVeYenidenAcmaDenetlenir() | Bitişik saatler, plan değişikliği ve yeniden etkinleştirme | Geçti |
 | T67 | cakismaKisiyeOzeldirVeIptalEdilenPlanEngellemez() | Üyeye özel kontrol ve iptal | Geçti |
+| T68 | kuraYalnizcaOyAlanLiderlerArasindaCekilir() | Eşit liderler arasında kura ve oysuz kapanış | Geçti |
 
 ### Konsol deneyi
 
@@ -376,6 +377,7 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 - Zaman kesin filtredir. Uygun adayların zaman puanı 100 olur. Gün kısıtında etkinliğin kapsadığı günler kontrol edilir. Günlük saat sınırı varsa ertesi güne taşan planlar elenir.
 - Genel öneriler grup büyüklüğü ve bilinen bütçeyle sınırlıdır. Şablondan grup planı oluştururken güncel maliyet ve kontenjan yeniden kontrol edilir.
 - Oylama adayları gelecekteki planlanmış ortak etkinliklerden ve grubun kendi etkinliklerinden seçilir. Tercih, oy ve katılım işlemlerinde açık hesap kullanılır.
+- En yüksek oyu paylaşan uygun adaylar arasından eşit olasılıkla bir kazanan seçilir. Sonuç kaydedilir ve tekrar sonuçlandırmada kura yenilenmez. Hiç oy yoksa veya uygun lider kalmamışsa kazanan seçilmez.
 - Katılım onayında aynı üyenin henüz bitmemiş, planlı ve kesin katılımlı etkinlikleri kontrol edilir. Bitiş ve başlangıcın eşit olması serbesttir. Çakışmada önceki yanıt korunur. Önerilerde kişisel uyarı gösterilir. Saat değişikliği ve yeniden planlama tüm kesin katılımcılar için denetlenir.
 - Kişisel ana ekran her menü dönüşünde yenilenir. Üyenin grubu, rolü, bütçesi, grup ilerlemesi, yaklaşan planları ve henüz oy vermediği, uygun adayı bulunan açık oylamalar gösterilir. Katılmayacağı planlar sayılmaz. Belirsiz veya eksik yanıtlar bekleyenlere dahildir.
 - İlişkili oy veya katılım verilerini korumak için tekil silme işlemleri kısıtlanır. Grup silindiğinde gruba ait kayıtlar ve üyelerin ortak etkinliklerdeki katılımları da silinir.

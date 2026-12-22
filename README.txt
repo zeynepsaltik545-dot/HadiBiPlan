@@ -65,7 +65,9 @@ otomatik numaralandırır. Aşağıdaki akışta ekranda verilen kimlikleri kull
  6  Grubu seçip önerileri alın. Genel öneriden doğrudan plan oluşturabilirsiniz.
  7  Aynı gruba açık iki gelecek etkinliğini virgülle ayırarak oylayın.
     Önce oylamayı açın, sonra oylama ve aday kimliğiyle oy verin. Eşitlikte
-    otomatik kazanan seçilmez. Oy değiştirme tercihi açılışta belirlenir.
+    en yüksek oyu paylaşan uygun adaylar arasından kura ile bir kazanan
+    seçilir ve kaydedilir. Hiç oy yoksa kura çekilmez. Oy değiştirme
+    tercihi açılışta belirlenir.
  8  Etkinlik için katılımı girin. Aynı üyenin sonraki girişi kaydı günceller.
     Saatleri çakışan iki plana aynı anda “Katılıyorum” yanıtı verilemez.
     İlk plan bittiği anda ikincisi başlayabilir. Menü 6 kişisel çakışmaları gösterir.
@@ -136,7 +138,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-22.12.2026 tarihinde mvn -o test ile 67 test geçti, hata ve atlanan test yok.
+22.12.2026 tarihinde mvn -o test ile 68 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için

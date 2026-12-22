@@ -156,7 +156,9 @@ public class Oylama implements Kimlikli, Oylanabilir {
             sb.append(String.format("  - Etkinlik %s: %d oy%n", entry.getKey(), entry.getValue()));
         }
         List<String> liderler = liderAdaylariBul();
-        if (liderler.isEmpty()) {
+        if (secilenEtkinlikId != null) {
+            sb.append("Kazanan etkinlik: ").append(secilenEtkinlikId);
+        } else if (liderler.isEmpty()) {
             sb.append("Durum: Henüz oy kullanılmadı.");
         } else if (liderler.size() > 1) {
             sb.append("Durum: EŞİTLİK VAR -> ").append(String.join(", ", liderler));

@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Grup oylamalarını ve Runnable tabanlı eşzamanlı oy kullanma testini yöneten servis sınıfı.
@@ -106,10 +107,7 @@ public class OylamaService {
         }
     }
 
-    /**
-     * Oylamayı kapatır ve kazanan tek aday varsa secilenEtkinlikId olarak kaydeder.
-     * Eşitlik durumunda açıklama döndürür.
-     */
+    /** Uygun liderler eşitse bir kez kura çeker ve kazananı kaydeder. */
     public String oylamayiSonuclandir(String oylamaId) throws OylamaException {
         Oylama oylama = oylamaBul(oylamaId);
         if (oylama == null) {
@@ -118,7 +116,7 @@ public class OylamaService {
         grupService.yoneticiDogrula(oylama.getGrupId());
         synchronized (veri) {
             if (oylama.getSecilenEtkinlikId() != null) {
-                return "Kazanan etkinlik seçildi: " + oylama.getSecilenEtkinlikId();
+                return kazananMesaji(oylama.getSecilenEtkinlikId());
             }
             var eskiDurum = oylama.getDurum();
             List<String> liderler = oylama.liderAdaylariBul();
@@ -127,16 +125,20 @@ public class OylamaService {
             liderler = liderler.stream().filter(id -> uygun.stream()
                     .anyMatch(e -> e.getId().equalsIgnoreCase(id))).toList();
             String mesaj;
-            String secim = liderler.size() == 1 ? liderler.get(0) : null;
+            String secim;
             if (liderler.isEmpty() && oyVar) {
+                secim = null;
                 mesaj = "Oylama kapatıldı. En çok oy alan adaylar artık uygun değil.";
             } else if (liderler.isEmpty()) {
+                secim = null;
                 mesaj = "Oylama kapatıldı ancak hiç oy kullanılmadığı için etkinlik seçilemedi.";
             } else if (liderler.size() > 1) {
-                mesaj = "Oylama eşitlikle sonuçlandı (" + String.join(", ", liderler)
-                        + "). Tekrar oylama veya yönetici kararı önerilir.";
+                secim = liderler.get(ThreadLocalRandom.current().nextInt(liderler.size()));
+                mesaj = "Eşit oy alan etkinlikler arasında kura çekildi (" + String.join(", ", liderler)
+                        + "). " + kazananMesaji(secim);
             } else {
-                mesaj = "Kazanan etkinlik seçildi: " + secim;
+                secim = liderler.get(0);
+                mesaj = kazananMesaji(secim);
             }
             veri.geriAlmaliKaydet(() -> {
                 oylama.setDurum(OylamaDurumu.KAPALI);
@@ -148,6 +150,11 @@ public class OylamaService {
             });
             return mesaj;
         }
+    }
+
+    private String kazananMesaji(String id) {
+        var etkinlik = veri.getEtkinlikDeposu().idIleBul(id);
+        return "Kazanan etkinlik seçildi: " + id + (etkinlik == null ? "" : " (" + etkinlik.getAd() + ")");
     }
 
     /** Kimlik karşılaştırmasıyla ilgili oturumu bulur. */
