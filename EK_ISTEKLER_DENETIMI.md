@@ -15,7 +15,7 @@ Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test 
 | 3–5. Tercihler | İlgi, bütçe, gün ve saat kaydı ve kullanımı geçti. T06, T22, T26, T31 | GrupService.java · uyeTercihGuncelle, VeriYonetimi.java · uyeleriKaydet ve uyeleriYukle | Bu senaryolarda engel görülmedi. | Mevcut testleri koru. |
 | 6. Etkinlik işlemleri | Geçti | EtkinlikService.planYetkisi | T36, T47 | Grup kapsamı ve izin denetlenir. |
 | 7. Akıllı öneri | Bütçe, kapasite, kategori ve zaman filtreleri çalışıyor. T02, T06, T07, T15 | OneriService.java · akilliOnerilerUret ve etkinlikDegerlendir | Düzeltildi. Konum ve eksik ölçütler T40–T42 ile doğrulandı. | Zaman kesin filtre olarak korunur. |
-| 8. Önerilenler arasında oylama | Geçti | OneriService.uygunPlanlar ve MenuYonetimi.oylamaAc | T31, T38, T39, T46, T51 | Menü 6 ve 7 aynı filtreleri kullanır. |
+| 8. Önerilenler arasında oylama | Geçti | OneriService.uygunPlanlar ve OylamaMenu.oylamaAc | T31, T38, T39, T46, T51 | Menü 6 ve 7 aynı filtreleri kullanır. |
 | 9. Sonuç ve kazanan | Tek oy, değişiklik izni, eşitlik, kazanan ve iptal geçti. T08, T21, T22, T28. Ek deneyde geçmiş bitişli oylama reddedildi. | Oylama.java · oyKullan, liderAdaylariBul. OylamaService.java · oylamayiSonuclandir | Denenen akışlarda sorun görülmedi. | Değişiklik açıkken bir üyeye ait tek güncel kaydı koru. |
 | 10. Katılım | Durum güncelleme, kapasite ve üyelik geçti. T01, T16, T22 | KatilimService.java · katilimKaydetVeyaGuncelle | Denenen akışlarda sorun görülmedi. | Mevcut kontrolleri koru. |
 | 11. Geçmiş | Biten etkinliğin geçmişe taşınması geçti. T10 | EtkinlikService.java · gecmisEtkinlikleriGuncelle | Geçmiş kaydının yeniden açılışını özel olarak doğrulayan test saptanmadı. | T10'a yeniden yükleme doğrulaması ekle. |
@@ -40,7 +40,7 @@ Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test 
 ## Teknik kapsam ve teslim
 
 - Hocanın 12 başlığına göre dosya, metot ve test eşlemesi PROJE_DOKUMANTASYONU.md bölüm 2'de. T32 yapısal alt sınırları denetliyor. Bu kontrol tek başına rol ve öneri iş kurallarını kanıtlamıyor.
-- Model ve arayüzler 7 pakete dağıtılmış. Enum, lambda, Stream ve JUnit mevcut. Kişisel puan, liderlik tablosu veya grup içi görev paylaşımı görülmedi.
+- Uygulama 8 pakete ayrılmış. Enum, lambda, Stream ve JUnit mevcut. Kişisel puan, liderlik tablosu veya grup içi görev paylaşımı görülmedi.
 - Statik çağrı taramasında EtkinlikDeposu.siraliGetir, EtkinlikService.grubuGetir, GirdiYardimcisi.tarihOku ve TarihIslemleri.gunTurkceAdi için doğrudan çağrı saptanmadı. Silme öncesinde dış kullanım incelenmeli.
 - README, Mermaid UML, paket açıklaması, test dizini, gereksinim tablosu ve görev taslağı mevcut. Çalışma klasörü Git deposu değil. Harici GitHub deposu doğrulanmadı.
 - Proje klasöründe PDF rapor, PDF/PPTX sunum ve teslim ZIP'i yok. README ve rapor başında video adresi yerine yer tutucu var. Video kaydı, gerçek görev dağılımı, farklı bilgisayarda çalışma ve Classroom teslimi doğrulanamadı.

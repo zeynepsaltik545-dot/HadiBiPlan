@@ -133,7 +133,10 @@ engellenebilir. Grup silme ilişkili kayıtları da kaldırır.
 
 5. Proje ve testler
 -------------------
-src/main/java/com/hadibiplan/ altında 7 paket ve 43 Java kaynağı bulunur.
+src/main/java/com/hadibiplan/ altında 8 paket ve 51 Java kaynağı bulunur.
+MenuYonetimi ana döngüyü ve yönlendirmeyi yönetir. app/menu altında
+GirisMenu, GrupMenu, UyeMenu, ProfilMenu, EtkinlikMenu, OneriMenu,
+OylamaMenu ve KatilimMenu bulunur.
 app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.

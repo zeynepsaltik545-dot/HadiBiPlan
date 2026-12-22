@@ -157,25 +157,25 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 h
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
-| 1.1 | En az 12 tür ve bir giriş noktası | 43 ana dosya, 35 sınıf, 4 arayüz ve 4 enum. Main.main() verileri ve servisleri başlatır. | Geçti · K, T31, T32 |
-| 1.1 | 2 soyut sınıf ve iki ailede 4 alt sınıf | Kullanici ve Etkinlik altında 3 kullanıcı ve 4 etkinlik alt sınıfı. GrupService.uyeEkle(), MenuYonetimi.yeniEtkinlikOlustur(). | Geçti · T17, T30, T32 |
+| 1.1 | En az 12 tür ve bir giriş noktası | 51 ana dosya, 43 sınıf, 4 arayüz ve 4 enum. Main.main() verileri ve servisleri başlatır. | Geçti · K, T31, T32 |
+| 1.1 | 2 soyut sınıf ve iki ailede 4 alt sınıf | Kullanici ve Etkinlik altında 3 kullanıcı ve 4 etkinlik alt sınıfı. GrupService.uyeEkle(), EtkinlikMenu.yeniEtkinlikOlustur(). | Geçti · T17, T30, T32 |
 | 1.1 | En az 2 arayüz, 2 yardımcı ve 2 özel hata | Kimlikli, Depo, Hatirlatilabilir, Oylanabilir. DosyaIslemleri, GirdiYardimcisi, KoleksiyonAraclari ve TarihIslemleri. Dört özel hata §9'da. | Geçti · K, T12, T13, T18, T29 |
 | 1.1 | Generic sınıf ve Singleton | EtkinlikDeposu&lt;T extends Etkinlik&gt;. VeriYonetimi.getInstance(). | Geçti · T19, T20 |
-| 1.2 | 4+ anlamlı paket, ana sınıf app içinde ve import kullanımı | app.Main · model, interfaces, service, repository, util, exception. Main sınıfı servisleri import eder. | Geçti · K, T31, T32 |
+| 1.2 | 4+ anlamlı paket, ana sınıf app içinde ve import kullanımı | app.Main · app.menu, model, interfaces, service, repository, util, exception. Main sınıfı servisleri import eder. | Geçti · K, T31, T32 |
 | 1.2 | private ve public | Etkinlik.id özel, getId() açık. VeriYonetimi yapıcısı özel, getInstance() açık. | Geçti · K, T19, T32 |
 | 1.2 | protected ve paket içi erişim gerekçesi | Etkinlik.sureDakikaHesapla() alt türlerin süre hesabını paylaşır. AcikHavaEtkinligi.ozelDetayOzeti() çağırır. EtkinlikDeposu.degistir() yalnız repository içinde çağrılır. Servis bu sayede VeriYonetimi.etkinlikGuncelle() doğrulamasını atlayamaz. | Geçti · K, T23, T28, T30 |
 | 1.3 | Dosya, adlandırma ve açıklamalar | Her dış tür kendi dosyasında. Örnekler GrupService, grupOlustur, TOPLAM_HAFTA. Ana ve test kaynaklarında iç türler dahil 49 adlandırılmış tür, 568 metot ve yapıcı tarandı. Eksik Javadoc sayısı 0. | Geçti · K, J |
 | 1.3 | Derleme, çalışma ve README | pom.xml Java 17. README.txt Maven ve JDK komutlarını içerir. Main.main() iki ayrı JVM'de çalıştı. | Geçti · Temiz derleme, T31 |
 | 2.1 | Sekiz primitive | Etkinlik.kontenjan byte, SinemaEtkinligi.filmSuresiDakika short, MeydanOkumaService.TOPLAM_HAFTA int, HatirlatmaService.VARSAYILAN_ARALIK_MS long, OneriService.AGIRLIK_ILGI float, Etkinlik.kisiBasiMaliyet double, StandartUye.bildirimTercihi char, Kullanici.aktif boolean. | Geçti · K, T22, T23, T31 |
 | 2.1 | En az üç wrapper | GrupUyesi.getMaksButce() Double, Oylama.oySayilariniHesapla() Integer, VeriYonetimi.etkinlikleriYukle() Boolean, Byte ve Short dönüşümleri. | Geçti · K, T22, T31 |
-| 2.2 | Toplama, çıkarma, çarpma, bölme ve mod | OneriService.etkinlikDegerlendir() ağırlıklı toplam ve bütçe oranı. MenuYonetimi.meydanOkumaEkrani() her 13 haftada bir ayraç için % kullanır. | Geçti · K, T06, T31 |
+| 2.2 | Toplama, çıkarma, çarpma, bölme ve mod | OneriService.etkinlikDegerlendir() ağırlıklı toplam ve bütçe oranı. GrupMenu.meydanOkumaEkrani() her 13 haftada bir ayraç için % kullanır. | Geçti · K, T06, T31 |
 | 2.2 | En az dört karşılaştırma ve mantık işleci | Etkinlik.setZamanAraligi(), OneriService.zamanUygunMu() ve Oylama.oyKullan() içinde &&, mantıksal veya, !, ==, !=, &lt; ve &gt;. | Geçti · K, T08, T15 |
 | 2.2 | Yedi String metodu ve içerik eşitliği | EtkinlikService.yeniEtkinlikIdUret() startsWith, substring. DosyaIslemleri.temizle() trim, replace. VeriYonetimi.uyeleriYukle() split, isEmpty, charAt, equalsIgnoreCase. GirdiYardimcisi.evetHayirOku() equals ve toUpperCase. null denetimleri referans kontrolüdür. | Geçti · K, T22, T31 |
 | 2.2 | Örtük ve açık tür dönüşümü | OneriService.etkinlikDegerlendir() içinde ilgiEslesen * 100.0 ifadesinde int double'a genişler. Math.round sonucu (int) ile daralır. Menü kontenjanı (byte) yapar. | Geçti · K, T06, T31 |
 | 2.3 | Scanner ve hatalı girişten dönüş | Main.main(), GirdiYardimcisi.tamSayiOku(), tarihSaatOku(). abc, 99 ve 31 Şubat reddedildi, sonraki geçerli değerlerle işlem sürdü. | Geçti · T30, T31, T34 |
 | 3 | Parametreli ve değer döndüren metotlar, ortak işlevler | GrupService.uyeBul(grupId, uyeId) ve KoleksiyonAraclari.filtrele() çağıranlarla ortak arama ve filtreleme davranışı paylaşır. | Geçti · T01, T03, T10 |
 | 3 | for, while, do-while ve for-each | MeydanOkumaService.tumGruplarMatrisiOlustur(), GirdiYardimcisi.tamSayiOku(), MenuYonetimi.baslat(), HatirlatmaService.hatirlatmalariTopla(). | Geçti · K, T11, T23, T31 |
-| 3 | break, continue, if-else, switch ve üçlü işleç | MenuYonetimi.baslat() 12 seçenek ve 0 çıkışıyla switch ve break kullanır. etkinlikSiralamaEkrani() if-else zinciri, meydanOkumaEkrani() ?:, HatirlatmaService.hatirlatmalariTopla() continue kullanır. | Geçti · K, T23, T31 |
+| 3 | break, continue, if-else, switch ve üçlü işleç | MenuYonetimi.baslat() 13 seçenek ve 0 çıkışıyla switch kullanır. GirisMenu.hesapDegistir() break ile döngüden çıkar. etkinlikSiralamaEkrani() if-else zinciri, meydanOkumaEkrani() ?:, HatirlatmaService.hatirlatmalariTopla() continue kullanır. | Geçti · K, T23, T31 |
 | 3 | Döngüyle tek ve çok boyutlu dizi | MeydanOkumaService.tamamlananSayisi() boolean[] üzerinde sayım yapar. tumGruplarMatrisiOlustur() boolean[][] üzerinde grup ve hafta döngüleri kullanır. | Geçti · T11, T22, T31 |
 | 4 | Özel alan ve varlık başına 4+ alan | 14 varlık sınıfının her birinde en az dört örnek alanı var. Enum sabitleri, arayüzler ve yardımcı sınıflar varlık sayımına dahil edilmedi. Alan erişimleri yansıma ile denetlendi. | Geçti · T32 |
 | 4 | Getter, setter ve istisnaları | Etkinlik.getAd()/setAd(), GrupUyesi.getMaksButce()/setMaksButce(). Kimlikler, sabitler, haftalık öneriler ve sonuç alanları final. Zamanlar setZamanAraligi ve setMusaitSaatAraligi ile çift halinde atanır. Oy ve üyelikler toplu setter yerine oyKullan, adayEkle, uyeEkle, uyeSil ile korunur. Depo kopyaları ve özel servis bağımlılıkları için dışarıdan değişim açılmaz. | Geçti · K, T14, T19, T21, T26 |
@@ -192,7 +192,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 h
 | 6.3 | En az iki arayüz ve her birinde en az üç metot | Kimlikli 3, Depo 4, Hatirlatilabilir 3, Oylanabilir 3. Kimlikli.kimligiEslesir() depo aramasında çağrılır. | Geçti · K, T18, T20, T32 |
 | 6.3 | Aynı sınıfta extends ve implements, çoklu arayüz, arayüz referansları | GrupUyesi extends Kullanici implements Comparable&lt;GrupUyesi&gt;. Etkinlik üç, Oylama iki arayüz uygular. OylamaService.oyKullan() Oylanabilir, HatirlatmaService.hatirlatmalariTopla() Hatirlatilabilir referansı kullanır. | Geçti · K, T18, T23, T30 |
 | 6.4 | En az beş @Override ve üç overload | Örnek override metotları getRolAdi, yetkiOzetiOlustur, etkinlikTuruAdi, ozelDetayOzeti, planlanmisKopyaOlustur. Overload örnekleri GrupUyesi.ilgiAlaniEkle, GrupService.uyeEkle, OylamaService.oylamaOlustur. | Geçti · K, T03, T22, T30 |
-| 6.4 | Dinamik bağlama, ortak koleksiyon ve güvenli dönüşüm | MenuYonetimi.uyeleriListele() List&lt;GrupUyesi&gt; içinde iki alt türde getRolAdi() çağırır. EtkinlikService.etkinlikAltSinifDetayi() instanceof sonrasında alt türe dönüştürür. | Geçti · T17, T30, T31 |
+| 6.4 | Dinamik bağlama, ortak koleksiyon ve güvenli dönüşüm | UyeMenu.uyeleriListele() List&lt;GrupUyesi&gt; içinde iki alt türde getRolAdi() çağırır. EtkinlikService.etkinlikAltSinifDetayi() instanceof sonrasında alt türe dönüştürür. | Geçti · T17, T30, T31 |
 | 6.5 | İç veya anonim sınıf | EtkinlikService.adaGoreSirala() anonim Comparator, HatirlatmaService.HatirlatmaThread iç sınıf kullanır. | Geçti · T10, T23 |
 | 7 | En az üç koleksiyon ve arayüz türüyle referans | EtkinlikDeposu.kayitlar List/ArrayList, VeriYonetimi.gruplar Map/TreeMap, katilimKayitlari List/LinkedList, GrupUyesi.ilgiAlanlari Set/HashSet, OneriService.uyumHaritasiHesapla() HashMap. | Geçti · K, T03, T11, T15 |
 | 7 | Ekleme, silme, güncelleme, arama, sıralama | EtkinlikDeposu.ekle() add, sil() removeIf, degistir() indexOf ve set, VeriYonetimi.grupKaydiniSil() remove, KoleksiyonAraclari.dogalSirala() Collections.sort. | Geçti · T01, T10, T20, T28, T31 |
@@ -200,7 +200,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 h
 | 8.1 | Generic sınıf ve sınırlı parametre | EtkinlikDeposu&lt;T extends Etkinlik&gt; ve Depo&lt;T extends Kimlikli&gt;. Piknik alt türünden depo kuruldu. | Geçti · T20 |
 | 8.1 | İki generic metot ve wildcard | KoleksiyonAraclari.filtrele(), dogalSirala(), ortalama(List&lt;? extends Number&gt;). Depo.filtrele(Predicate&lt;? super T&gt;). | Geçti · T10, T20, T30 |
 | 8.2 | Comparable ve doğal sıralama | Etkinlik.compareTo() tarih ve kimlik kullanır. KoleksiyonAraclari.dogalSirala() Collections.sort çağırır. | Geçti · T10, T31 |
-| 8.2 | İki Comparator ve menü seçimi | KoleksiyonAraclari.ButceComparator, UyumComparator ve anonim ad karşılaştırıcısı. MenuYonetimi.etkinlikSiralamaEkrani() seçenek 1–4. | Geçti · T10, T15, T31 |
+| 8.2 | İki Comparator ve menü seçimi | KoleksiyonAraclari.ButceComparator, UyumComparator ve anonim ad karşılaştırıcısı. EtkinlikMenu.etkinlikSiralamaEkrani() seçenek 1–4. | Geçti · T10, T15, T31 |
 | 9 | En az beş try-catch ve üç hata türü | GirdiYardimcisi.tamSayiOku ve ondalikliOku NumberFormatException, tarihOku ve tarihSaatOku DateTimeParseException, DosyaIslemleri.satirlariYaz IOException yakalar. | Geçti · K, T12, T13, T31 |
 | 9 | Checked ve unchecked özel hata | OylamaException checked, GecersizButceException, GecersizAlanException ve VeriKayitException unchecked. Oy tekrarı, negatif bütçe, geçersiz metin ve yazma hatası sınandı. | Geçti · T08, T12, T13, T29 |
 | 9 | throws, finally, try-with-resources | OylamaService.oyKullan() throws OylamaException. Main.main() finally ile thread durdurur. DosyaIslemleri.satirlariYaz() yazıcıyı kapatıp geçici dosyayı temizler. | Geçti · K, T13, T23, T31 |
@@ -211,7 +211,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 h
 | 11.1 | İki tarih türü, biçimlendirme, karşılaştırma ve hesap | TarihIslemleri LocalDate, LocalDateTime, DateTimeFormatter kullanır. tarihFormatla(), gunEkle(), gunCikar(), Etkinlik.setZamanAraligi() isAfter. | Geçti · T10, T15, T30, T31 |
 | 11.2 | İki veya daha fazla dosya tekniği ve okuma kontrolü | DosyaIslemleri.scannerIleOku() Scanner(File, kodlama) ve hasNextLine, bufferedReaderIleOku() BufferedReader/FileReader ve null kontrolü, satirlariYaz() BufferedWriter/FileWriter. | Geçti · K, T22, T25, T31, T33 |
 | 11.2 | Açılışta okuma, değişiklikleri saklama ve göreli yollar | Main.main() → VeriYonetimi.verileriYukle(). Modül kayıtları ve çıkışta tumVerileriKaydet(). DosyaIslemleri.yolOlustur() File.separator ile data dizinine ulaşır. İkinci açılışta altı dosya aynı kaldı. | Geçti · T22, T27, T31 |
-| 12 | En az sekiz menü maddesi, döngü, seçim, yanlış giriş ve çıkış | MenuYonetimi.baslat() do-while içinde 1–12 için ayrı işlev çağırır. Hatalı seçimde tekrar sorar. 0 ile kaydedip çıkar. Kaynak senaryo src/test/resources/konsol-senaryosu.txt. | Geçti · T31 |
+| 12 | En az sekiz menü maddesi, döngü, seçim, yanlış giriş ve çıkış | MenuYonetimi.baslat() do-while içinde 1–13 seçimlerini app.menu paketindeki sekiz menü sınıfına yönlendirir. Hatalı seçimde tekrar sorar. 0 ile kaydedip çıkar. Kaynak senaryo src/test/resources/konsol-senaryosu.txt. | Geçti · T31 |
 
 ### Erişim düzeylerinin seçimi (§1.2)
 
@@ -222,6 +222,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 h
 **Package-private (paket içi)** erişimde metot bildiriminde erişim anahtar sözcüğü bulunmaz. Başka paketteki alt sınıflar da bu metodu çağıramaz.
 
 - `model` paketinde `ArkadasGrubu.uyeEkle()`, üyelik denetiminden sonra `GrupUyesi.setGrupId()` çağırır. Menü ve servisler üyeyi gruba eklemeden yalnız kimliğini değiştiremez.
+- `app.menu` paketinde `OneriMenu`, oylama açmak için `OylamaMenu.oylamaAc()` ve plan oluşturmak için `EtkinlikMenu.sablondanEtkinlikPlanla()` yöntemlerini kullanır.
 - `repository` paketinde `EtkinlikDeposu.degistir()`, listedeki kaydı aynı konumda değiştirir ve eski kaydı döndürür. `VeriYonetimi.etkinlikGuncelle()` önce grup, tür ve kontenjanı denetler. Yazma başarısız olursa eski kaydı geri koyar. Servislerin depo üzerinden bu denetimleri atlamaması için değiştirme işlemi paket içinde tutulur. `synchronized` aynı anda erişimi düzenler ve erişim düzeyini değiştirmez.
 
 ### Okuma güvenliği ve kod düzeni (§1.3, §2.3, §11.2)
@@ -403,7 +404,7 @@ Toplu kayıt başlamadan önce altı dosyanın son durumu data/onceki-kayit.zip 
 
 | Öğrenci | Sorumlu Modüller |
 | --- | --- |
-| Öğrenci 1 | `model/` (Kullanici ve Etkinlik hiyerarşileri, enum'lar), `interfaces/`, `exception/`, `util/TarihIslemleri`, `util/GirdiYardimcisi`, `app/Main` & `MenuYonetimi` |
+| Öğrenci 1 | `model/` (Kullanici ve Etkinlik hiyerarşileri, enum'lar), `interfaces/`, `exception/`, `util/TarihIslemleri`, `util/GirdiYardimcisi`, `app/Main`, `MenuYonetimi` ve `app/menu/` |
 | Öğrenci 2 | `repository/` (`VeriYonetimi` Singleton, `EtkinlikDeposu<T>`), `service/` (Öneri, Oylama, Katılım, Hatırlatma Thread, 52 Hafta), `util/DosyaIslemleri`, `util/KoleksiyonAraclari`, `HadiBiPlanTest` |
 
 ---
