@@ -2,7 +2,7 @@
 
 21 Aralık 2026 • Yetki düzeltmesi öncesindeki denetim
 
-**Güncelleme** — Aşağıdaki yönetici izni bulguları düzeltildi. Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır. Temiz derlemede 44 test geçti. Konsolda iki izin kapalıyken iki işlem de reddedildi.
+**22 Aralık 2026** • 51 test geçti. Oturum, öneriden oylama ve kurtarma sonuçları PROJE_DOKUMANTASYONU.md içindeki T45–T51 ile birlikte değerlendirilmelidir.
 
 Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test geçti, başarısız, hatalı ve atlanan test sayıları sıfır. Ana kaynaklar ve gerçek veri dosyaları değiştirilmedi. T kodları [proje raporunun test dizinine](PROJE_DOKUMANTASYONU.md#test-kanıtları) aittir. “Ek deney” ifadesi geçici kopyada çalıştırılan, 34 teste dahil olmayan kontrolleri belirtir.
 
@@ -10,19 +10,19 @@ Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test 
 
 | İstenen özellik | Mevcut karşılık ve kanıt | Java dosyası ve metot | Eksik veya hatalı kısım | Önerilen işlem |
 |---|---|---|---|---|
-| 1. Grup yönetimi | Oluşturma, düzenleme ve silme geçti. T03, T31 | GrupService.java · grupOlustur, grupGuncelle, grupSil | İşlemi yapan kullanıcı doğrulanmıyor. | Grup yönetiminde sorumlu üyeyi doğrula. |
-| 2. Üye ekleme, silme ve listeleme | Temel işlemler geçti. T03, T26, T31 | GrupService.java · uyeEkle, uyeSil, grupUyeleriniGetir | Ek deneyde yönetim yetkisi kapalıyken üye eklenebildi. | Yetkisiz işlem için olumsuz test ekle. |
+| 1. Grup yönetimi | Geçti | GrupService.girisYap ve aktifYonetici | T47, T48 | İlk parola için README bölüm 4. |
+| 2. Üye yönetimi | Geçti | GrupService.uyeYonetiminiDogrula | T35, T47 | Aktif yönetici ve işlem izni gerekir. |
 | 3–5. Tercihler | İlgi, bütçe, gün ve saat kaydı ve kullanımı geçti. T06, T22, T26, T31 | GrupService.java · uyeTercihGuncelle, VeriYonetimi.java · uyeleriKaydet ve uyeleriYukle | Bu senaryolarda engel görülmedi. | Mevcut testleri koru. |
-| 6. Etkinlik işlemleri | Listeleme, planlama, düzenleme ve silme geçti. T05, T28, T31 | EtkinlikService.java · etkinlikEkle, duzenlemeKopyasi, etkinlikGuncelle, etkinlikSil | Oluşturma yetkisi işlemde denetlenmiyor. | İzin kontrolünü servis girişinde yap. |
+| 6. Etkinlik işlemleri | Geçti | EtkinlikService.planYetkisi | T36, T47 | Grup kapsamı ve izin denetlenir. |
 | 7. Akıllı öneri | Bütçe, kapasite, kategori ve zaman filtreleri çalışıyor. T02, T06, T07, T15 | OneriService.java · akilliOnerilerUret ve etkinlikDegerlendir | Düzeltildi. Konum ve eksik ölçütler T40–T42 ile doğrulandı. | Zaman kesin filtre olarak korunur. |
-| 8. Önerilenler arasında oylama | Önerilen kimliklerle oylama açılabiliyor. T22 | OylamaService.java · uygunAdaylar, oylamaOlustur | Düzeltildi. 100 TL sınırında 500 TL tutarındaki aday kimlikle de reddedildi (T38). | Öneri listesinden oylamaya doğrudan geçiş ekle. Bu akışta kimlikleri servis tarafında tekrar doğrula. |
+| 8. Önerilenler arasında oylama | Geçti | OneriService.uygunPlanlar ve MenuYonetimi.oylamaAc | T31, T38, T39, T46, T51 | Menü 6 ve 7 aynı filtreleri kullanır. |
 | 9. Sonuç ve kazanan | Tek oy, değişiklik izni, eşitlik, kazanan ve iptal geçti. T08, T21, T22, T28. Ek deneyde geçmiş bitişli oylama reddedildi. | Oylama.java · oyKullan, liderAdaylariBul. OylamaService.java · oylamayiSonuclandir | Denenen akışlarda sorun görülmedi. | Değişiklik açıkken bir üyeye ait tek güncel kaydı koru. |
 | 10. Katılım | Durum güncelleme, kapasite ve üyelik geçti. T01, T16, T22 | KatilimService.java · katilimKaydetVeyaGuncelle | Denenen akışlarda sorun görülmedi. | Mevcut kontrolleri koru. |
 | 11. Geçmiş | Biten etkinliğin geçmişe taşınması geçti. T10 | EtkinlikService.java · gecmisEtkinlikleriGuncelle | Geçmiş kaydının yeniden açılışını özel olarak doğrulayan test saptanmadı. | T10'a yeniden yükleme doğrulaması ekle. |
 | 12–13. Sıralama | Tarih, bütçe, uyum ve ad geçti. T10, T15, T31 | Etkinlik.java · compareTo. EtkinlikService.java · butceyeGoreSirala, uyumaGoreSirala, adaGoreSirala | Denenen akışlarda sorun görülmedi. | Menü seçeneklerini koru. |
 | 14. Hatırlatma | Gerçek thread, tek bildirim ve yeniden planlama geçti. T23 | HatirlatmaService.java · HatirlatmaThread.run, yaklasanlariKontrolEt, guvenliDurdur | Bildirim ortak konsola gider. Alıcılar aktiflik, katılım ve tercih bilgisine göre süzülür. T43 ve T44 geçti. | Bireysel bildirim iddiasında bulunma. |
 | 15. Yıllık takip | T11, T22, T31. Ek deneyde 52 haftanın tamamı işaretlendi, yeniden yüklemede 52/52 ve %100 elde edildi. | MeydanOkumaService.java · haftaDurumuGuncelle, ilerlemeYuzdesi, tumGruplarMatrisiOlustur | Denenen akışlarda sorun görülmedi. | Mevcut yapıyı koru. |
-| 16. Kalıcılık | T22 ve T31 altı dosya ile iki açılışı kapsıyor. T25, T27, T33, T34 okuma ve giriş hatalarını kapsıyor. | VeriYonetimi.java · verileriYukle, tumVerileriKaydet. DosyaIslemleri.java · scannerIleOku, bufferedReaderIleOku, satirlariYaz | Altı dosya birlikte tek işlem olarak yazılmıyor. | Çoklu dosya yazımının sınırını README'de koru. |
+| 16. Kalıcılık | Geçti | TopluKayit.kaydet ve kurtar | T45, T49, T50 | Ayrı disk yedeği tutulmalı. |
 
 ## İstenen 17 test senaryosu
 

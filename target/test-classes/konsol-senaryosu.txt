@@ -6,6 +6,7 @@ abc
 Test grubu
 Deneme
 Ece
+TestParola123
 1
 3
 GRP-001
@@ -20,6 +21,7 @@ Ada
 
 
 H
+UyeParola123
 2
 GRP-001
 3
@@ -77,6 +79,9 @@ Deniz
 2
 120
 2D
+13
+UYE-002
+UyeParola123
 3
 GRP-001
 UYE-002
@@ -92,8 +97,16 @@ Park
 0
 4
 ETK-002
+13
+UYE-001
+TestParola123
 6
 GRP-001
+E
+Hafta sonu
+19.06.2035 15:00
+H
+ETK-001,ETK-002
 9
 1
 9
@@ -104,13 +117,9 @@ GRP-001
 9
 4
 10
-7
-1
-GRP-001
-Hafta sonu
-19.06.2035 15:00
-H
-ETK-001,ETK-002
+13
+UYE-002
+UyeParola123
 7
 3
 OYL-001
@@ -121,9 +130,15 @@ ETK-002
 OYL-001
 uye-002
 ETK-001
+13
+UYE-001
+TestParola123
 7
 4
 OYL-001
+13
+UYE-002
+UyeParola123
 8
 ETK-002
 1
@@ -139,6 +154,9 @@ Geliyorum
 8
 ETK-002
 2
+13
+UYE-001
+TestParola123
 11
 GRP-001
 2
@@ -158,6 +176,7 @@ Can
 
 
 H
+CanParola123
 2
 GRP-001
 4
@@ -167,6 +186,7 @@ UYE-003
 Silinecek
 Test
 Sena
+SenaParola123
 1
 4
 GRP-002

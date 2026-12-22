@@ -57,7 +57,7 @@ public class HadiBiPlanTest {
     /** Yalnızca konum belirtenlerin sıralamayı etkilediğini ve Türkçe eşleşmeyi sınar. */
     @Test
     void konumTercihiSiralamayiDegistirir() {
-        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
         grupService.uyeEkle(g.getId(), "Ali", false);
         planla(g.getId());
         var bas = LocalDateTime.now().plusDays(5);
@@ -76,7 +76,7 @@ public class HadiBiPlanTest {
     /** İki tercihten birinin eşleşmesini ve yalnızca dolu ölçütlerin ortalamasını sınar. */
     @Test
     void eksikTercihlerPuaniDusurmez() {
-        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
         var u = grupService.uyeEkle(g.getId(), "Ali", false);
         planla(g.getId());
         grupService.uyeTercihGuncelle(g.getId(), g.getYoneticiId(), null,
@@ -90,16 +90,20 @@ public class HadiBiPlanTest {
     /** Yeni konum alanını, eski kayıt biçimini ve tercih silmeyi doğrular. */
     @Test
     void konumKaydiGeriyeUyumludur() throws Exception {
-        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
         var id = g.getYoneticiId();
         grupService.uyeTercihGuncelle(g.getId(), id, null, null, null, null, null, "Üsküdar");
         veri.verileriYukle();
         assertEquals("Üsküdar", grupService.uyeBul(g.getId(), id).getKonumTercihi());
         var dosya = tempDir.resolve("members.txt");
         String kayit = java.nio.file.Files.readString(dosya);
-        java.nio.file.Files.writeString(dosya, kayit.substring(0, kayit.lastIndexOf('|')));
+        java.nio.file.Files.writeString(dosya, kayit.substring(0, kayit.lastIndexOf("|Üsküdar")));
         veri.verileriYukle();
         assertFalse(grupService.uyeBul(g.getId(), id).tercihGirildiMi());
+        assertThrows(SecurityException.class, () -> giris(id));
+        java.nio.file.Files.writeString(dosya, kayit);
+        veri.verileriYukle();
+        giris(id);
         grupService.uyeTercihGuncelle(g.getId(), id, null, null, null, null, null, "Park");
         grupService.uyeTercihGuncelle(g.getId(), id, null, null, null, null, null, "");
         veri.verileriYukle();
@@ -109,14 +113,18 @@ public class HadiBiPlanTest {
     /** Ortak konsolda sadece ilgili grubun uygun alıcılarının yer aldığını doğrular. */
     @Test
     void hatirlatmaAlicilariTerciheGoreSuzulur() {
-        var g = grupService.grupOlustur("Gezi", "", "Deniz");
-        grupService.grupOlustur("Diğer", "", "Bora");
-        grupService.uyeEkle(g.getId(), "Ada", false);
-        var kapali = grupService.uyeEkle(g.getId(), "Ece", false);
-        var kritik = grupService.uyeEkle(g.getId(), "Oya", false);
+        var g = grupService.grupOlustur("Gezi", "", "Deniz", "TestParola123".toCharArray());
+        grupService.grupOlustur("Diğer", "", "Bora", "TestParola123".toCharArray());
+        giris(g.getYoneticiId());
+        grupService.uyeEkle(g.getId(), "Ada", "", "", false, "TestParola123".toCharArray());
+        var kapali = grupService.uyeEkle(g.getId(), "Ece", "", "", false, "TestParola123".toCharArray());
+        var kritik = grupService.uyeEkle(g.getId(), "Oya", "", "", false, "TestParola123".toCharArray());
         grupService.uyeEkle(g.getId(), "Can", false).setAktif(false);
+        giris(kapali.getId());
         grupService.uyeTercihGuncelle(g.getId(), kapali.getId(), null, null, null, null, null, null, "0");
+        giris(kritik.getId());
         grupService.uyeTercihGuncelle(g.getId(), kritik.getId(), null, null, null, null, null, null, "s");
+        giris(g.getYoneticiId());
         var e = planla(g.getId());
         veri.verileriYukle();
         var simdi = e.getBaslangicZamani().minusHours(1);
@@ -131,10 +139,11 @@ public class HadiBiPlanTest {
     /** Alıcısız ortak planın tercih açılana kadar bildirildi sayılmadığını sınar. */
     @Test
     void alicisizPlanTercihAcilincaBildirilir() {
-        var g = grupService.grupOlustur("Gezi", "", "Deniz");
-        var u = grupService.uyeEkle(g.getId(), "Ece", false);
+        var g = grupService.grupOlustur("Gezi", "", "Deniz", "TestParola123".toCharArray());
+        var u = grupService.uyeEkle(g.getId(), "Ece", "", "", false, "TestParola123".toCharArray());
         var e = planla(null);
         katilimService.katilimKaydetVeyaGuncelle(e.getId(), g.getYoneticiId(), KatilimDurumu.KATILMIYOR, "");
+        giris(u.getId());
         grupService.uyeTercihGuncelle(g.getId(), u.getId(), null, null, null, null, null, null, "0");
         var simdi = e.getBaslangicZamani().minusHours(1);
         assertTrue(hatirlatmaService.yaklasanlariKontrolEt(simdi).isEmpty());
@@ -143,6 +152,163 @@ public class HadiBiPlanTest {
         var mesaj = hatirlatmaService.yaklasanlariKontrolEt(simdi).get(0);
         assertTrue(mesaj.contains("Ece ("));
         assertFalse(mesaj.contains("Deniz ("));
+    }
+
+    /** Yarım kalan toplu kayıtta önceki altı dosyayı ve üyelikleri geri getirir. */
+    @Test
+    void kesilenTopluKayitGeriAlinir() throws Exception {
+        var g = grupService.grupOlustur("Önceki", "", "Ada", "TestParola123".toCharArray());
+        var once = new java.util.HashMap<Path, String>();
+        for (String ad : List.of("groups.txt", "members.txt", "events.txt", "votes.txt",
+                "attendance.txt", "challenge_progress.txt")) {
+            var yol = tempDir.resolve(ad);
+            once.put(yol, java.nio.file.Files.readString(yol));
+        }
+        grupService.grupOlustur("Yeni", "", "Can", "TestParola123".toCharArray());
+        java.nio.file.Files.createFile(tempDir.resolve(".kayit-suruyor"));
+        java.nio.file.Files.writeString(tempDir.resolve("members.txt"), "");
+        veri.verileriYukle();
+        assertEquals(1, grupService.tumGruplariGetir().size());
+        assertNotNull(grupService.uyeBul(g.getId(), g.getYoneticiId()));
+        for (var kayit : once.entrySet()) assertEquals(kayit.getValue(), java.nio.file.Files.readString(kayit.getKey()));
+        assertFalse(java.nio.file.Files.exists(tempDir.resolve(".kayit-suruyor")));
+    }
+
+    /** Kapasite veya saat yüzünden elenen planların kimlikle eklenmesini sınar. */
+    @Test
+    void oylamaOneriFiltreleriniUygular() {
+        var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
+        grupService.uyeEkle(g.getId(), "Ali", false);
+        var bas = LocalDateTime.now().plusDays(2).toLocalDate().atTime(12, 0);
+        var uygun = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", g.getId(),
+                bas, bas.plusHours(1), 50, "Park", (byte) 3);
+        var dar = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", null,
+                bas, bas.plusHours(1), 50, "Park", (byte) 1);
+        var gec = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", g.getId(),
+                bas.plusHours(1), bas.plusHours(3), 50, "Park", (byte) 3);
+        grupService.uyeTercihGuncelle(g.getId(), g.getYoneticiId(), null, null, null,
+                LocalTime.of(11, 0), LocalTime.of(14, 0));
+        assertEquals(List.of(uygun), oylamaService.uygunAdaylar(g.getId()));
+        for (var aday : List.of(dar, gec)) assertThrows(OylamaException.class, () ->
+                oylamaService.oylamaOlustur(g.getId(), "Gezi", bas.minusHours(1), List.of(uygun.getId(), aday.getId())));
+    }
+
+    /** Testlerdeki farklı üyeler için ayrı doğrulanmış oturumlar açar. */
+    private void giris(String id) {
+        grupService.girisYap(id, "TestParola123".toCharArray());
+    }
+
+    /** Standart üye yönetim yapamaz ve başka üyenin oy, tercih veya katılımını değiştiremez. */
+    @Test
+    void oturumKimligiVeRolDogrulanir() throws Exception {
+        var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
+        var u = grupService.uyeEkle(g.getId(), "Ali", "", "", false, "UyeParola123".toCharArray());
+        var a = planla(g.getId());
+        var b = planla(g.getId());
+        var o = oylamaService.oylamaOlustur(g.getId(), "Gezi", LocalDateTime.now().plusDays(1),
+                List.of(a.getId(), b.getId()));
+        assertThrows(SecurityException.class, () -> grupService.girisYap(u.getId(), "yanlis".toCharArray()));
+        assertNull(grupService.oturumSahibi());
+        assertThrows(SecurityException.class, () -> grupService.uyeEkle(g.getId(), "Can", false));
+        grupService.girisYap(u.getId(), "UyeParola123".toCharArray());
+        assertThrows(SecurityException.class, () -> grupService.grupSil(g.getId()));
+        assertThrows(SecurityException.class, () -> grupService.uyeEkle(g.getId(), "Can", false));
+        assertThrows(SecurityException.class, () -> planla(g.getId()));
+        assertThrows(SecurityException.class, () -> etkinlikService.etkinlikSil(a.getId()));
+        assertThrows(SecurityException.class, () -> meydanOkumaService.haftaDurumuGuncelle(g.getId(), 1, true));
+        assertThrows(SecurityException.class, () -> grupService.uyeTercihGuncelle(g.getId(),
+                g.getYoneticiId(), 100.0, null, null, null, null));
+        assertThrows(SecurityException.class, () -> katilimService.katilimKaydetVeyaGuncelle(
+                a.getId(), g.getYoneticiId(), KatilimDurumu.KATILIYOR, ""));
+        assertThrows(SecurityException.class, () -> oylamaService.oyKullan(o.getId(), g.getYoneticiId(), a.getId()));
+        oylamaService.oyKullan(o.getId(), u.getId(), a.getId());
+        assertThrows(SecurityException.class, () -> oylamaService.oylamayiSonuclandir(o.getId()));
+        grupService.cikisYap();
+        assertNull(grupService.oturumSahibi());
+        giris(g.getYoneticiId());
+        oylamaService.oylamayiSonuclandir(o.getId());
+        assertEquals(a.getId(), o.getSecilenEtkinlikId());
+    }
+
+    /** Eski hesap ilk parola sonrasında açılır, bakım komutu mevcut parolayı değiştiremez. */
+    @Test
+    void eskiHesapVeGrupSiniriKorunur() throws Exception {
+        var g = grupService.grupOlustur("Bir", "", "Ada");
+        var id = g.getYoneticiId();
+        grupService.cikisYap();
+        assertThrows(SecurityException.class, () -> giris(id));
+        grupService.ilkParolaAta(id, "TestParola123".toCharArray());
+        assertThrows(SecurityException.class, () -> grupService.ilkParolaAta(id, "BaskaParola123".toCharArray()));
+        assertFalse(java.nio.file.Files.readString(tempDir.resolve("members.txt")).contains("TestParola123"));
+        veri.verileriYukle();
+        giris(id);
+        var diger = grupService.grupOlustur("İki", "", "Ece");
+        assertThrows(SecurityException.class, () -> grupService.uyeEkle(g.getId(), "Can", false));
+        giris(id);
+        assertThrows(SecurityException.class, () -> planla(diger.getId()));
+        grupService.uyeBul(g.getId(), id).setAktif(false);
+        assertNull(grupService.oturumSahibi());
+        assertThrows(SecurityException.class, () -> giris(id));
+    }
+
+    /** İkinci JVM aynı veri dizininde yükleme ve yazma yapamaz. */
+    @Test
+    void ikinciUygulamaVeriDizininiAcamaz() throws Exception {
+        var dizin = java.nio.file.Files.createDirectories(tempDir.resolve("data"));
+        try (var kanal = java.nio.channels.FileChannel.open(dizin.resolve(".uygulama.lock"),
+                java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.WRITE);
+             var kilit = kanal.lock()) {
+            assertTrue(kilit.isValid());
+            konsol("", "başka bir uygulama");
+            assertFalse(java.nio.file.Files.exists(dizin.resolve("groups.txt")));
+        }
+    }
+
+    /** İlk dosya yazıldıktan sonra ikinci dosyada G/Ç hatası oluşturup disk ve belleği denetler. */
+    @Test
+    void topluKayitYazmaHatasindaGeriAlinir() throws Exception {
+        var g = grupService.grupOlustur("Eski", "", "Ada");
+        var hedef = tempDir.resolve("groups.txt");
+        String once = java.nio.file.Files.readString(hedef);
+        var engel = java.nio.file.Files.createFile(tempDir.resolve("klasor-degil"));
+        g.setGrupAdi("Yeni");
+        g.uyeEkle(new com.hadibiplan.model.StandartUye("UYE-099", "Can", g.getId()) {
+            /** Üye satırı üretilirken normal dosyayı dizin gibi kullanarak yazmayı durdurur. */
+            @Override
+            public String getKisaNot() {
+                try {
+                    assertTrue(java.nio.file.Files.readString(hedef).contains("Yeni"));
+                } catch (java.io.IOException ex) {
+                    throw new AssertionError(ex);
+                }
+                com.hadibiplan.util.DosyaIslemleri.satirlariYaz(engel.toString(), "members.txt", List.of("test"));
+                throw new AssertionError("Yazma engellenmeliydi.");
+            }
+        });
+        assertThrows(java.io.UncheckedIOException.class, veri::tumVerileriKaydet);
+        assertEquals(once, java.nio.file.Files.readString(hedef));
+        assertEquals("Eski", grupService.grupBul(g.getId()).getGrupAdi());
+        assertEquals(1, grupService.grupUyeleriniGetir(g.getId()).size());
+        assertFalse(java.nio.file.Files.exists(tempDir.resolve(".kayit-suruyor")));
+    }
+
+    /** Eşit oy alanlardan biri bütçe dışı kalırsa yalnızca uygun lider seçilebilir. */
+    @Test
+    void esitlikteGuncelUygunlukDogrulanir() throws Exception {
+        var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
+        var u = grupService.uyeEkle(g.getId(), "Can", "", "", false, "TestParola123".toCharArray());
+        var ucuz = planla(g.getId());
+        var bas = LocalDateTime.now().plusDays(3);
+        var pahali = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", g.getId(),
+                bas, bas.plusHours(2), 150, "Sahil", (byte) 4);
+        var o = oylamaService.oylamaOlustur(g.getId(), "Gezi", bas.minusHours(1), List.of(ucuz.getId(), pahali.getId()));
+        oylamaService.oyKullan(o.getId(), g.getYoneticiId(), ucuz.getId());
+        giris(u.getId());
+        oylamaService.oyKullan(o.getId(), u.getId(), pahali.getId());
+        grupService.uyeTercihGuncelle(g.getId(), u.getId(), 100.0, null, null, null, null);
+        giris(g.getYoneticiId());
+        oylamaService.oylamayiSonuclandir(o.getId());
+        assertEquals(ucuz.getId(), o.getSecilenEtkinlikId());
     }
 
     /** Her test için boş geçici dizin ve ortak servisleri hazırlar. */
@@ -154,10 +320,10 @@ public class HadiBiPlanTest {
 
         grupService = new GrupService(veri);
         etkinlikService = new EtkinlikService(veri, grupService);
-        oylamaService = new OylamaService(veri);
-        katilimService = new KatilimService(veri);
+        oylamaService = new OylamaService(veri, grupService);
+        katilimService = new KatilimService(veri, grupService);
         hatirlatmaService = new HatirlatmaService(veri);
-        meydanOkumaService = new MeydanOkumaService(veri);
+        meydanOkumaService = new MeydanOkumaService(veri, grupService);
     }
     /** Test grubuna dört gün sonrası için iki saatlik piknik ekler. */
     private Etkinlik planla(String grupId) {
@@ -169,23 +335,28 @@ public class HadiBiPlanTest {
     /** Yabancı grup kayıtlarını ve bağlı etkinliğin silinmesini engeller. */
     @Test
     void gruplarArasiKayitVeIliskiliSilmeEngellenir() {
-        var a = grupService.grupOlustur("Ekip A", "", "Ada");
-        var b = grupService.grupOlustur("Ekip B", "", "Ece");
+        var a = grupService.grupOlustur("Ekip A", "", "Ada", "TestParola123".toCharArray());
+        var b = grupService.grupOlustur("Ekip B", "", "Ece", "TestParola123".toCharArray());
+        giris(a.getYoneticiId());
         var e = planla(a.getGrupId());
+        giris(b.getYoneticiId());
         var diger = planla(b.getGrupId());
+        giris(a.getYoneticiId());
         assertThrows(OylamaException.class, () -> oylamaService.oylamaOlustur(a.getGrupId(),
                 "Seçim", LocalDateTime.now().plusDays(1), List.of(e.getId(), diger.getId())));
         assertThrows(IllegalArgumentException.class, () -> katilimService.katilimKaydetVeyaGuncelle(
                 e.getId(), b.getYoneticiId(), KatilimDurumu.KATILIYOR, ""));
+        giris(a.getYoneticiId());
         katilimService.katilimKaydetVeyaGuncelle(e.getId(), a.getYoneticiId(), KatilimDurumu.KATILIYOR, "");
         assertFalse(etkinlikService.etkinlikSil(e.getId()));
+        giris(b.getYoneticiId());
         assertTrue(etkinlikService.etkinlikSil(diger.getId()));
     }
 
     /** Dokuz üyeli gruba sekiz kişilik şablon sunulmadığını sınar. */
     @Test
     void genelOneriKontenjaniDikkateAlir() {
-        var grup = grupService.grupOlustur("Kalabalık", "", "Ece");
+        var grup = grupService.grupOlustur("Kalabalık", "", "Ece", "TestParola123".toCharArray());
         for (int i = 0; i < 8; i++) grupService.uyeEkle(grup.getGrupId(), "Üye " + i, false);
         var sonuc = etkinlikService.akilliOnerilerUret(grup.getGrupId());
         assertEquals(3, sonuc.size());
@@ -196,7 +367,7 @@ public class HadiBiPlanTest {
     /** Üye ekleme, tekrar denetimi ve silmeyi sınar. */
     @Test
     void grupVeUyeYonetimiCalismali() {
-        ArkadasGrubu grup = grupService.grupOlustur("Kampüs Ekibi", "BMT-209 arkadaş grubu", "Zeynep");
+        ArkadasGrubu grup = grupService.grupOlustur("Kampüs Ekibi", "BMT-209 arkadaş grubu", "Zeynep", "TestParola123".toCharArray());
         assertEquals(1, grup.getUyeler().size());
 
         GrupUyesi yeni = grupService.uyeEkle(grup.getGrupId(), "Deniz", "deniz@mail.com", "0555", false);
@@ -231,7 +402,7 @@ public class HadiBiPlanTest {
     /** Şablonun yerinde kaldığını ve yeni planın yalnızca bir kez bildirildiğini doğrular. */
     @Test
     void sablondanPlanliEtkinlikOlusturulabilmeli() {
-        ArkadasGrubu grup = grupService.grupOlustur("Plan Ekibi", "Hafta sonu", "Zeynep");
+        ArkadasGrubu grup = grupService.grupOlustur("Plan Ekibi", "Hafta sonu", "Zeynep", "TestParola123".toCharArray());
         LocalDateTime bas = LocalDateTime.now().plusHours(12);
         LocalDateTime bit = bas.plusHours(2);
 
@@ -250,7 +421,7 @@ public class HadiBiPlanTest {
     /** Bütçe ve zaman süzgeçleriyle piknik seçimini sınar. */
     @Test
     void akilliOneriButceVeMusaitlikFiltresiUygulanmali() {
-        ArkadasGrubu grup = grupService.grupOlustur("Bütçe Dostu", "Tasarruf", "Zeynep");
+        ArkadasGrubu grup = grupService.grupOlustur("Bütçe Dostu", "Tasarruf", "Zeynep", "TestParola123".toCharArray());
         GrupUyesi uye = grupService.grupUyeleriniGetir(grup.getGrupId()).get(0);
 
         // Tercih: sadece Cumartesi 12:00-18:00, maks 100 TL, ilgi: PIKNIK
@@ -285,7 +456,7 @@ public class HadiBiPlanTest {
     /** Sıfır bütçede ücretsiz kampüs önerisini doğrular. */
     @Test
     void eslesenEtkinlikYoksaButceyiAsmayanGenelAlternatifDonmeli() {
-        ArkadasGrubu grup = grupService.grupOlustur("Sıfır Bütçe", "Ücretsiz", "Ali");
+        ArkadasGrubu grup = grupService.grupOlustur("Sıfır Bütçe", "Ücretsiz", "Ali", "TestParola123".toCharArray());
         GrupUyesi uye = grupService.grupUyeleriniGetir(grup.getGrupId()).get(0);
         grupService.uyeTercihGuncelle(grup.getGrupId(), uye.getId(), 0.0,
                 EnumSet.of(EtkinlikKategorisi.KULTUR), null, null, null);
@@ -300,8 +471,8 @@ public class HadiBiPlanTest {
     /** İkinci oy reddini ve iki farklı oyla eşitliği sınar. */
     @Test
     void oylamaTekrarliOyEngeliVeEsitlikCalismali() throws OylamaException {
-        var grup = grupService.grupOlustur("Oylama", "", "Ece");
-        grupService.uyeEkle(grup.getGrupId(), "Ada", false);
+        var grup = grupService.grupOlustur("Oylama", "", "Ece", "TestParola123".toCharArray());
+        grupService.uyeEkle(grup.getGrupId(), "Ada", "", "", false, "TestParola123".toCharArray());
         planla(grup.getGrupId());
         planla(grup.getGrupId());
         Oylama oylama = oylamaService.oylamaOlustur(
@@ -312,7 +483,9 @@ public class HadiBiPlanTest {
         assertThrows(OylamaException.class,
                 () -> oylamaService.oyKullan(oylama.getOylamaId(), "uye-001", "ETK-002"));
 
+        giris("UYE-002");
         oylamaService.oyKullan(oylama.getOylamaId(), "UYE-002", "ETK-002");
+        giris("UYE-001");
         String esitlikMesaji = oylamaService.oylamayiSonuclandir(oylama.getOylamaId());
         assertTrue(esitlikMesaji.toUpperCase(new java.util.Locale("tr", "TR")).contains("EŞİT"));
     }
@@ -356,7 +529,7 @@ public class HadiBiPlanTest {
     /** Hafta ve katılım bilgilerinin tekrar yüklendiğini doğrular. */
     @Test
     void elliIkiHaftaVeKalicilikCalismali() {
-        ArkadasGrubu grup = grupService.grupOlustur("Yıllık Plan", "52 hafta", "Ece");
+        ArkadasGrubu grup = grupService.grupOlustur("Yıllık Plan", "52 hafta", "Ece", "TestParola123".toCharArray());
         meydanOkumaService.haftaDurumuGuncelle(grup.getGrupId(), 1, true);
         meydanOkumaService.haftaDurumuGuncelle(grup.getGrupId(), 26, true);
         planla(grup.getGrupId());
@@ -402,7 +575,7 @@ public class HadiBiPlanTest {
     /** Hafta dizisinin ve üye kümesinin dışarıdan bozulmasını sınar. */
     @Test
     void haftalarVeUyelerDisaridanDegistirilemez() {
-        var g = grupService.grupOlustur("Test ekibi", "", "Deniz");
+        var g = grupService.grupOlustur("Test ekibi", "", "Deniz", "TestParola123".toCharArray());
         assertThrows(UnsupportedOperationException.class, () -> g.getUyeler().clear());
         var haftalar = meydanOkumaService.getHaftalar();
         assertEquals(52, haftalar.length);
@@ -417,7 +590,7 @@ public class HadiBiPlanTest {
     /** Gece yarısını aşan planın elenmesini ve uyum sırasını sınar. */
     @Test
     void uyumSiralamasiVeGeceYarisiKontrolu() {
-        var g = grupService.grupOlustur("Akşam ekibi", "", "Deniz");
+        var g = grupService.grupOlustur("Akşam ekibi", "", "Deniz", "TestParola123".toCharArray());
         grupService.uyeTercihGuncelle(g.getGrupId(), g.getYoneticiId(), 100.0,
                 EnumSet.of(EtkinlikKategorisi.PIKNIK), null, LocalTime.of(18, 0), LocalTime.of(23, 0));
         var bas = LocalDateTime.now().plusDays(3).toLocalDate().atTime(21, 0);
@@ -432,14 +605,17 @@ public class HadiBiPlanTest {
     /** Kontenjan sınırını ve grup silinince ortak planın korunmasını doğrular. */
     @Test
     void ortakEtkinlikteKontenjanVeGrupSilme() {
-        var a = grupService.grupOlustur("Grup A", "", "Ada");
-        var b = grupService.grupOlustur("Grup B", "", "Bora");
+        var a = grupService.grupOlustur("Grup A", "", "Ada", "TestParola123".toCharArray());
+        var b = grupService.grupOlustur("Grup B", "", "Bora", "TestParola123".toCharArray());
         var bas = LocalDateTime.now().plusDays(2);
         var e = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", null, bas, bas.plusHours(1),
                 50, "Kafe", (byte) 1);
+        giris(a.getYoneticiId());
         katilimService.katilimKaydetVeyaGuncelle(e.getId(), a.getYoneticiId(), KatilimDurumu.KATILIYOR, "");
+        giris(b.getYoneticiId());
         assertThrows(IllegalArgumentException.class, () -> katilimService.katilimKaydetVeyaGuncelle(
                 e.getId(), b.getYoneticiId(), KatilimDurumu.KATILIYOR, ""));
+        giris(a.getYoneticiId());
         assertThrows(IllegalArgumentException.class, () -> grupService.uyeSil(a.getGrupId(), a.getYoneticiId()));
         assertTrue(grupService.grupSil(a.getGrupId()));
         veri.verileriYukle();
@@ -475,7 +651,7 @@ public class HadiBiPlanTest {
     @Test
     void singletonVeDepoKopyalari() {
         assertSame(veri, VeriYonetimi.getInstance());
-        var grup = grupService.grupOlustur("Takım", "", "Ada");
+        var grup = grupService.grupOlustur("Takım", "", "Ada", "TestParola123".toCharArray());
         assertThrows(UnsupportedOperationException.class, () -> veri.getGruplar().clear());
         assertThrows(UnsupportedOperationException.class, () -> veri.getGrupUyeleriMap().get(grup.getId()).clear());
         veri.getHaftalikIlerleme().get(grup.getId())[0] = true;
@@ -514,11 +690,13 @@ public class HadiBiPlanTest {
     /** Altı dosyadaki ilişkileri ve son haftayı yeniden yükleyerek doğrular. */
     @Test
     void planOylamaKatilimVeYilSonuYenidenAcilistaKorunur() throws Exception {
-        var grup = grupService.grupOlustur("İzmir ekibi", "Kıyı", "Çağla");
-        var uye = (com.hadibiplan.model.StandartUye) grupService.uyeEkle(grup.getId(), "Öykü", false);
+        var grup = grupService.grupOlustur("İzmir ekibi", "Kıyı", "Çağla", "TestParola123".toCharArray());
+        var uye = (com.hadibiplan.model.StandartUye) grupService.uyeEkle(grup.getId(), "Öykü", "", "", false, "TestParola123".toCharArray());
         uye.setHatirlatmaIstiyorMu(false);
+        giris(uye.getId());
         grupService.uyeTercihGuncelle(grup.getId(), uye.getId(), 100.0,
                 EnumSet.of(EtkinlikKategorisi.PIKNIK), null, null, null);
+        giris(grup.getYoneticiId());
         var piknik = planla(grup.getId());
         var bas = LocalDateTime.now().plusDays(3);
         var kafe = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", grup.getId(),
@@ -527,17 +705,22 @@ public class HadiBiPlanTest {
                 .map(o -> o.getEtkinlik().getId()).toList();
         assertEquals(List.of(piknik.getId(), kafe.getId()), adaylar);
         var o = oylamaService.oylamaOlustur(grup.getId(), "Hafta sonu", bas.minusDays(1), adaylar, true);
+        giris(uye.getId());
         oylamaService.oyKullan(o.getId(), uye.getId(), kafe.getId());
         oylamaService.oyKullan(o.getId(), uye.getId(), piknik.getId());
+        giris(grup.getYoneticiId());
         oylamaService.oylamayiSonuclandir(o.getId());
+        giris(uye.getId());
         katilimService.katilimKaydetVeyaGuncelle(piknik.getId(), uye.getId(), KatilimDurumu.BELIRSIZ, "");
         katilimService.katilimKaydetVeyaGuncelle(piknik.getId(), uye.getId(), KatilimDurumu.KATILIYOR, "Çay");
+        giris(grup.getYoneticiId());
         meydanOkumaService.haftaDurumuGuncelle(grup.getId(), 52, true);
         veri.verileriYukle();
         assertTrue(veri.getYuklemeUyarilari().isEmpty(), veri.getYuklemeUyarilari().toString());
         var yuklenen = oylamaService.oylamaBul(o.getId());
         assertEquals(piknik.getId(), yuklenen.getSecilenEtkinlikId());
         assertEquals(1, yuklenen.getUyeOylari().size());
+        giris(uye.getId());
         assertThrows(OylamaException.class, () -> oylamaService.oyKullan(o.getId(), uye.getId(), kafe.getId()));
         var kayitlar = katilimService.etkinligeGoreGetir(piknik.getId());
         assertEquals(1, kayitlar.size());
@@ -581,7 +764,7 @@ public class HadiBiPlanTest {
     /** İki eşzamanlı istekten tek oyun diske ulaştığını doğrular. */
     @Test
     void eszamanliGercekOyTekKayitBirakir() throws Exception {
-        var g = grupService.grupOlustur("Arkadaşlar", "", "Bora");
+        var g = grupService.grupOlustur("Arkadaşlar", "", "Bora", "TestParola123".toCharArray());
         var a = planla(g.getId());
         var b = planla(g.getId());
         var o = oylamaService.oylamaOlustur(g.getId(), "Hafta sonu", LocalDateTime.now().plusDays(1),
@@ -613,7 +796,7 @@ public class HadiBiPlanTest {
     /** Okuma hatasının mevcut grubu bellekten silmediğini doğrular. */
     @Test
     void okumaHatasindaBellekKorunur() throws Exception {
-        var g = grupService.grupOlustur("Dostlar", "", "Can");
+        var g = grupService.grupOlustur("Dostlar", "", "Can", "TestParola123".toCharArray());
         var engel = java.nio.file.Files.createFile(tempDir.resolve("engel"));
         veri.veriDizininiAyarla(engel.toString());
         assertThrows(java.io.UncheckedIOException.class, veri::verileriYukle);
@@ -623,8 +806,8 @@ public class HadiBiPlanTest {
     /** Geçersiz tercih sonrası rol devrinin kalıcı olduğunu sınar. */
     @Test
     void yoneticiDevriVeGecersizTercih() {
-        var g = grupService.grupOlustur("Dostlar", "", "Can");
-        var u = grupService.uyeEkle(g.getId(), "Deniz", false);
+        var g = grupService.grupOlustur("Dostlar", "", "Can", "TestParola123".toCharArray());
+        var u = grupService.uyeEkle(g.getId(), "Deniz", "", "", false, "TestParola123".toCharArray());
         assertThrows(IllegalArgumentException.class, () -> grupService.uyeTercihGuncelle(
                 g.getId(), u.getId(), 120.0, null, null, LocalTime.NOON, LocalTime.MIN));
         assertNull(u.getMaksButce());
@@ -650,7 +833,7 @@ public class HadiBiPlanTest {
     /** İptal edilen adayın seçilemediğini ve katılıma kapandığını doğrular. */
     @Test
     void iptalEdilenEtkinlikSecilemezVeKatilimAlamaz() throws Exception {
-        var g = grupService.grupOlustur("Gezi", "", "Ece");
+        var g = grupService.grupOlustur("Gezi", "", "Ece", "TestParola123".toCharArray());
         var a = planla(g.getId());
         var b = planla(g.getId());
         var o = oylamaService.oylamaOlustur(g.getId(), "Seçim", LocalDateTime.now().plusDays(1),
@@ -670,7 +853,7 @@ public class HadiBiPlanTest {
     /** Beş alanda null, boş ve aşırı uzun girdileri sınar. */
     @Test
     void besSetterBosVeSinirDisiMetinleriReddeder() {
-        var grup = grupService.grupOlustur("Grup", "", "Ada");
+        var grup = grupService.grupOlustur("Grup", "", "Ada", "TestParola123".toCharArray());
         var uye = grupService.uyeBul(grup.getId(), grup.getYoneticiId());
         var etkinlik = planla(grup.getId());
         var oylama = new Oylama("OY", grup.getId(), "Test", LocalDateTime.now().plusDays(1));
@@ -686,8 +869,8 @@ public class HadiBiPlanTest {
     /** Üye sırasını, süreyi, farklı sayı tiplerini ve geçersiz tarihi sınar. */
     @Test
     void turlerArayuzlerVeSayisalOrtalama() {
-        var grup = grupService.grupOlustur("Gezi", "", "Zeynep");
-        var uye = grupService.uyeEkle(grup.getId(), "Ada", false);
+        var grup = grupService.grupOlustur("Gezi", "", "Zeynep", "TestParola123".toCharArray());
+        var uye = grupService.uyeEkle(grup.getId(), "Ada", "", "", false, "TestParola123".toCharArray());
         uye.ilgiAlaniEkle(EtkinlikKategorisi.KAFE);
         uye.ilgiAlaniEkle(EnumSet.of(EtkinlikKategorisi.OYUN));
         assertEquals(2, uye.getIlgiAlanlari().size());
@@ -741,7 +924,7 @@ public class HadiBiPlanTest {
             girdi = new String(kaynak.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
         var ilk = konsol(girdi.replace("2035", String.valueOf(LocalDateTime.now().getYear() + 2)));
-        for (String beklenen : List.of("Geçersiz sayı", "0 ile 12", "Geçersiz tarih/saat", "Grup güncellendi",
+        for (String beklenen : List.of("Geçersiz sayı", "0 ile 13", "Geçersiz tarih/saat", "Grup güncellendi",
                 "Üye bilgileri güncellendi", "Yaz piknigi", "Süre: 240 dk", "KİŞİSELLEŞTİRİLMİŞ",
                 "daha önce oy kullanmıştır", "Kazanan etkinlik seçildi: ETK-002", "Hafta 52",
                 "toplam oy sayısı: 1 (beklenen: 1)", "Etkinlik silindi", "Üye gruptan silindi", "Grup silindi")) {
@@ -829,8 +1012,8 @@ public class HadiBiPlanTest {
     /** İki üye ekleme yolunun ve mevcut üye değişikliklerinin aynı izinle korunduğunu sınar. */
     @Test
     void uyeYonetimIzniKapaliykenKayitDegismez() throws Exception {
-        var g = grupService.grupOlustur("Gezi", "", "Ece");
-        var uye = grupService.uyeEkle(g.getId(), "Ada", false);
+        var g = grupService.grupOlustur("Gezi", "", "Ece", "TestParola123".toCharArray());
+        var uye = grupService.uyeEkle(g.getId(), "Ada", "", "", false, "TestParola123".toCharArray());
         var yonetici = (com.hadibiplan.model.GrupYoneticisi) grupService.uyeBul(g.getId(), g.getYoneticiId());
         yonetici.setUyeYonetimYetkisi(false);
         veri.uyeleriKaydet();
@@ -851,12 +1034,13 @@ public class HadiBiPlanTest {
     /** Yeniden açılışta doğrudan ekleme ve şablondan planlama izninin korunduğunu sınar. */
     @Test
     void etkinlikIzniKapaliykenIkiYolDaEngellenir() throws Exception {
-        var g = grupService.grupOlustur("Gezi", "", "Ece");
+        var g = grupService.grupOlustur("Gezi", "", "Ece", "TestParola123".toCharArray());
         var yonetici = (com.hadibiplan.model.GrupYoneticisi) grupService.uyeBul(g.getId(), g.getYoneticiId());
         yonetici.setEtkinlikOlusturmaYetkisi(false);
         veri.uyeleriKaydet();
         veri.verileriYukle();
         var bas = LocalDateTime.now().plusDays(2);
+        giris(g.getYoneticiId());
         var aday = new PiknikEtkinligi("ETK-001", "Piknik", bas, bas.plusHours(2), 50, "Park",
                 (byte) 10, EtkinlikDurumu.PLANLANDI, false, g.getId(), "");
         var dosya = tempDir.resolve(VeriYonetimi.DOSYA_ETKINLIKLER);
@@ -866,14 +1050,14 @@ public class HadiBiPlanTest {
         assertNull(etkinlikService.etkinlikBul(aday.getId()));
         assertEquals(once, java.nio.file.Files.readString(dosya));
         assertNotNull(grupService.uyeEkle(g.getId(), "Can", false));
-        assertNotNull(planla(null));
+        assertThrows(SecurityException.class, () -> planla(null));
     }
 
     /** Pasif, eksik veya standart üye rolündeki sorumluya yönetici izni verilmez. */
     @Test
     void gecersizYoneticiIkiIslemiDeEngeller() {
-        var g = grupService.grupOlustur("Gezi", "", "Ece");
-        var uye = grupService.uyeEkle(g.getId(), "Ada", false);
+        var g = grupService.grupOlustur("Gezi", "", "Ece", "TestParola123".toCharArray());
+        var uye = grupService.uyeEkle(g.getId(), "Ada", "", "", false, "TestParola123".toCharArray());
         grupService.uyeBul(g.getId(), g.getYoneticiId()).setAktif(false);
         for (String id : new String[]{g.getYoneticiId(), uye.getId(), "UYE-999", null}) {
             g.setYoneticiId(id);
@@ -885,8 +1069,8 @@ public class HadiBiPlanTest {
     /** En düşük bütçeyi aşan ortak planın kimlikle de oylamaya alınamadığını doğrular. */
     @Test
     void butceDisiAdayOylamayaGiremez() throws OylamaException {
-        var g = grupService.grupOlustur("Gezi", "", "Ece");
-        var uye = grupService.uyeEkle(g.getId(), "Ada", false);
+        var g = grupService.grupOlustur("Gezi", "", "Ece", "TestParola123".toCharArray());
+        var uye = grupService.uyeEkle(g.getId(), "Ada", "", "", false, "TestParola123".toCharArray());
         var bas = LocalDateTime.now().plusDays(3);
         var ucuz = planla(g.getId());
         var sinir = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", g.getId(),
@@ -907,8 +1091,8 @@ public class HadiBiPlanTest {
     /** Bütçe sıfıra düştüğünde eski oyların ücretli planı kazandırmasını önler. */
     @Test
     void oylamaSirasindaButceDuserseOyVeSecimEngellenir() throws OylamaException {
-        var g = grupService.grupOlustur("Park", "", "Ece");
-        var uye = grupService.uyeEkle(g.getId(), "Ada", false);
+        var g = grupService.grupOlustur("Park", "", "Ece", "TestParola123".toCharArray());
+        var uye = grupService.uyeEkle(g.getId(), "Ada", "", "", false, "TestParola123".toCharArray());
         var a = planla(g.getId());
         var bas = LocalDateTime.now().plusDays(3);
         var b = etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-PIKNIK", g.getId(),

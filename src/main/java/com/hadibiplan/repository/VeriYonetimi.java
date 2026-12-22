@@ -126,6 +126,7 @@ public final class VeriYonetimi {
      * Varsayılan 4 etkinlik öneri şablonunu idempotent biçimde ekler.
      */
     public synchronized void verileriYukle() {
+        topluKayit().kurtar();
         var grupSatirlari = DosyaIslemleri.scannerIleOku(veriDizini, DOSYA_GRUPLAR);
         var uyeSatirlari = DosyaIslemleri.bufferedReaderIleOku(veriDizini, DOSYA_UYELER);
         var etkinlikSatirlari = DosyaIslemleri.bufferedReaderIleOku(veriDizini, DOSYA_ETKINLIKLER);
@@ -150,13 +151,31 @@ public final class VeriYonetimi {
      * Tüm verileri data klasöründeki ilgili metin dosyalarına kaydeder.
      */
     public synchronized void tumVerileriKaydet() {
-        gruplariKaydet();
-        uyeleriKaydet();
-        etkinlikleriKaydet();
-        oylamalariKaydet();
-        katilimlariKaydet();
-        meydanOkumalariKaydet();
-        sayaciGuncelle();
+        try {
+            topluKayit().kaydet(() -> {
+                gruplariKaydet();
+                uyeleriKaydet();
+                etkinlikleriKaydet();
+                oylamalariKaydet();
+                katilimlariKaydet();
+                meydanOkumalariKaydet();
+            });
+            sayaciGuncelle();
+        } catch (RuntimeException hata) {
+            try {
+                verileriYukle();
+            } catch (RuntimeException kurtarma) {
+                hata.addSuppressed(kurtarma);
+                throw new IllegalStateException("Kurtarma tamamlanamadı. Veri dizinini kontrol edin.", hata);
+            }
+            throw hata;
+        }
+    }
+
+    /** Yedek içindeki dosya sırasını yükleme ve yazma için sabit tutar. */
+    private TopluKayit topluKayit() {
+        return new TopluKayit(veriDizini, List.of(DOSYA_GRUPLAR, DOSYA_UYELER, DOSYA_ETKINLIKLER,
+                DOSYA_OYLAMALAR, DOSYA_KATILIM, DOSYA_MEYDAN_OKUMA));
     }
 
     /** Satır hatası görülen dosyaların özgün kopyalarını saklar. */
@@ -321,6 +340,7 @@ public final class VeriYonetimi {
                     uye = new StandartUye(id, adSoyad, eposta, telefon, grupId, maksButce, ilgiler, gunler, bas, bit, katilim, true, not, tercih);
                 }
 
+                if (p.length > 19) uye.ilkParolaKaydiniAta(p[19]);
                 if (p.length > 18) uye.setKonumTercihi(p[18]);
                 if (p.length > 14) uye.setAktif(Boolean.parseBoolean(p[14]));
                 if (uye instanceof StandartUye s && p.length > 15) s.setHatirlatmaIstiyorMu(Boolean.parseBoolean(p[15]));
@@ -389,7 +409,7 @@ public final class VeriYonetimi {
                         String.valueOf(u instanceof StandartUye s && s.isHatirlatmaIstiyorMu()),
                         String.valueOf(u instanceof GrupYoneticisi y && y.isUyeYonetimYetkisi()),
                         String.valueOf(u instanceof GrupYoneticisi y && y.isEtkinlikOlusturmaYetkisi()),
-                        DosyaIslemleri.temizle(u.getKonumTercihi())));
+                        DosyaIslemleri.temizle(u.getKonumTercihi()), u.getParolaKaydi()));
             }
         }
         DosyaIslemleri.satirlariYaz(veriDizini, DOSYA_UYELER, satirlar);

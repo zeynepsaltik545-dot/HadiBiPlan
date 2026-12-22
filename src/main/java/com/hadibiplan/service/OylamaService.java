@@ -32,14 +32,7 @@ public class OylamaService {
 
     /** Grup bütçesine uyan gelecekteki ortak ve gruba ait planları oylamaya sunar. */
     public List<com.hadibiplan.model.Etkinlik> uygunAdaylar(String grupId) {
-        LocalDateTime simdi = LocalDateTime.now();
-        Double sinir = GrupService.ortakButceSiniri(grupService.grupUyeleriniGetir(grupId));
-        return veri.getEtkinlikDeposu().tumunuGetir().stream()
-                .filter(e -> !e.isSablonMu() && e.getDurum() == com.hadibiplan.model.EtkinlikDurumu.PLANLANDI)
-                .filter(e -> e.getBaslangicZamani() != null && e.getBaslangicZamani().isAfter(simdi))
-                .filter(e -> e.getGrupId() == null || e.getGrupId().equalsIgnoreCase(grupId))
-                .filter(e -> sinir == null || e.getKisiBasiMaliyet() <= sinir)
-                .sorted().toList();
+        return new OneriService(veri, grupService).oylanabilirPlanlar(grupId);
     }
 
     /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
@@ -71,6 +64,7 @@ public class OylamaService {
         if (grupService.grupBul(grupId) == null) {
             throw new OylamaException("Oylama oluşturmak için geçerli bir grup bulunamadı: " + grupId);
         }
+        grupService.yoneticiDogrula(grupId);
         String id = yeniOylamaIdUret();
         if (adayEtkinlikIdleri == null) throw new OylamaException("Aday listesi eksik.");
         var uygun = uygunAdaylar(grupId);
@@ -104,6 +98,7 @@ public class OylamaService {
                 .noneMatch(e -> e.getId().equalsIgnoreCase(etkinlikId.trim()))) {
             throw new OylamaException("Etkinlik artık oylamaya uygun değil.", oylamaId);
         }
+        grupService.kendisiOlmali(uye);
         Oylanabilir ref = oylama;
         ref.oyKullan(uye.getId(), etkinlikId);
         veri.oylamalariKaydet();
@@ -118,26 +113,31 @@ public class OylamaService {
         if (oylama == null) {
             throw new OylamaException("Oylama bulunamadı: " + oylamaId, oylamaId);
         }
+        grupService.yoneticiDogrula(oylama.getGrupId());
         List<String> liderler;
         synchronized (oylama) {
             oylama.setDurum(OylamaDurumu.KAPALI);
             liderler = oylama.liderAdaylariBul();
         }
+        if (oylama.getSecilenEtkinlikId() != null) {
+            return "Kazanan etkinlik seçildi: " + oylama.getSecilenEtkinlikId();
+        }
+        boolean oyVar = !liderler.isEmpty();
+        var uygun = uygunAdaylar(oylama.getGrupId());
+        liderler = liderler.stream().filter(id -> uygun.stream()
+                .anyMatch(e -> e.getId().equalsIgnoreCase(id))).toList();
         String mesaj;
-        if (liderler.isEmpty()) {
+        if (liderler.isEmpty() && oyVar) {
+            mesaj = "Oylama kapatıldı. En çok oy alan adaylar artık uygun değil.";
+        } else if (liderler.isEmpty()) {
             mesaj = "Oylama kapatıldı ancak hiç oy kullanılmadığı için etkinlik seçilemedi.";
         } else if (liderler.size() > 1) {
             mesaj = "Oylama eşitlikle sonuçlandı (" + String.join(", ", liderler)
                     + "). Tekrar oylama veya yönetici kararı önerilir.";
         } else {
             String kazanan = liderler.get(0);
-            if (oylama.getSecilenEtkinlikId() == null && uygunAdaylar(oylama.getGrupId()).stream()
-                    .noneMatch(e -> e.getId().equalsIgnoreCase(kazanan))) {
-                mesaj = "Oylama kapatıldı. En çok oy alan etkinlik artık uygun olmadığı için seçilmedi.";
-            } else {
-                oylama.setSecilenEtkinlikId(kazanan);
-                mesaj = "Kazanan etkinlik seçildi: " + kazanan;
-            }
+            oylama.setSecilenEtkinlikId(kazanan);
+            mesaj = "Kazanan etkinlik seçildi: " + kazanan;
         }
         veri.oylamalariKaydet();
         return mesaj;

@@ -56,7 +56,8 @@ kafe (120 TL), kampüs (0 TL), kutu oyunu (50 TL) ve piknik (80 TL) tarihsiz
 şablonları yüklenir. Şablonlar hatırlatma üretmez. Program yeni kayıtları
 otomatik numaralandırır. Aşağıdaki akışta ekranda verilen kimlikleri kullanın.
 
- 1  Grup oluşturun. Yönetici otomatik eklenir. Grubu listeleyip düzenleyin.
+ 1  Kurucu için parola belirleyin. Eski hesaplar için bölüm 4'e bakın.
+    Grup oluşturun. Yönetici otomatik eklenir. Grubu listeleyip düzenleyin.
  2  Üye ekleyin. Ad, e-posta ve telefon bilgilerini güncelleyin.
  3  Bütçe, ilgi alanları, uygun günler ve saatleri girin.
  4  Planları, geçmişi, ortalama maliyeti ve şablonları görüntüleyin.
@@ -72,6 +73,7 @@ otomatik numaralandırır. Aşağıdaki akışta ekranda verilen kimlikleri kull
 11  1–52 arasındaki bir haftayı işaretleyin ve grup ilerlemesini inceleyin.
 12  Aynı üyenin iki eşzamanlı oy girişimini deneyin. Beklenen sonuç tek oydur.
     Bu gösterim gerçek oy kayıtlarına yazılmaz.
+13  Oturum açın, hesap değiştirin veya üye kimliğini boş bırakarak çıkış yapın.
  0  Dosyaları kaydedin ve hatırlatma görevini kapatarak çıkın.
 
 Tarih ve saat örneği 25.12.2030 14:30. Saat örneği 18:00. E/H sorularında
@@ -82,7 +84,17 @@ E veya H girin. Bütçede virgül veya nokta kullanılabilir. Başlangıç biti�
 
 Öneri ve oylamada kişi başı sınır, üyelerin bildirdiği en düşük bütçedir. Bütçe yoksa sınır uygulanmaz. Sınıra eşit maliyet kabul edilir. Aday listesi, oylama açılışı, oy kullanımı ve ilk kazanan seçimi güncel sınırı kullanır. Tek lider sınırı aşarsa oylama kazanan seçilmeden kapanır.
 
-Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır.
+Grup oluştururken kurucu, üye eklerken yeni üye en az 10 karakterlik parolasını girer. Kurucunun oturumu otomatik açılır. Üye eklemek oturumu değiştirmez. Menü 13 ile üye kimliğini ve parolanızı girin. Kimliği boş bırakırsanız oturum kapanır. Gerçek terminal parolayı gizler. IDE konsolunda giriş görünür olabilir. Parolalar ayrı tuzlarla PBKDF2-HMAC-SHA256 kullanılarak saklanır.
+
+Önceki sürümün parolasız kayıtlarında programı kapatın. Yalnızca veri klasörünün güvenilir yerel sorumlusu PowerShell'de aşağıdaki komutu çalıştırmalıdır. UYE-001 yerine ilgili üye kimliğini yazın. Komut doğrudan terminal gerektirir ve mevcut parolayı değiştirmez.
+
+    java "-Dfile.encoding=UTF-8" -cp target/classes com.hadibiplan.app.Main --ilk-parola UYE-001
+
+Bu yerel bakım komutu işletim sistemi hesabına güvenir. Veri dizinine erişimi ve yedekleri koruyun. Aynı bilgisayar hesabını kullanan kişilere karşı dosya erişimi yalıtılmaz. Listeleme ve bildirimler ortak konsoldadır.
+
+Üye işlemleri için ilgili grubun aktif yöneticisinin üye yönetim izni, plan değişiklikleri için etkinlik izni gerekir. Grubu yalnızca birincil yönetici silebilir. Grup yöneticileri oylamayı açıp kapatır ve haftaları günceller. Tercih, oy ve katılım yalnızca oturum sahibine aittir. Grup varsa ortak planları etkinlik izni olan yöneticiler yönetebilir. Grup yoksa ortak plan oluşturulabilir.
+
+Menü 6 en az iki kişiselleştirilmiş plandan doğrudan oylama açar. Menü 7 de aynı tarih, grup, kontenjan, zaman ve bütçe kurallarını uygular. Tercih yoksa uygun planlar kullanılabilir. İlgi ve konum sıralamayı etkiler. Sonuçlandırmada eşit liderlerden yalnızca uygun olanlar kalır. Hiçbiri uygun değilse kazanan seçilmez.
 ---------------------------------
 Grup bütçesi, tanımlı kişi başı üst sınırların en küçüğüdür. Tarihli öneriler
 bütçe, müsaitlik ve kapasite denetiminden geçer. İlgi %45, bütçe %30 ve konum %25 ağırlık taşır. Yalnızca belirtilen ölçütlerin ağırlıklı toplamı kullanılan ağırlıkların toplamına bölünür. Konum puanı, yer adı eşleşenlerin konum belirten üyelere oranıdır. Zaman kesin filtredir. Yalnızca zaman girilmişse uygun planlar %100 alır.
@@ -98,10 +110,8 @@ data/votes.txt               Oylama adayları, oylar ve seçilen etkinlik
 data/attendance.txt          Katılım durumu ve notlar
 data/challenge_progress.txt  Her grup için 52 haftalık durum
 
-Dosya yolları çalışma klasörüne göredir. Aynı veri klasörünü eşzamanlı iki
-uygulama sürecinde açmayın. Her dosya geçici dosya üzerinden ayrı yazılır.
-Altı dosyayı birlikte kapsayan bir işlem garantisi yoktur. Yazma hatasında
-izinleri ve disk alanını kontrol ederek kaydı tekrarlayın. Okuma hatası
+Toplu kayıt başlamadan önce altı dosyanın son durumu data/onceki-kayit.zip içinde saklanır. data/.kayit-suruyor işareti varsa açılışta geri yükleme yapılır. Bu iki dosyayı kurtarma sırasında silmeyin. Toplu yazma hatasında uygulama diskten önceki durumu yükler. Tek dosya güncellemelerinde geçici dosya kullanılır. data/.uygulama.lock ile ikinci uygulama engellenir. Bu düzenek uygulama kesintilerine yöneliktir. Disk arızasına karşı ayrı yedek alın.
+Okuma hatası
 açılışı durdurur. Bozuk satırlar atlanır ve özgün dosya .bak olarak yedeklenir.
 Metinlerde | ve satır sonları dosya biçimini korumak için dönüştürülür.
 
@@ -113,12 +123,12 @@ engellenebilir. Grup silme ilişkili kayıtları da kaldırır.
 
 5. Proje ve testler
 -------------------
-src/main/java/com/hadibiplan/ altında 7 paket ve 41 Java kaynağı bulunur.
+src/main/java/com/hadibiplan/ altında 7 paket ve 43 Java kaynağı bulunur.
 app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-21.12.2026 temiz derleme sonucu 44 test geçti, hata ve atlanan test yok.
+22.12.2026 temiz derleme sonucu 51 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için

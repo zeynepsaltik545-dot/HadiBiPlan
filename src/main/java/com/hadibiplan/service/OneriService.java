@@ -46,6 +46,28 @@ public final class OneriService {
             return genelAlternatifleriOlustur(uyeler.size(), null, "Tercih girilmediği için genel öneri gösteriliyor.");
         }
 
+        var kisisellestirilmis = uygunPlanlar(grupId, uyeler, grupMaksOrtakButce);
+        // Kişiselleştirilmiş öneri bulunduysa öncelikle onları döndür
+        if (!kisisellestirilmis.isEmpty()) {
+            return kisisellestirilmis;
+        }
+
+        // Durum 3: Tercih girilmiş ancak eşleşen planlanmış etkinlik yoksa -> kesin bütçe sınırını aşmayan genel alternatifler
+        return genelAlternatifleriOlustur(uyeler.size(), grupMaksOrtakButce,
+                "Tercihlere uygun planlanmış etkinlik bulunamadı; bu genel alternatif kişiselleştirilmiş değildir.");
+    }
+
+    /** Oylamaya genel şablon eklemeden aynı uygunluk kurallarını uygular. */
+    List<Etkinlik> oylanabilirPlanlar(String grupId) {
+        var grup = grupService.grupBul(grupId);
+        if (grup == null) return List.of();
+        var uyeler = grupService.grupUyeleriniGetir(grup.getId());
+        return uygunPlanlar(grup.getId(), uyeler, GrupService.ortakButceSiniri(uyeler)).stream()
+                .map(OneriSonucu::getEtkinlik).toList();
+    }
+
+    /** Tarihli planları kesin koşullara göre süzer ve uyum puanına göre sıralar. */
+    private List<OneriSonucu> uygunPlanlar(String grupId, List<GrupUyesi> uyeler, Double grupMaksOrtakButce) {
         // Durum 2: Planlanmış aday etkinlikleri kesin filtre ve ağırlıklı uyum hesabından geçir
         List<Etkinlik> adaylar = veri.getEtkinlikDeposu().tumunuGetir().stream()
                 .filter(e -> !e.isSablonMu() && e.getDurum() == EtkinlikDurumu.PLANLANDI)
@@ -63,14 +85,7 @@ public final class OneriService {
 
         kisisellestirilmis.sort((a, b) -> Double.compare(b.getGenelUyumYuzdesi(), a.getGenelUyumYuzdesi()));
 
-        // Kişiselleştirilmiş öneri bulunduysa öncelikle onları döndür
-        if (!kisisellestirilmis.isEmpty()) {
-            return kisisellestirilmis;
-        }
-
-        // Durum 3: Tercih girilmiş ancak eşleşen planlanmış etkinlik yoksa -> kesin bütçe sınırını aşmayan genel alternatifler
-        return genelAlternatifleriOlustur(uyeler.size(), grupMaksOrtakButce,
-                "Tercihlere uygun planlanmış etkinlik bulunamadı; bu genel alternatif kişiselleştirilmiş değildir.");
+        return kisisellestirilmis;
     }
 
     /**

@@ -153,18 +153,18 @@ classDiagram
 
 Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama ve Raporlama Kuralları* belgesinin 1–12. bölümleri esas alındı. Sunum ve teslimde ayrı *Dönem Projesi Teslim ve Sunum Kılavuzu* esas alındı. Bölüm 14 puanları ölçüt ağırlığıdır. Not tahmini yapılmadı.
 
-**Temiz derleme geçti.** JDK 17 ile `mvn -o clean test` önce target dizinini temizledi. 41 ana kaynak ve 1 test kaynağı derlendi. 44 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T44 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
+**Temiz derleme geçti.** JDK 17 ile `mvn -o clean test` önce target dizinini temizledi. 43 ana kaynak ve 1 test kaynağı derlendi. 51 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T51 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
-| 1.1 | En az 12 tür ve bir giriş noktası | 41 ana dosya, 33 sınıf, 4 arayüz ve 4 enum. Main.main() verileri ve servisleri başlatır. | Geçti · K, T31, T32 |
+| 1.1 | En az 12 tür ve bir giriş noktası | 43 ana dosya, 35 sınıf, 4 arayüz ve 4 enum. Main.main() verileri ve servisleri başlatır. | Geçti · K, T31, T32 |
 | 1.1 | 2 soyut sınıf ve iki ailede 4 alt sınıf | Kullanici ve Etkinlik altında 3 kullanıcı ve 4 etkinlik alt sınıfı. GrupService.uyeEkle(), MenuYonetimi.yeniEtkinlikOlustur(). | Geçti · T17, T30, T32 |
 | 1.1 | En az 2 arayüz, 2 yardımcı ve 2 özel hata | Kimlikli, Depo, Hatirlatilabilir, Oylanabilir. DosyaIslemleri, GirdiYardimcisi, KoleksiyonAraclari ve TarihIslemleri. Dört özel hata §9'da. | Geçti · K, T12, T13, T18, T29 |
 | 1.1 | Generic sınıf ve Singleton | EtkinlikDeposu&lt;T extends Etkinlik&gt;. VeriYonetimi.getInstance(). | Geçti · T19, T20 |
 | 1.2 | 4+ anlamlı paket, ana sınıf app içinde ve import kullanımı | app.Main · model, interfaces, service, repository, util, exception. Main sınıfı servisleri import eder. | Geçti · K, T31, T32 |
 | 1.2 | private ve public | Etkinlik.id özel, getId() açık. VeriYonetimi yapıcısı özel, getInstance() açık. | Geçti · K, T19, T32 |
 | 1.2 | protected ve paket içi erişim gerekçesi | Etkinlik.sureDakikaHesapla() alt türlerin süre hesabını paylaşır. AcikHavaEtkinligi.ozelDetayOzeti() çağırır. EtkinlikDeposu.degistir() yalnız repository içinde çağrılır. Servis bu sayede VeriYonetimi.etkinlikGuncelle() doğrulamasını atlayamaz. | Geçti · K, T23, T28, T30 |
-| 1.3 | Dosya, adlandırma ve açıklamalar | Her dış tür kendi dosyasında. Örnekler GrupService, grupOlustur, TOPLAM_HAFTA. Ana ve test kaynaklarında iç türler dahil 47 adlandırılmış tür, 531 metot ve yapıcı tarandı. Eksik Javadoc sayısı 0. | Geçti · K, J |
+| 1.3 | Dosya, adlandırma ve açıklamalar | Her dış tür kendi dosyasında. Örnekler GrupService, grupOlustur, TOPLAM_HAFTA. Ana ve test kaynaklarında iç türler dahil 49 adlandırılmış tür, 567 metot ve yapıcı tarandı. Eksik Javadoc sayısı 0. | Geçti · K, J |
 | 1.3 | Derleme, çalışma ve README | pom.xml Java 17. README.txt Maven ve JDK komutlarını içerir. Main.main() iki ayrı JVM'de çalıştı. | Geçti · Temiz derleme, T31 |
 | 2.1 | Sekiz primitive | Etkinlik.kontenjan byte, SinemaEtkinligi.filmSuresiDakika short, MeydanOkumaService.TOPLAM_HAFTA int, HatirlatmaService.VARSAYILAN_ARALIK_MS long, OneriService.AGIRLIK_ILGI float, Etkinlik.kisiBasiMaliyet double, StandartUye.bildirimTercihi char, Kullanici.aktif boolean. | Geçti · K, T22, T23, T31 |
 | 2.1 | En az üç wrapper | GrupUyesi.getMaksButce() Double, Oylama.oySayilariniHesapla() Integer, VeriYonetimi.etkinlikleriYukle() Boolean, Byte ve Short dönüşümleri. | Geçti · K, T22, T31 |
@@ -230,12 +230,22 @@ Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama
 
 `GirdiYardimcisi.metinOku()` boş satır ile giriş akışının sonunu ayırır. Akış bittiyse yeni satır okumaz. `Main.main()` bu durumu `EOFException` ile karşılar ve `finally` içinde hatırlatma görevini durdurur. T33 dosya sonunu, T34 ise menü ve yarım kalan form girişlerini denetler.
 
-JDK 17 derleyici ağacında sınıf adları için PascalCase, metot ve değişken adları için camelCase, uygulama sabitleri ve enum değerleri için BÜYÜK_HARF denetlendi. Java nesne serileştirmesinin özel alan adı `serialVersionUID` dört hata sınıfında aynen korundu. 47 adlandırılmış tür ve 531 metot veya yapıcıda Javadoc bulundu. Bu tarama yorumların varlığını ölçer.
+JDK 17 derleyici ağacında sınıf adları için PascalCase, metot ve değişken adları için camelCase, uygulama sabitleri ve enum değerleri için BÜYÜK_HARF denetlendi. Java nesne serileştirmesinin özel alan adı `serialVersionUID` dört hata sınıfında aynen korundu. 49 adlandırılmış tür ve 567 metot veya yapıcıda Javadoc bulundu. Bu tarama yorumların varlığını ölçer.
 
 
 ### Yönetici izinleri
 
-Uygulamada oturum açma yoktur. Grup işlemlerinde kayıtlı birincil yöneticinin aktif olması gerekir. Üye ekleme, silme ve bilgi güncelleme için üye yönetimi izni, gruba etkinlik ekleme ve şablondan planlama için etkinlik oluşturma izni aranır. Tek kalan yönetici üye olarak silinemez. Grupsuz ortak etkinlikler bu kontrollerin dışındadır.
+Grup oluştururken kurucu, üye eklerken yeni üye en az 10 karakterlik parolasını girer. Kurucunun oturumu otomatik açılır. Üye eklemek oturumu değiştirmez. Menü 13 ile üye kimliğini ve parolanızı girin. Kimliği boş bırakırsanız oturum kapanır. Gerçek terminal parolayı gizler. IDE konsolunda giriş görünür olabilir. Parolalar ayrı tuzlarla PBKDF2-HMAC-SHA256 kullanılarak saklanır.
+
+Önceki sürümün parolasız kayıtlarında programı kapatın. Yalnızca veri klasörünün güvenilir yerel sorumlusu PowerShell'de aşağıdaki komutu çalıştırmalıdır. UYE-001 yerine ilgili üye kimliğini yazın. Komut doğrudan terminal gerektirir ve mevcut parolayı değiştirmez.
+
+    java "-Dfile.encoding=UTF-8" -cp target/classes com.hadibiplan.app.Main --ilk-parola UYE-001
+
+Bu yerel bakım komutu işletim sistemi hesabına güvenir. Veri dizinine erişimi ve yedekleri koruyun. Aynı bilgisayar hesabını kullanan kişilere karşı dosya erişimi yalıtılmaz. Listeleme ve bildirimler ortak konsoldadır.
+
+Üye işlemleri için ilgili grubun aktif yöneticisinin üye yönetim izni, plan değişiklikleri için etkinlik izni gerekir. Grubu yalnızca birincil yönetici silebilir. Grup yöneticileri oylamayı açıp kapatır ve haftaları günceller. Tercih, oy ve katılım yalnızca oturum sahibine aittir. Grup varsa ortak planları etkinlik izni olan yöneticiler yönetebilir. Grup yoksa ortak plan oluşturulabilir.
+
+Menü 6 en az iki kişiselleştirilmiş plandan doğrudan oylama açar. Menü 7 de aynı tarih, grup, kontenjan, zaman ve bütçe kurallarını uygular. Tercih yoksa uygun planlar kullanılabilir. İlgi ve konum sıralamayı etkiler. Sonuçlandırmada eşit liderlerden yalnızca uygun olanlar kalır. Hiçbiri uygun değilse kazanan seçilmez.
 
 ### Oylamada bütçe
 
@@ -281,7 +291,7 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T28 | `iptalEdilenEtkinlikSecilemezVeKatilimAlamaz()` | İptal edilen adayın seçilemediğini ve katılıma kapandığını doğrular | Geçti |
 | T29 | `besSetterBosVeSinirDisiMetinleriReddeder()` | Beş alanda null, boş ve aşırı uzun girdileri sınar | Geçti |
 | T30 | `turlerArayuzlerVeSayisalOrtalama()` | Üye sırasını, süreyi, farklı sayı tiplerini ve geçersiz tarihi sınar | Geçti |
-| T31 | `onIkiMenuVeIkinciAcilis()` | Boş klasörde 12 menü, hatalı giriş, çıkış ve altı dosyanın ikinci açılışta birebir korunması | Geçti |
+| T31 | `onIkiMenuVeIkinciAcilis()` | Boş klasörde 13 menü, hatalı giriş, çıkış ve altı dosyanın ikinci açılışta birebir korunması | Geçti |
 | T32 | `yapiVeKapsullemeKurallari()` | Paketler, varlık alanları, erişim, soyut metotlar, arayüzler ve toString taraması | Geçti |
 | T33 | `dosyaSonuVeBosSatirlar()` | İki okuyucuyla boş dosya, yorumlar, boş alanlar ve satır sonu olmayan son kayıt | Geçti |
 | T34 | `konsolGirdisiBitinceGuvenliKapanir()` | Boş giriş, sayı hatasından sonra kapanış ve yarım grup formunda güvenli sonlandırma | Geçti |
@@ -295,6 +305,13 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T42 | konumKaydiGeriyeUyumludur() | Eski kayıt, yeniden açılış ve silme | Geçti |
 | T43 | hatirlatmaAlicilariTerciheGoreSuzulur() | Grup, aktiflik ve kaydedilmiş tercihler | Geçti |
 | T44 | alicisizPlanTercihAcilincaBildirilir() | Katılmayanlar ve yeniden açılan tercih | Geçti |
+| T45 | kesilenTopluKayitGeriAlinir() | Kesinti sonrasında altı dosya geri geldi | Geçti |
+| T46 | oylamaOneriFiltreleriniUygular() | Saat ve kapasiteyle elenen kimlikler reddedildi | Geçti |
+| T47 | oturumKimligiVeRolDogrulanir() | Hatalı parola, rol ve başkası adına işlem reddedildi | Geçti |
+| T48 | eskiHesapVeGrupSiniriKorunur() | İlk parola, yeniden açılış ve grup sınırı | Geçti |
+| T49 | ikinciUygulamaVeriDizininiAcamaz() | İkinci JVM engellendi | Geçti |
+| T50 | topluKayitYazmaHatasindaGeriAlinir() | Yazma hatasında disk ve bellek geri alındı | Geçti |
+| T51 | esitlikteGuncelUygunlukDogrulanir() | Eşitlikte uygun lider seçildi | Geçti |
 
 ### Konsol deneyi
 
@@ -335,12 +352,12 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 
 ### Doğrulama ve veri kuralları
 
-- Temiz Maven derlemesinde 44 JUnit testi geçti. Ayrı bir çalışma klasöründe iki açılış ve normal çıkış sonrasında dört şablon korundu.
+- Temiz Maven derlemesinde 51 JUnit testi geçti. Ayrı bir çalışma klasöründe iki açılış ve normal çıkış sonrasında dört şablon korundu.
 - Zaman kesin filtredir. Uygun adayların zaman puanı 100 olur. Gün kısıtında etkinliğin kapsadığı günler kontrol edilir. Günlük saat sınırı varsa ertesi güne taşan planlar elenir.
 - Genel öneriler grup büyüklüğü ve bilinen bütçeyle sınırlıdır. Şablondan grup planı oluştururken güncel maliyet ve kontenjan yeniden kontrol edilir.
 - Oylama adayları gelecekteki planlanmış ortak etkinliklerden ve grubun kendi etkinliklerinden seçilir. Oy ve katılım işlemlerinde kayıtlı üye kimliği kullanılır.
 - İlişkili oy veya katılım verilerini korumak için tekil silme işlemleri kısıtlanır. Grup silindiğinde gruba ait kayıtlar ve üyelerin ortak etkinliklerdeki katılımları da silinir.
-- Her veri dosyası önce geçici dosyaya yazılır. Dosya sistemi destekliyorsa atomik taşıma yapılır. Altı dosya tek işlem olarak güncellenmez. Yazma hatasında bellekteki değişiklikler kalabilir.
+Toplu kayıt başlamadan önce altı dosyanın son durumu data/onceki-kayit.zip içinde saklanır. data/.kayit-suruyor işareti varsa açılışta geri yükleme yapılır. Bu iki dosyayı kurtarma sırasında silmeyin. Toplu yazma hatasında uygulama diskten önceki durumu yükler. Tek dosya güncellemelerinde geçici dosya kullanılır. data/.uygulama.lock ile ikinci uygulama engellenir. Bu düzenek uygulama kesintilerine yöneliktir. Disk arızasına karşı ayrı yedek alın.
 
 ### Modüllerin birlikte çalışması
 

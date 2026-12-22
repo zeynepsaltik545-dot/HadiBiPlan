@@ -83,7 +83,7 @@ public class MenuYonetimi {
         boolean devam = true;
         do {
             anaMenuyuGoster();
-            int secim = girdi.tamSayiOku("Seçiminiz (0-12): ", 0, 12);
+            int secim = girdi.tamSayiOku("Seçiminiz (0-13): ", 0, 13);
             System.out.println();
             try {
             switch (secim) {
@@ -120,6 +120,18 @@ public class MenuYonetimi {
                 case 11:
                     meydanOkumaEkrani();
                     break;
+                case 13:
+                    String hesap = girdi.metinOku("Üye ID (boş giriş oturumu kapatır): ");
+                    grupService.cikisYap();
+                    if (!hesap.isBlank()) {
+                        char[] parola = parolaOku("Parola: ");
+                        try {
+                            grupService.girisYap(hesap, parola);
+                        } finally {
+                            java.util.Arrays.fill(parola, '\0');
+                        }
+                    }
+                    break;
                 case 12:
                     eszamanliTestEkrani();
                     break;
@@ -153,6 +165,15 @@ public class MenuYonetimi {
         System.out.println("======================================================================");
     }
 
+    /** Terminalde parolayı gizler. IDE konsolunda standart girdiyi kullanır. */
+    private char[] parolaOku(String istem) throws EOFException {
+        var terminal = System.console();
+        if (terminal == null) return girdi.metinOku(istem + "(girdi görünür) ").toCharArray();
+        var parola = terminal.readPassword("%s", istem);
+        if (parola == null) throw new EOFException("Giriş akışı kapandı.");
+        return parola;
+    }
+
     /** Seçeneklerin numaralarını ve çıkış komutunu yazdırır. */
     private void anaMenuyuGoster() {
         System.out.println();
@@ -169,6 +190,9 @@ public class MenuYonetimi {
         System.out.println(" 10. Yaklaşan Etkinlikler");
         System.out.println(" 11. 52 Haftalık Etkinlik Takibi");
         System.out.println(" 12. Eşzamanlı İşlem Testi");
+        var hesap = grupService.oturumSahibi();
+        System.out.println(" 13. Giriş / hesap değiştir / çıkış | " + (hesap == null ? "Misafir"
+                : hesap.getId() + " " + hesap.getAdSoyad() + " (" + hesap.getRolAdi() + ")"));
         System.out.println("  0. Programdan Çık");
         System.out.println("----------------------------------------------------------------------");
     }
@@ -191,7 +215,13 @@ public class MenuYonetimi {
                 String ad = girdi.zorunluMetinOku("Grup adı: ");
                 String aciklama = girdi.metinOku("Grup açıklaması: ");
                 String yoneticiAd = girdi.zorunluMetinOku("Grup yöneticisi ad soyad: ");
-                ArkadasGrubu yeni = grupService.grupOlustur(ad, aciklama, yoneticiAd);
+                char[] parola = parolaOku("Kurucu parolası (en az 10 karakter): ");
+                ArkadasGrubu yeni;
+                try {
+                    yeni = grupService.grupOlustur(ad, aciklama, yoneticiAd, parola);
+                } finally {
+                    java.util.Arrays.fill(parola, '\0');
+                }
                 System.out.println("[OK] Grup oluşturuldu: " + yeni);
                 break;
             case 3:
@@ -263,7 +293,14 @@ public class MenuYonetimi {
                 String tel = girdi.metinOku("Telefon (opsiyonel): ");
                 boolean yonetici = girdi.evetHayirOku("Yönetici yetkisi verilsin mi?");
                 try {
-                    GrupUyesi yeni = grupService.uyeEkle(grup.getGrupId(), ad, eposta, tel, yonetici);
+                    grupService.uyeEklemeIzniDogrula(grup.getGrupId());
+                    char[] parola = parolaOku("Yeni üyenin parolası (en az 10 karakter): ");
+                    GrupUyesi yeni;
+                    try {
+                        yeni = grupService.uyeEkle(grup.getGrupId(), ad, eposta, tel, yonetici, parola);
+                    } finally {
+                        java.util.Arrays.fill(parola, '\0');
+                    }
                     System.out.println("[OK] Üye eklendi: " + yeni.temelBilgiGetir());
                 } catch (IllegalArgumentException e) {
                     System.out.println("[HATA] " + e.getMessage());
@@ -712,9 +749,39 @@ public class MenuYonetimi {
             }
         }
 
+        if (kisisellestirilmisVar && oneriler.size() >= 2
+                && girdi.evetHayirOku("Bu önerilerden oylama açmak ister misiniz?")) {
+            try {
+                oylamaAc(grupId, oneriler.stream().map(OneriSonucu::getEtkinlik).toList());
+            } catch (OylamaException ex) {
+                System.out.println("[!] " + ex.getMessage());
+            }
+        }
         if (!kisisellestirilmisVar && girdi.evetHayirOku("\nBu genel önerilerden birini seçip tarih/saat ile planlamak ister misiniz?")) {
             sablondanEtkinlikPlanla(oneriler.stream().map(OneriSonucu::getEtkinlik).toList(), grupId);
         }
+    }
+
+    /** İki ekrandan seçilen planları servis doğrulamasıyla oylamaya sunar. */
+    private void oylamaAc(String grupId, List<Etkinlik> adaylar) throws EOFException, OylamaException {
+        String baslik = girdi.zorunluMetinOku("Oylama başlığı: ");
+        java.time.LocalDate onerilenBitis = TarihIslemleri.gunEkle(java.time.LocalDate.now(), 3);
+        System.out.println("  (Önerilen bitiş tarihi: " + TarihIslemleri.tarihFormatla(onerilenBitis) + " 23:59)");
+        LocalDateTime bitis = girdi.tarihSaatOku("Oylama bitiş tarihi");
+        boolean oyDegistirme = girdi.evetHayirOku("Üyelerin sonradan oyunu değiştirmesine izin verilsin mi?");
+        if (adaylar.size() < 2) {
+            System.out.println("[!] Oylama için bütçe, zaman ve kapasiteye uyan en az 2 planlanmış etkinlik gereklidir.");
+            return;
+        }
+        KoleksiyonAraclari.etkinlikOzetiYazdir(adaylar);
+        String idMetin = girdi.zorunluMetinOku("Aday etkinlik ID'lerini virgülle yazın (ör: ETK-001,ETK-002): ");
+        List<String> secilenIdler = new ArrayList<>();
+        for (String p : idMetin.split(",")) {
+            String temiz = p.trim();
+            secilenIdler.add(temiz);
+        }
+        Oylama yeni = oylamaService.oylamaOlustur(grupId, baslik, bitis, secilenIdler, oyDegistirme);
+        System.out.println("[OK] Oylama başlatıldı: " + yeni);
     }
 
     // ==================== 7. OYLAMA ====================
@@ -734,25 +801,7 @@ public class MenuYonetimi {
                         return;
                     }
                     String grupId = girdi.zorunluMetinOku("Grup ID: ");
-                    String baslik = girdi.zorunluMetinOku("Oylama başlığı: ");
-                    java.time.LocalDate onerilenBitis = TarihIslemleri.gunEkle(java.time.LocalDate.now(), 3);
-                    System.out.println("  (Önerilen bitiş tarihi: " + TarihIslemleri.tarihFormatla(onerilenBitis) + " 23:59)");
-                    LocalDateTime bitis = girdi.tarihSaatOku("Oylama bitiş tarihi");
-                    boolean oyDegistirme = girdi.evetHayirOku("Üyelerin sonradan oyunu değiştirmesine izin verilsin mi?");
-                    List<Etkinlik> adaylar = oylamaService.uygunAdaylar(grupId);
-                    if (adaylar.size() < 2) {
-                        System.out.println("[!] Oylama için grup bütçesine ve oylama koşullarına uyan en az 2 planlanmış etkinlik gereklidir.");
-                        return;
-                    }
-                    KoleksiyonAraclari.etkinlikOzetiYazdir(adaylar);
-                    String idMetin = girdi.zorunluMetinOku("Aday etkinlik ID'lerini virgülle yazın (ör: ETK-001,ETK-002): ");
-                    List<String> secilenIdler = new ArrayList<>();
-                    for (String p : idMetin.split(",")) {
-                        String temiz = p.trim();
-                        secilenIdler.add(temiz);
-                    }
-                    Oylama yeni = oylamaService.oylamaOlustur(grupId, baslik, bitis, secilenIdler, oyDegistirme);
-                    System.out.println("[OK] Oylama başlatıldı: " + yeni);
+                    oylamaAc(grupId, oylamaService.uygunAdaylar(grupId));
                     break;
                 case 2:
                     List<Oylama> oylamalar = oylamaService.tumOylamalariGetir();

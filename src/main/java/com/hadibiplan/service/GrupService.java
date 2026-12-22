@@ -65,16 +65,71 @@ public class GrupService {
         return veri.yeniIdUret("UYE", maks + 1);
     }
 
-    /** Oturumsuz konsolda grubun kayıtlı birincil yöneticisini her işlemde yeniden doğrular. */
+    private volatile GrupUyesi oturum;
+
+    /** Silinen, yeniden yüklenen veya pasifleşen hesapların oturumunu geçersiz kılar. */
+    public GrupUyesi oturumSahibi() {
+        var uye = oturum;
+        return uye != null && uye.isAktif() && uyeBul(uye.getGrupId(), uye.getId()) == uye ? uye : null;
+    }
+
+    /** Yerel bakım komutu yalnızca henüz parolası olmayan eski hesapları etkinleştirir. */
+    public void ilkParolaAta(String id, char[] parola) {
+        var uye = herhangiGruptanUyeBul(id);
+        if (uye == null || !uye.isAktif()) throw new IllegalArgumentException("Aktif üye bulunamadı.");
+        if (!uye.getParolaKaydi().isEmpty()) throw new SecurityException("Üyenin parolası zaten tanımlı.");
+        uye.ilkParolaKaydiniAta(Parola.olustur(parola));
+        veri.tumVerileriKaydet();
+    }
+
+    /** Başarısız hesap değişiminde eski yetkileri de kaldırır. */
+    public void girisYap(String id, char[] parola) {
+        oturum = null;
+        var uye = herhangiGruptanUyeBul(id);
+        if (uye == null || !uye.isAktif() || !Parola.dogru(uye.getParolaKaydi(), parola)) {
+            throw new SecurityException("Üye veya parola geçersiz. Eski kayıtlarda ilk parola ataması gerekir.");
+        }
+        oturum = uye;
+    }
+
+    /** Mevcut kullanıcının yetkilerini bırakır. */
+    public void cikisYap() {
+        oturum = null;
+    }
+
+    /** Tercih, oy ve katılım için doğrulanmış kullanıcıyı zorunlu tutar. */
+    void kendisiOlmali(GrupUyesi uye) {
+        if (uye == null || uye != oturumSahibi()) throw new SecurityException("Kendi hesabınızla giriş yapın (13).");
+    }
+
+    /** Grup kapsamındaki işlemi yapan yöneticinin güncel üyeliğini ve rolünü sınar. */
+    GrupYoneticisi yoneticiDogrula(String grupId) {
+        var grup = grupBul(grupId);
+        if (grup == null) throw new IllegalArgumentException("Grup bulunamadı.");
+        return aktifYonetici(grup);
+    }
+
+    /** Grup sorumlusunu ve oturum açan yöneticiyi ayrı ayrı denetler. */
     private GrupYoneticisi aktifYonetici(ArkadasGrubu grup) {
         var sorumlu = uyeBul(grup.getId(), grup.getYoneticiId());
         if (!(sorumlu instanceof GrupYoneticisi yonetici) || !yonetici.isAktif()) {
             throw new SecurityException("Grubun aktif bir yöneticisi bulunamadı.");
         }
-        return yonetici;
+        if (!(oturumSahibi() instanceof GrupYoneticisi islemYapan)
+                || uyeBul(grup.getId(), islemYapan.getId()) != islemYapan) {
+            throw new SecurityException("Bu grubun yöneticisi olarak giriş yapın (13).");
+        }
+        return islemYapan;
     }
 
-    /** Üye kayıtlarını değiştirmeden önce birincil yöneticinin iznini denetler. */
+    /** Yetkisiz kullanıcıya yeni üyeden parola istemeden önce uyarı verir. */
+    public void uyeEklemeIzniDogrula(String grupId) {
+        var grup = grupBul(grupId);
+        if (grup == null) throw new IllegalArgumentException("Grup bulunamadı.");
+        uyeYonetiminiDogrula(grup);
+    }
+
+    /** Üye kayıtlarını değiştirmeden önce oturumdaki yöneticinin iznini denetler. */
     private void uyeYonetiminiDogrula(ArkadasGrubu grup) {
         if (!aktifYonetici(grup).isUyeYonetimYetkisi()) {
             throw new SecurityException("Grup yöneticisinin üye yönetimi yetkisi kapalı.");
@@ -93,14 +148,21 @@ public class GrupService {
 
     /** Grubu ilk yöneticiyle birlikte kaydeder. */
     public ArkadasGrubu grupOlustur(String ad, String aciklama, String yoneticiAd) {
+        return grupOlustur(ad, aciklama, yoneticiAd, null);
+    }
+
+    /** Kurucunun parolasını ilk kayıtta saklar ve başarılı kayıttan sonra oturumunu açar. */
+    public ArkadasGrubu grupOlustur(String ad, String aciklama, String yoneticiAd, char[] parola) {
         String grupId = yeniGrupIdUret();
         String yoneticiId = yeniUyeIdUret();
         ArkadasGrubu grup = new ArkadasGrubu(grupId, ad, aciklama, yoneticiId, java.time.LocalDate.now());
         GrupYoneticisi yonetici = new GrupYoneticisi(yoneticiId, yoneticiAd, grupId);
+        if (parola != null) yonetici.ilkParolaKaydiniAta(Parola.olustur(parola));
         grup.uyeEkle(yonetici);
 
         veri.grupEkle(grup);
         veri.tumVerileriKaydet();
+        oturum = yonetici;
         return grup;
     }
 
@@ -110,6 +172,7 @@ public class GrupService {
         if (grup == null) {
             return false;
         }
+        aktifYonetici(grup);
         if (yeniAd != null && !yeniAd.trim().isEmpty()) {
             grup.setGrupAdi(yeniAd);
         }
@@ -126,6 +189,8 @@ public class GrupService {
         if (silinen == null) {
             return false;
         }
+        if (!aktifYonetici(silinen).getId().equals(silinen.getYoneticiId()))
+            throw new SecurityException("Grubu yalnızca birincil yönetici silebilir.");
         veri.grupKaydiniSil(silinen.getGrupId());
         veri.tumVerileriKaydet();
         return true;
@@ -160,6 +225,12 @@ public class GrupService {
      * Method overloading 2: İletişim bilgileriyle üye ekler.
      */
     public GrupUyesi uyeEkle(String grupId, String adSoyad, String eposta, String telefon, boolean yoneticiMi) {
+        return uyeEkle(grupId, adSoyad, eposta, telefon, yoneticiMi, null);
+    }
+
+    /** Üyeyi ilk parola kaydıyla birlikte ekler. */
+    public GrupUyesi uyeEkle(String grupId, String adSoyad, String eposta, String telefon,
+                             boolean yoneticiMi, char[] parola) {
         ArkadasGrubu grup = grupBul(grupId);
         if (grup == null) {
             throw new IllegalArgumentException("Grup bulunamadı: " + grupId);
@@ -175,6 +246,7 @@ public class GrupService {
         if (telefon != null && !telefon.trim().isEmpty()) {
             yeniUye.setTelefon(telefon);
         }
+        if (parola != null) yeniUye.ilkParolaKaydiniAta(Parola.olustur(parola));
         grup.uyeEkle(yeniUye);
         veri.uyeleriKaydet();
         return yeniUye;
@@ -188,6 +260,8 @@ public class GrupService {
         }
         uyeYonetiminiDogrula(grup);
         String temizUyeId = uyeId == null ? "" : uyeId.trim();
+        if (temizUyeId.equalsIgnoreCase(grup.getYoneticiId()) && oturumSahibi() != uyeBul(grupId, temizUyeId))
+            throw new SecurityException("Birincil yönetici başka bir yönetici tarafından silinemez.");
         if (veri.getKatilimKayitlari().stream().anyMatch(k -> k.getUyeId().equalsIgnoreCase(temizUyeId))
                 || veri.getOylamalar().values().stream().anyMatch(o -> o.getUyeOylari().keySet().stream()
                         .anyMatch(temizUyeId::equalsIgnoreCase))) {
@@ -206,15 +280,15 @@ public class GrupService {
                             aday.getTelefon(), grup.getId(), aday.getMaksButce(), aday.getIlgiAlanlari(),
                             aday.getMusaitGunler(), aday.getMusaitBaslangic(), aday.getMusaitBitis(),
                             java.time.LocalDate.now(), "Yönetici değişikliği");
+                    yonetici.ilkParolaKaydiniAta(aday.getParolaKaydi());
                     yonetici.setAktif(aday.isAktif());
                     yonetici.setKonumTercihi(aday.getKonumTercihi());
                     grup.uyeSil(aday.getId());
                     grup.uyeEkle(yonetici);
                 }
                 grup.setYoneticiId(aday == null ? null : aday.getId());
-                veri.gruplariKaydet();
             }
-            veri.uyeleriKaydet();
+            veri.tumVerileriKaydet();
             return true;
         }
         return false;
@@ -305,6 +379,7 @@ public class GrupService {
         if ((baslangic == null) != (bitis == null) || (bitis != null && !bitis.isAfter(baslangic))) {
             throw new IllegalArgumentException("Müsaitlik aralığı geçersiz.");
         }
+        kendisiOlmali(uye);
         uye.setMaksButce(maksButce);
         if (konum != null) uye.setKonumTercihi(konum);
         if (ilgiAlanlari != null) {

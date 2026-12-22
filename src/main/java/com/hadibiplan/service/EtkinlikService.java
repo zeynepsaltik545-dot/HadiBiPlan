@@ -63,6 +63,17 @@ public class EtkinlikService {
         return veri.yeniIdUret("ETK", maks + 1);
     }
 
+    /** Gruba bağlı planlarda o grubun yöneticisini, ortak planlarda aktif yönetici arar. */
+    private void planYetkisi(Etkinlik e) {
+        if (e.getGrupId() != null) {
+            grupService.planlamaIcinGrupBul(e.getGrupId());
+        } else if (!veri.getGruplar().isEmpty()) {
+            var uye = grupService.oturumSahibi();
+            if (uye == null) throw new SecurityException("Ortak plan için yönetici girişi gerekir.");
+            grupService.planlamaIcinGrupBul(uye.getGrupId());
+        }
+    }
+
     /** Yeni planı kimlik denetimiyle depoya ekler. */
     public Etkinlik etkinlikEkle(Etkinlik etkinlik) {
         if (etkinlik == null || etkinlik.isSablonMu()) throw new IllegalArgumentException("Planlı etkinlik gerekli.");
@@ -70,6 +81,7 @@ public class EtkinlikService {
             var grup = grupService.planlamaIcinGrupBul(etkinlik.getGrupId());
             etkinlik.setGrupId(grup.getId());
         }
+        if (etkinlik.getGrupId() == null) planYetkisi(etkinlik);
         boolean eklendi = veri.etkinlikEkle(etkinlik);
         if (!eklendi) {
             throw new IllegalArgumentException("Bu ID ile zaten bir etkinlik mevcut: " + etkinlik.getId());
@@ -90,11 +102,19 @@ public class EtkinlikService {
 
     /** Düzenleme kopyasını doğrulayıp kalıcı kayda geçirir. */
     public void etkinlikGuncelle(Etkinlik kopya) {
+        var asil = etkinlikBul(kopya.getId());
+        if (asil == null) throw new IllegalArgumentException("Etkinlik bulunamadı.");
+        planYetkisi(asil);
+        if (!java.util.Objects.equals(asil.getGrupId(), kopya.getGrupId()))
+            throw new IllegalArgumentException("Plan başka bir gruba taşınamaz.");
         veri.etkinlikGuncelle(kopya);
     }
 
     /** İlişkili kayıtları koruyarak silmeyi dener. */
     public boolean etkinlikSil(String etkinlikId) {
+        var asil = etkinlikBul(etkinlikId);
+        if (asil == null) return false;
+        planYetkisi(asil);
         boolean silindi = veri.etkinlikSil(etkinlikId);
         if (silindi) {
             veri.etkinlikleriKaydet();

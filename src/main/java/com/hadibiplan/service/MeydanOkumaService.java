@@ -20,10 +20,17 @@ public class MeydanOkumaService {
     public static final int TOPLAM_HAFTA = 52;
 
     private final VeriYonetimi veri;
+    private final GrupService grupService;
     private final HaftalikMeydanOkuma[] haftalar; // 1D dizi
 
     /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
     public MeydanOkumaService(VeriYonetimi veri) {
+        this(veri, new GrupService(veri));
+    }
+
+    /** Haftalık değişikliklerde uygulamanın ortak oturumunu kullanır. */
+    public MeydanOkumaService(VeriYonetimi veri, GrupService grupService) {
+        this.grupService = grupService;
         this.veri = veri;
         this.haftalar = new HaftalikMeydanOkuma[TOPLAM_HAFTA];
         varsayilanHaftalariDoldur();
@@ -105,6 +112,7 @@ public class MeydanOkumaService {
         if (haftaNo < 1 || haftaNo > TOPLAM_HAFTA) {
             throw new IllegalArgumentException("Hafta numarası 1 ile 52 arasında olmalıdır.");
         }
+        grupService.yoneticiDogrula(grupId);
         veri.haftaGuncelle(grupId, haftaNo, tamamlandi);
         veri.meydanOkumalariKaydet();
     }

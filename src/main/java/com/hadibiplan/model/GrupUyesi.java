@@ -18,6 +18,19 @@ public class GrupUyesi extends Kullanici implements Comparable<GrupUyesi> {
 
     private String grupId;
     private Set<EtkinlikKategorisi> ilgiAlanlari;
+    private String parolaKaydi = "";
+
+    /** Yalnızca ilk atamada veya dosyadan yüklerken parola doğrulama kaydını alır. */
+    public void ilkParolaKaydiniAta(String kayit) {
+        if (!parolaKaydi.isEmpty()) throw new SecurityException("Üyenin parolası zaten tanımlı.");
+        parolaKaydi = java.util.Objects.requireNonNull(kayit);
+    }
+
+    /** Kalıcılık ve oturum kontrolü için tuzlu doğrulama kaydını döndürür. */
+    public String getParolaKaydi() {
+        return parolaKaydi;
+    }
+
     private String konumTercihi = "";
     private Double maksButce; // Wrapper Double: null = tercih henüz girilmedi
     private Set<DayOfWeek> musaitGunler;

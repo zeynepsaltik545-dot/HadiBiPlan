@@ -59,6 +59,7 @@ public class KatilimService {
         var uye = etkinlik.getGrupId() == null ? grupService.herhangiGruptanUyeBul(uyeId)
                 : grupService.uyeBul(etkinlik.getGrupId(), uyeId);
         if (uye == null || !uye.isAktif()) throw new IllegalArgumentException("Üye bu etkinliğe katılamaz.");
+        grupService.kendisiOlmali(uye);
         etkinlikId = etkinlik.getId();
         uyeId = uye.getId();
         if (durum == KatilimDurumu.KATILIYOR) {

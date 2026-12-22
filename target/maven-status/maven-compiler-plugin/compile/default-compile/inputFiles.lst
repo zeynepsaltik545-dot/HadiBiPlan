@@ -27,6 +27,7 @@ C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\model\Pik
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\model\SinemaEtkinligi.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\model\StandartUye.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\repository\EtkinlikDeposu.java
+C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\repository\TopluKayit.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\repository\VeriYonetimi.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\service\EtkinlikService.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\service\GrupService.java
@@ -35,6 +36,7 @@ C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\service\K
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\service\MeydanOkumaService.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\service\OneriService.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\service\OylamaService.java
+C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\service\Parola.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\util\DosyaIslemleri.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\util\GirdiYardimcisi.java
 C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\src\main\java\com\hadibiplan\util\KoleksiyonAraclari.java
