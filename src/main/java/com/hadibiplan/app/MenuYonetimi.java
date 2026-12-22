@@ -123,10 +123,16 @@ public class MenuYonetimi {
                 case 13:
                     String hesap = girdi.metinOku("Üye ID (boş giriş oturumu kapatır): ");
                     grupService.cikisYap();
-                    if (!hesap.isBlank()) {
-                        char[] parola = parolaOku("Parola: ");
+                    while (!hesap.isBlank()) {
+                        char[] parola = parolaOku("Parola (boş giriş iptal): ");
                         try {
+                            if (parola.length == 0) break;
                             grupService.girisYap(hesap, parola);
+                            System.out.println("[OK] Giriş başarılı.");
+                            break;
+                        } catch (SecurityException ex) {
+                            System.out.println("[GİRİŞ HATASI] Üye kimliği veya parola hatalı. "
+                                    + "Parolayı tekrar girin ya da menüye dönmek için Enter'a basın.");
                         } finally {
                             java.util.Arrays.fill(parola, '\0');
                         }

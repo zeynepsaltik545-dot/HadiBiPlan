@@ -311,6 +311,19 @@ public class HadiBiPlanTest {
         assertEquals(ucuz.getId(), o.getSecilenEtkinlikId());
     }
 
+    /** Hatalı paroladan sonra aynı kullanıcıyla tekrar giriş ve iptal yollarını sınar. */
+    @Test
+    void yanlisParolaSonrasiTekrarVeIptal() throws Exception {
+        String cikti = konsol("1\n2\nGezi\nTest\nAda\nTestParola123\n"
+                + "13\nUYE-001\nyanlis\nyineYanlis\nTestParola123\n13\nUYE-001\nyanlis\n\n0\n");
+        assertEquals(3, cikti.split("Üye kimliği veya parola hatalı", -1).length - 1);
+        assertEquals(3, cikti.split("Parolayı tekrar girin", -1).length - 1);
+        assertEquals(1, cikti.split("Giriş başarılı", -1).length - 1);
+        assertTrue(cikti.indexOf("Giriş başarılı") > cikti.indexOf("Parolayı tekrar girin"));
+        assertTrue(cikti.lastIndexOf("Misafir") > cikti.lastIndexOf("Parolayı tekrar girin"));
+        assertFalse(cikti.contains("TestParola123"));
+    }
+
     /** Her test için boş geçici dizin ve ortak servisleri hazırlar. */
     @BeforeEach
     void setup() {

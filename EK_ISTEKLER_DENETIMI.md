@@ -2,7 +2,7 @@
 
 21 Aralık 2026 • Yetki düzeltmesi öncesindeki denetim
 
-**22 Aralık 2026** • 51 test geçti. Oturum, öneriden oylama ve kurtarma sonuçları PROJE_DOKUMANTASYONU.md içindeki T45–T51 ile birlikte değerlendirilmelidir.
+**22 Aralık 2026** • 52 test geçti. Oturum, öneriden oylama ve kurtarma sonuçları PROJE_DOKUMANTASYONU.md içindeki T45–T51 ile birlikte değerlendirilmelidir.
 
 Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test geçti, başarısız, hatalı ve atlanan test sayıları sıfır. Ana kaynaklar ve gerçek veri dosyaları değiştirilmedi. T kodları [proje raporunun test dizinine](PROJE_DOKUMANTASYONU.md#test-kanıtları) aittir. “Ek deney” ifadesi geçici kopyada çalıştırılan, 34 teste dahil olmayan kontrolleri belirtir.
 
