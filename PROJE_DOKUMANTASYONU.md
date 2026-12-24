@@ -175,7 +175,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 74 test geçti, 0 başarısız, 0 h
 | 1.2 | 4+ anlamlı paket, ana sınıf app içinde ve import kullanımı | app.Main · app.menu, model, interfaces, service, repository, util, exception. Main sınıfı servisleri import eder. | Geçti · K, T31, T32 |
 | 1.2 | private ve public | Etkinlik.id özel, getId() açık. VeriYonetimi yapıcısı özel, getInstance() açık. | Geçti · K, T19, T32 |
 | 1.2 | protected ve paket içi erişim gerekçesi | Etkinlik.sureDakikaHesapla() alt türlerin süre hesabını paylaşır. AcikHavaEtkinligi.ozelDetayOzeti() çağırır. EtkinlikDeposu.degistir() yalnız repository içinde çağrılır. Servis bu sayede VeriYonetimi.etkinlikGuncelle() doğrulamasını atlayamaz. | Geçti · K, T23, T28, T30 |
-| 1.3 | Dosya, adlandırma ve açıklamalar | Her dış tür kendi dosyasında. Örnekler GrupService, grupOlustur, TOPLAM_HAFTA. Ana ve test kaynaklarında iç türler dahil 49 adlandırılmış tür, 568 metot ve yapıcı tarandı. Eksik Javadoc sayısı 0. | Geçti · K, J |
+| 1.3 | Dosya, adlandırma ve açıklamalar | Her dış tür kendi dosyasında. Örnekler GrupService, grupOlustur, TOPLAM_HAFTA. Ana ve test kaynaklarında iç türler dahil 62 adlandırılmış tür, 656 metot ve yapıcı tarandı. Eksik Javadoc sayısı 0. | Geçti · K, J |
 | 1.3 | Derleme, çalışma ve README | pom.xml Java 17. README.txt Maven ve JDK komutlarını içerir. Main.main() iki ayrı JVM'de çalıştı. | Geçti · Temiz derleme, T31 |
 | 2.1 | Sekiz primitive | Etkinlik.kontenjan byte, SinemaEtkinligi.filmSuresiDakika short, MeydanOkumaService.TOPLAM_HAFTA int, HatirlatmaService.VARSAYILAN_ARALIK_MS long, OneriService.AGIRLIK_ILGI float, Etkinlik.kisiBasiMaliyet double, StandartUye.bildirimTercihi char, Kullanici.aktif boolean. | Geçti · K, T22, T23, T31 |
 | 2.1 | En az üç wrapper | GrupUyesi.getMaksButce() Double, Oylama.oySayilariniHesapla() Integer, EtkinlikDosyasi.etkinlikleriYukle() Boolean, Byte ve Short dönüşümleri. | Geçti · K, T22, T31 |
@@ -242,7 +242,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 74 test geçti, 0 başarısız, 0 h
 
 `GirdiYardimcisi.metinOku()` boş satır ile giriş akışının sonunu ayırır. Akış bittiyse yeni satır okumaz. `Main.main()` bu durumu `EOFException` ile karşılar ve `finally` içinde hatırlatma görevini durdurur. T33 dosya sonunu, T34 ise menü ve yarım kalan form girişlerini denetler.
 
-JDK 17 derleyici ağacında sınıf adları için PascalCase, metot ve değişken adları için camelCase, uygulama sabitleri ve enum değerleri için BÜYÜK_HARF denetlendi. Java nesne serileştirmesinin özel alan adı `serialVersionUID` dört hata sınıfında aynen korundu. 49 adlandırılmış tür ve 568 metot veya yapıcıda Javadoc bulundu. Bu tarama yorumların varlığını ölçer.
+JDK 17 derleyici ağacında sınıf adları için PascalCase, metot ve değişken adları için camelCase, uygulama sabitleri ve enum değerleri için BÜYÜK_HARF denetlendi. Java nesne serileştirmesinin özel alan adı `serialVersionUID` dört hata sınıfında aynen korundu. 62 adlandırılmış tür ve 656 metot veya yapıcıda Javadoc bulundu. Bu tarama yorumların varlığını ölçer.
 
 
 ### Yönetici izinleri

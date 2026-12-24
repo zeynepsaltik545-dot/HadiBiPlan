@@ -324,6 +324,7 @@ public class HadiBiPlanTest {
         assertFalse(cikti.contains("TestParola123"));
     }
 
+    /** Geçersiz e-posta girildiğinde üyenin diğer bilgilerinin de değişmediğini doğrular. */
     @Test
     void gecersizEpostaUyeBilgileriniKismenDegistirmez() {
         var grup = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
@@ -345,6 +346,7 @@ public class HadiBiPlanTest {
         assertEquals(telefon, kayit.getTelefon());
     }
 
+    /** Üye güncellenirken boş bırakılan alanların eski değerlerini koruduğunu denetler. */
     @Test
     void gecerliUyeGuncellemesiBosAlanlariKorur() {
         var grup = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
@@ -548,6 +550,7 @@ public class HadiBiPlanTest {
         assertEquals(kazanan, oylamaService.oylamaBul(oylama.getId()).getSecilenEtkinlikId());
     }
 
+    /** Kurada yalnızca en yüksek oyu paylaşan adayların seçilebildiğini doğrular. */
     @Test
     void kuraYalnizcaOyAlanLiderlerArasindaCekilir() throws OylamaException {
         var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
@@ -611,6 +614,7 @@ public class HadiBiPlanTest {
         assertThrows(IllegalArgumentException.class, () -> etkinlikService.etkinlikGuncelle(eski));
     }
 
+    /** Hem elle hem şablondan oluşturulan etkinliklerde geçmiş başlangıç tarihini sınar. */
     @Test
     void gecmisBaslangicElleVeSablondanReddedilir() {
         var bas = LocalDateTime.now().minusHours(1);
@@ -621,6 +625,7 @@ public class HadiBiPlanTest {
         assertTrue(etkinlikService.planlanmisVeGecmisEtkinlikleriGetir().isEmpty());
     }
 
+    /** Plan geçmişe alınmak istendiğinde değişikliğin reddedildiğini ve ilk tarihin korunduğunu doğrular. */
     @Test
     void gecmiseTasinanPlanEskiTarihiniKorur() {
         var plan = planla(null);
@@ -633,6 +638,7 @@ public class HadiBiPlanTest {
         assertEquals(plan.getBaslangicZamani(), etkinlikService.etkinlikBul(plan.getId()).getBaslangicZamani());
     }
 
+    /** Konsolun geçmiş başlangıç ve erken bitiş için yeniden tarih istediğini denetler. */
     @Test
     void konsoldaGecmisBaslangicVeErkenBitisTekrarSorulur() throws Exception {
         var bas = LocalDateTime.now().plusDays(3).toLocalDate().atTime(12, 0);
@@ -684,12 +690,14 @@ public class HadiBiPlanTest {
         veri.veriDizininiAyarla(java.nio.file.Files.createTempFile(tempDir, "engel", ".tmp").toString());
     }
 
+    /** Uygulamanın yeniden açılmasını sınamak için verileri geçici dizine kaydedip tekrar yükler. */
     private void cikisVeAcilis() {
         veri.veriDizininiAyarla(tempDir.toString());
         veri.tumVerileriKaydet();
         veri.verileriYukle();
     }
 
+    /** Dosyaya yazılamayan oy ve oylama sonucu değişikliklerinin geri alındığını doğrular. */
     @Test
     void basarisizOyVeSonuclandirmaGeriAlinir() throws Exception {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -718,6 +726,7 @@ public class HadiBiPlanTest {
         assertEquals(o.getDurum(), kayit.getDurum());
     }
 
+    /** Kayıt hatasında katılım yanıtının ve haftalık ilerlemenin eski hâline döndüğünü denetler. */
     @Test
     void katilimVeHaftaYazmaHatasindaGeriAlinir() throws Exception {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -742,6 +751,7 @@ public class HadiBiPlanTest {
         assertFalse(veri.grupIlerlemesi(g.getId())[0]);
     }
 
+    /** Yazma hatasında grup, üye ve tercih bilgilerinin korunduğunu doğrular. */
     @Test
     void grupUyeVeTercihlerYazmaHatasindaKorunur() throws Exception {
         var g = grupService.grupOlustur("Gezi", "Eski", "Ada");
@@ -763,6 +773,7 @@ public class HadiBiPlanTest {
         assertEquals("Ada", grupService.uyeBul(g.getId(), u.getId()).getAdSoyad());
     }
 
+    /** Etkinlik kaydedilemediğinde hem kayıtların hem liste sırasının korunduğunu sınar. */
     @Test
     void etkinlikYazmaHatasindaKayitlarVeSiraKorunur() throws Exception {
         var a = planla(null);
@@ -784,6 +795,7 @@ public class HadiBiPlanTest {
         assertEquals(2, etkinlikService.planlanmisVeGecmisEtkinlikleriGetir().size());
     }
 
+    /** Pasif üyenin tercihlerinin planları ve oylama adaylarını elemediğini doğrular. */
     @Test
     void pasifUyePlanVeOylamaAdaylariniElemez() {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -805,6 +817,7 @@ public class HadiBiPlanTest {
         assertTrue(oylamaService.uygunAdaylar(g.getId()).isEmpty());
     }
 
+    /** Pasif üyelerin kişiselleştirilmiş önerileri ve uyum puanlarını etkilemediğini denetler. */
     @Test
     void pasifUyeKisisellestirmeyiVeUyumPuaniniEtkilemez() {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -826,6 +839,7 @@ public class HadiBiPlanTest {
         assertEquals(50.0, etkinlikService.uyumHaritasiHesapla(g.getId(), List.of(plan)).get(plan.getId()));
     }
 
+    /** İletişim bilgisi biçimlerini ve geçersiz telefonla yapılan güncellemenin reddini sınar. */
     @Test
     void iletisimBicimleriVeGecersizTelefonGuncellemesi() {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -848,6 +862,7 @@ public class HadiBiPlanTest {
         assertEquals("02121234567", u.getTelefon());
     }
 
+    /** Konsolun hatalı e-posta veya telefon girişinden sonra aynı alanı yeniden sorduğunu doğrular. */
     @Test
     void konsoldaHataliIletisimAlaniTekrarSorulur() throws Exception {
         String cikti = konsol("1\n2\nGezi\nTest\nAda\nTestParola123\n"
@@ -859,6 +874,7 @@ public class HadiBiPlanTest {
         assertTrue(dosya.contains("Deniz|ali@example.org|02121234567"));
     }
 
+    /** Eski dosyadaki hatalı iletişim bilgisinin üye kaybına yol açmadığını denetler. */
     @Test
     void eskiGecersizIletisimUyeKaydiniSilmez() throws Exception {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -876,6 +892,7 @@ public class HadiBiPlanTest {
         }
     }
 
+    /** Hesap ve katılım yanıtları değiştiğinde kişisel ana ekranın yenilendiğini doğrular. */
     @Test
     void kisiselAnaEkranOturumVeYanitlarlaYenilenir() throws Exception {
         veri.veriDizininiAyarla(tempDir.resolve("data").toString());
@@ -907,6 +924,7 @@ public class HadiBiPlanTest {
         assertFalse(ece.substring(ece.lastIndexOf("Üye ID (boş")).contains("Hoş geldin"));
     }
 
+    /** Oylama bitiş sınırını yalnızca seçilen adaylar arasındaki ilk başlangıcın belirlediğini sınar. */
     @Test
     void oylamaYalnizSecilenEnErkenAdaydanOnceBiter() throws OylamaException {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -925,6 +943,7 @@ public class HadiBiPlanTest {
         assertEquals(bas.minusMinutes(1), o.getBitisTarihi());
     }
 
+    /** Açık oylamadaki etkinliğin oylama bitiş saatine taşınamadığını doğrular. */
     @Test
     void acikOylamadakiEtkinlikBitisSaatineAlinamaz() throws OylamaException {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -940,11 +959,13 @@ public class HadiBiPlanTest {
         etkinlikService.etkinlikGuncelle(kopya);
     }
 
+    /** Çakışma testleri için belirtilen saatte başlayan ve verilen dakika kadar süren bir kafe planı oluşturur. */
     private Etkinlik saatliPlan(String grupId, LocalDateTime bas, int dakika) {
         return etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", grupId,
                 bas, bas.plusMinutes(dakika), 50, "Park", (byte) 10);
     }
 
+    /** Gece yarısını aşan planla çakışma olduğunda önceki katılım yanıtının korunduğunu doğrular. */
     @Test
     void geceYarisiCakismasiEskiYanitiKorur() throws Exception {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -967,6 +988,7 @@ public class HadiBiPlanTest {
         katilimService.katilimKaydetVeyaGuncelle(b.getId(), id, KatilimDurumu.KATILIYOR, "");
     }
 
+    /** Bitişik planlara izin verildiğini, saat değişikliği ve yeniden açma sırasında çakışmaların denetlendiğini sınar. */
     @Test
     void bitisikPlanlarSerbestSaatDegisikligiVeYenidenAcmaDenetlenir() {
         var g = grupService.grupOlustur("Gezi", "", "Ada");
@@ -990,6 +1012,7 @@ public class HadiBiPlanTest {
         assertEquals(EtkinlikDurumu.IPTAL, etkinlikService.etkinlikBul(b.getId()).getDurum());
     }
 
+    /** Çakışmanın üyeye göre değerlendirildiğini ve iptal edilen planın katılımı engellemediğini doğrular. */
     @Test
     void cakismaKisiyeOzeldirVeIptalEdilenPlanEngellemez() {
         var g = grupService.grupOlustur("Gezi", "", "Ada", "TestParola123".toCharArray());
