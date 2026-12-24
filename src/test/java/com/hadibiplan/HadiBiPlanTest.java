@@ -595,7 +595,9 @@ public class HadiBiPlanTest {
 
         etkinlikService.etkinlikEkle(e1);
         etkinlikService.etkinlikEkle(e2);
-        etkinlikService.etkinlikEkle(e3);
+        // Önceden kaydedilmiş ve uygulama kapalıyken süresi dolmuş planı temsil eder.
+        assertTrue(veri.etkinlikEkle(e3));
+        veri.verileriYukle();
 
         List<Etkinlik> liste = etkinlikService.planlanmisVeGecmisEtkinlikleriGetir();
         assertEquals("ETK-003", etkinlikService.tariheGoreSirala(liste).get(0).getId());
@@ -604,6 +606,42 @@ public class HadiBiPlanTest {
 
         assertEquals(1, etkinlikService.gecmisEtkinlikleriGuncelle(LocalDateTime.now()));
         assertEquals(1, etkinlikService.gecmisEtkinlikleriGetir().size());
+        var eski = etkinlikService.duzenlemeKopyasi(e3.getId());
+        eski.setDurum(EtkinlikDurumu.PLANLANDI);
+        assertThrows(IllegalArgumentException.class, () -> etkinlikService.etkinlikGuncelle(eski));
+    }
+
+    @Test
+    void gecmisBaslangicElleVeSablondanReddedilir() {
+        var bas = LocalDateTime.now().minusHours(1);
+        var aday = new PiknikEtkinligi("ETK-001", "Piknik", bas, bas.plusHours(2),
+                40, "Park", (byte) 10, EtkinlikDurumu.PLANLANDI, false, null, "");
+        assertThrows(IllegalArgumentException.class, () -> etkinlikService.etkinlikEkle(aday));
+        assertThrows(IllegalArgumentException.class, () -> saatliPlan(null, bas, 120));
+        assertTrue(etkinlikService.planlanmisVeGecmisEtkinlikleriGetir().isEmpty());
+    }
+
+    @Test
+    void gecmiseTasinanPlanEskiTarihiniKorur() {
+        var plan = planla(null);
+        var kopya = etkinlikService.duzenlemeKopyasi(plan.getId());
+        var bas = LocalDateTime.now().minusDays(1);
+        kopya.setZamanAraligi(bas, bas.plusHours(1));
+        assertThrows(IllegalArgumentException.class, () -> etkinlikService.etkinlikGuncelle(kopya));
+        assertSame(plan, etkinlikService.etkinlikBul(plan.getId()));
+        veri.verileriYukle();
+        assertEquals(plan.getBaslangicZamani(), etkinlikService.etkinlikBul(plan.getId()).getBaslangicZamani());
+    }
+
+    @Test
+    void konsoldaGecmisBaslangicVeErkenBitisTekrarSorulur() throws Exception {
+        var bas = LocalDateTime.now().plusDays(3).toLocalDate().atTime(12, 0);
+        String tarih = TarihIslemleri.tarihSaatFormatla(bas);
+        String cikti = konsol("5\n2\n1\n01.01.2000 12:00\n" + tarih + "\n" + tarih + "\n"
+                + TarihIslemleri.tarihSaatFormatla(bas.plusHours(2)) + "\n50\nPark\n10\n0\n");
+        assertTrue(cikti.contains("başlangıcı şu andan sonra"));
+        assertTrue(cikti.contains("Bitiş zamanı başlangıçtan sonra"));
+        assertTrue(cikti.contains("gerçek planlanmış etkinliğe dönüştürüldü"));
     }
 
     /** Hafta ve katılım bilgilerinin tekrar yüklendiğini doğrular. */

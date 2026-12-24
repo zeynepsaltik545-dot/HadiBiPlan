@@ -82,11 +82,19 @@ public class EtkinlikService {
             etkinlik.setGrupId(grup.getId());
         }
         if (etkinlik.getGrupId() == null) planYetkisi(etkinlik);
+        baslangiciDogrula(etkinlik.getBaslangicZamani());
         boolean eklendi = veri.etkinlikEkle(etkinlik);
         if (!eklendi) {
             throw new IllegalArgumentException("Bu ID ile zaten bir etkinlik mevcut: " + etkinlik.getId());
         }
         return etkinlik;
+    }
+
+    /** Yeni planlarda ve yeniden planlamada uygulanır. Geçmiş kayıtlar yüklenebilir. */
+    public static void baslangiciDogrula(LocalDateTime baslangic) {
+        if (baslangic == null || !baslangic.isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException("Etkinliğin başlangıcı şu andan sonra olmalıdır.");
+        }
     }
 
     /** Asıl etkinlik değişmeden aynı alt türde taslak üretir. */
@@ -107,9 +115,12 @@ public class EtkinlikService {
             planYetkisi(asil);
             if (!java.util.Objects.equals(asil.getGrupId(), kopya.getGrupId()))
                 throw new IllegalArgumentException("Plan başka bir gruba taşınamaz.");
-            if (kopya.getDurum() == EtkinlikDurumu.PLANLANDI && (asil.getDurum() != kopya.getDurum()
-                    || !asil.getBaslangicZamani().equals(kopya.getBaslangicZamani())
-                    || !asil.getBitisZamani().equals(kopya.getBitisZamani()))) {
+            boolean zamanDegisti = !java.util.Objects.equals(asil.getBaslangicZamani(), kopya.getBaslangicZamani())
+                    || !java.util.Objects.equals(asil.getBitisZamani(), kopya.getBitisZamani());
+            boolean yenidenPlanlandi = kopya.getDurum() == EtkinlikDurumu.PLANLANDI
+                    && asil.getDurum() != kopya.getDurum();
+            if (zamanDegisti || yenidenPlanlandi) baslangiciDogrula(kopya.getBaslangicZamani());
+            if (kopya.getDurum() == EtkinlikDurumu.PLANLANDI && (zamanDegisti || yenidenPlanlandi)) {
                 KatilimService.planDegisikliginiDogrula(veri, kopya);
             }
             veri.etkinlikGuncelle(kopya);

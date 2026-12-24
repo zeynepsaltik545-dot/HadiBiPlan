@@ -106,6 +106,10 @@ Bu yerel bakım komutu işletim sistemi hesabına güvenir. Veri dizinine erişi
 
 Menü 6 en az iki kişiselleştirilmiş plandan doğrudan oylama açar. Menü 7 de aynı tarih, grup, kontenjan, zaman ve bütçe kurallarını uygular. Tercih yoksa uygun planlar kullanılabilir. İlgi ve konum sıralamayı etkiler. Sonuçlandırmada eşit liderlerden yalnızca uygun olanlar kalır. Hiçbiri uygun değilse kazanan seçilmez.
 ---------------------------------
+Yeni etkinlik oluştururken veya tarih değiştirirken başlangıç şu andan sonra,
+bitiş ise başlangıçtan sonra olmalıdır. Hatalı tarih tekrar sorulur.
+Önceden kaydedilmiş geçmiş etkinlikler yüklenmeye devam eder.
+
 Şablondan plan oluştururken bütçe ve kontenjan yalnızca aktif üyelere göre kontrol edilir. Tarihli öneriler
 bütçe, müsaitlik ve kapasite denetiminden geçer. İlgi %45, bütçe %30 ve konum %25 ağırlık taşır. Yalnızca belirtilen ölçütlerin ağırlıklı toplamı kullanılan ağırlıkların toplamına bölünür. Konum puanı, yer adı eşleşenlerin konum belirten üyelere oranıdır. Zaman kesin filtredir. Yalnızca zaman girilmişse uygun planlar %100 alır.
 Üye tercihleri ekranında semt veya mekân adı girin. Boş giriş mevcut tercihi korur, - siler.
@@ -145,7 +149,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-22.12.2026 tarihinde mvn -o test ile 68 test geçti, hata ve atlanan test yok.
+24.12.2026 tarihinde mvn -o test ile 71 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için

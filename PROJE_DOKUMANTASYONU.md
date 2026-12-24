@@ -164,7 +164,7 @@ classDiagram
 
 Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama ve Raporlama Kuralları* belgesinin 1–12. bölümleri esas alındı. Sunum ve teslimde ayrı *Dönem Projesi Teslim ve Sunum Kılavuzu* esas alındı. Bölüm 14 puanları ölçüt ağırlığıdır. Not tahmini yapılmadı.
 
-JDK 17 ile `mvn -o test` çalıştırıldı. 68 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T68 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
+JDK 17 ile `mvn -o test` çalıştırıldı. 71 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T71 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
@@ -345,6 +345,9 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T66 | bitisikPlanlarSerbestSaatDegisikligiVeYenidenAcmaDenetlenir() | Bitişik saatler, plan değişikliği ve yeniden etkinleştirme | Geçti |
 | T67 | cakismaKisiyeOzeldirVeIptalEdilenPlanEngellemez() | Üyeye özel kontrol ve iptal | Geçti |
 | T68 | kuraYalnizcaOyAlanLiderlerArasindaCekilir() | Eşit liderler arasında kura ve oysuz kapanış | Geçti |
+| T69 | gecmisBaslangicElleVeSablondanReddedilir() | Elle ve şablondan planlamada geçmiş başlangıç reddi | Geçti |
+| T70 | gecmiseTasinanPlanEskiTarihiniKorur() | Geçersiz tarih değişikliğinde kayıt korunur | Geçti |
+| T71 | konsoldaGecmisBaslangicVeErkenBitisTekrarSorulur() | Hatalı başlangıç ve bitiş için yeniden giriş | Geçti |
 
 ### Konsol deneyi
 

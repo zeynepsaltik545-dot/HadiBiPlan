@@ -127,8 +127,8 @@ public final class EtkinlikMenu {
             grupMenu.gruplariListele();
             grupId = girdi.metinOku("Bağlı grup ID (tüm gruplar için boş bırakın): ");
         }
-        LocalDateTime bas = girdi.tarihSaatOku("Başlangıç zamanı");
-        LocalDateTime bit = girdi.tarihSaatOku("Bitiş zamanı");
+        LocalDateTime bas = baslangicOku("Başlangıç zamanı");
+        LocalDateTime bit = bitisOku("Bitiş zamanı", bas);
         double maliyet = girdi.ondalikliOku("Kişi başı tahmini maliyet (TL): ", 0, 50000);
         String konum = girdi.zorunluMetinOku("Konum: ");
         byte kontenjan = (byte) girdi.tamSayiOku("Kontenjan (1-120): ", 1, 120);
@@ -189,8 +189,8 @@ public final class EtkinlikMenu {
             grupMenu.gruplariListele();
             grupId = girdi.metinOku("Hangi grup için planlansın (grup ID, opsiyonel): ");
         }
-        LocalDateTime bas = girdi.tarihSaatOku("Planlanan başlangıç");
-        LocalDateTime bit = girdi.tarihSaatOku("Planlanan bitiş");
+        LocalDateTime bas = baslangicOku("Planlanan başlangıç");
+        LocalDateTime bit = bitisOku("Planlanan bitiş", bas);
         double maliyet = girdi.ondalikliOku(
                 String.format("Kişi başı maliyet (varsayılan %.0f TL): ", secilen.getKisiBasiMaliyet()), 0, 50000);
         String konum = girdi.metinOku("Konum (boş bırakılırsa: " + secilen.getKonum() + "): ");
@@ -233,7 +233,8 @@ public final class EtkinlikMenu {
                 e.setKisiBasiMaliyet(girdi.ondalikliOku("Yeni maliyet (TL): ", 0, 50000));
             }
             if (girdi.evetHayirOku("Tarih ve saat güncellensin mi?")) {
-                e.setZamanAraligi(girdi.tarihSaatOku("Yeni başlangıç"), girdi.tarihSaatOku("Yeni bitiş"));
+                var bas = baslangicOku("Yeni başlangıç");
+                e.setZamanAraligi(bas, bitisOku("Yeni bitiş", bas));
                 e.setHatirlatildi(false);
             }
             String yeniKonum = girdi.metinOku("Yeni konum (boş=değişmez): ");
@@ -250,6 +251,12 @@ public final class EtkinlikMenu {
             if (girdi.evetHayirOku("Etkinlik durumu değiştirilsin mi? (PLANLANDI/TAMAMLANDI/IPTAL)")) {
                 System.out.println("  1. PLANLANDI  2. TAMAMLANDI  3. IPTAL");
                 int ds = girdi.tamSayiOku("Durum (1-3): ", 1, 3);
+                if (ds == 1 && e.getDurum() != EtkinlikDurumu.PLANLANDI
+                        && !e.getBaslangicZamani().isAfter(LocalDateTime.now())) {
+                    System.out.println("[UYARI] Yeniden planlamak için ileri bir tarih giriniz.");
+                    var bas = baslangicOku("Yeni başlangıç");
+                    e.setZamanAraligi(bas, bitisOku("Yeni bitiş", bas));
+                }
                 e.setDurum(ds == 1 ? EtkinlikDurumu.PLANLANDI : (ds == 2 ? EtkinlikDurumu.TAMAMLANDI : EtkinlikDurumu.IPTAL));
             }
             // Alt sınıfa özel alanları güncelleme (instanceof + downcasting)
@@ -285,6 +292,26 @@ public final class EtkinlikMenu {
             System.out.println("[OK] Etkinlik güncellendi: " + e);
         } catch (GecersizButceException | IllegalArgumentException ex) {
             System.out.println("[HATA] " + ex.getMessage());
+        }
+    }
+
+    private LocalDateTime baslangicOku(String istem) throws EOFException {
+        while (true) {
+            var bas = girdi.tarihSaatOku(istem);
+            try {
+                EtkinlikService.baslangiciDogrula(bas);
+                return bas;
+            } catch (IllegalArgumentException ex) {
+                System.out.println("[UYARI] " + ex.getMessage() + " Lütfen tekrar giriniz.");
+            }
+        }
+    }
+
+    private LocalDateTime bitisOku(String istem, LocalDateTime bas) throws EOFException {
+        while (true) {
+            var bit = girdi.tarihSaatOku(istem);
+            if (bit.isAfter(bas)) return bit;
+            System.out.println("[UYARI] Bitiş zamanı başlangıçtan sonra olmalıdır. Lütfen tekrar giriniz.");
         }
     }
 

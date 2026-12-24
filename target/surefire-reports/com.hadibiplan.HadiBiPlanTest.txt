@@ -1,4 +1,4 @@
 -------------------------------------------------------------------------------
 Test set: com.hadibiplan.HadiBiPlanTest
 -------------------------------------------------------------------------------
-Tests run: 68, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 59.77 s -- in com.hadibiplan.HadiBiPlanTest
+Tests run: 71, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 48.00 s -- in com.hadibiplan.HadiBiPlanTest
