@@ -30,11 +30,6 @@ public final class OylamaMenu {
 
     /** İki ekrandan seçilen planları servis doğrulamasıyla oylamaya sunar. */
     void oylamaAc(String grupId, List<Etkinlik> adaylar) throws EOFException, OylamaException {
-        String baslik = girdi.zorunluMetinOku("Oylama başlığı: ");
-        java.time.LocalDate onerilenBitis = TarihIslemleri.gunEkle(java.time.LocalDate.now(), 3);
-        System.out.println("  (Önerilen bitiş tarihi: " + TarihIslemleri.tarihFormatla(onerilenBitis) + " 23:59)");
-        LocalDateTime bitis = girdi.tarihSaatOku("Oylama bitiş tarihi");
-        boolean oyDegistirme = girdi.evetHayirOku("Üyelerin sonradan oyunu değiştirmesine izin verilsin mi?");
         if (adaylar.size() < 2) {
             System.out.println("[!] Oylama için bütçe, zaman ve kapasiteye uyan en az 2 planlanmış etkinlik gereklidir.");
             return;
@@ -46,6 +41,35 @@ public final class OylamaMenu {
             String temiz = p.trim();
             secilenIdler.add(temiz);
         }
+        var ilk = OylamaService.ilkAday(adaylar, secilenIdler);
+        var baslangic = ilk.getBaslangicZamani();
+        var sonDakika = baslangic.minusNanos(1).truncatedTo(java.time.temporal.ChronoUnit.MINUTES);
+        System.out.println("İlk etkinlik: " + ilk.getAd() + " (" + ilk.getId() + ") | "
+                + TarihIslemleri.tarihSaatFormatla(baslangic));
+        if (!sonDakika.isAfter(LocalDateTime.now())) {
+            System.out.println("[!] İlk etkinlikten önce oylama için yeterli süre kalmadı.");
+            return;
+        }
+        String baslik = girdi.zorunluMetinOku("Oylama başlığı: ");
+        var oneri = TarihIslemleri.gunEkle(java.time.LocalDate.now(), 3).atTime(23, 59);
+        System.out.println("Önerilen bitiş tarihi: " + TarihIslemleri.tarihSaatFormatla(
+                oneri.isAfter(sonDakika) ? sonDakika : oneri));
+        LocalDateTime bitis;
+        while (true) {
+            bitis = girdi.tarihSaatOku("Oylama bitiş tarihi");
+            if (!sonDakika.isAfter(LocalDateTime.now())) {
+                System.out.println("[!] İlk etkinlikten önce oylama için yeterli süre kalmadı.");
+                return;
+            }
+            try {
+                OylamaService.bitisDogrula(bitis, baslangic);
+                break;
+            } catch (OylamaException ex) {
+                System.out.println("[UYARI] " + ex.getMessage() + " En geç "
+                        + TarihIslemleri.tarihSaatFormatla(sonDakika) + " girilebilir.");
+            }
+        }
+        boolean oyDegistirme = girdi.evetHayirOku("Üyelerin sonradan oyunu değiştirmesine izin verilsin mi?");
         Oylama yeni = oylamaService.oylamaOlustur(grupId, baslik, bitis, secilenIdler, oyDegistirme);
         System.out.println("[OK] Oylama başlatıldı: " + yeni);
     }

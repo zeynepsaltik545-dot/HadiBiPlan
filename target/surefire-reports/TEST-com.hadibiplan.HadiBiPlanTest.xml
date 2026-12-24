@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.hadibiplan.HadiBiPlanTest" time="48.0" tests="71" errors="0" skipped="0" failures="0">
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report-3.0.xsd" version="3.0" name="com.hadibiplan.HadiBiPlanTest" time="49.685" tests="73" errors="0" skipped="0" failures="0">
   <properties>
     <property name="java.specification.version" value="17"/>
     <property name="sun.cpu.isalist" value="amd64"/>
@@ -15,7 +15,7 @@
     <property name="sun.java.launcher" value="SUN_STANDARD"/>
     <property name="user.country" value="TR"/>
     <property name="sun.boot.library.path" value="C:\Program Files\Eclipse Adoptium\jdk-17.0.21.10002-hotspot\bin"/>
-    <property name="sun.java.command" value="C:\Users\ZEYNEP_SALTIK\AppData\Local\Temp\surefire8943386191044027885\surefirebooter-20261224224028690_3.jar C:\Users\ZEYNEP_SALTIK\AppData\Local\Temp\surefire8943386191044027885 2026-12-24T22-40-28_367-jvmRun1 surefire-20261224224028690_1tmp surefire_0-20261224224028690_2tmp"/>
+    <property name="sun.java.command" value="C:\Users\ZEYNEP_SALTIK\AppData\Local\Temp\surefire8114276496079569217\surefirebooter-20261224224551560_3.jar C:\Users\ZEYNEP_SALTIK\AppData\Local\Temp\surefire8114276496079569217 2026-12-24T22-45-51_257-jvmRun1 surefire-20261224224551560_1tmp surefire_0-20261224224551560_2tmp"/>
     <property name="jdk.debug" value="release"/>
     <property name="surefire.test.class.path" value="C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\target\test-classes;C:\Users\ZEYNEP_SALTIK\Desktop\HadiBiPlan\target\classes;C:\Users\ZEYNEP_SALTIK\.m2\repository\org\junit\jupiter\junit-jupiter\5.10.2\junit-jupiter-5.10.2.jar;C:\Users\ZEYNEP_SALTIK\.m2\repository\org\junit\jupiter\junit-jupiter-api\5.10.2\junit-jupiter-api-5.10.2.jar;C:\Users\ZEYNEP_SALTIK\.m2\repository\org\opentest4j\opentest4j\1.3.0\opentest4j-1.3.0.jar;C:\Users\ZEYNEP_SALTIK\.m2\repository\org\junit\platform\junit-platform-commons\1.10.2\junit-platform-commons-1.10.2.jar;C:\Users\ZEYNEP_SALTIK\.m2\repository\org\apiguardian\apiguardian-api\1.1.2\apiguardian-api-1.1.2.jar;C:\Users\ZEYNEP_SALTIK\.m2\repository\org\junit\jupiter\junit-jupiter-params\5.10.2\junit-jupiter-params-5.10.2.jar;C:\Users\ZEYNEP_SALTIK\.m2\repository\org\junit\jupiter\junit-jupiter-engine\5.10.2\junit-jupiter-engine-5.10.2.jar;C:\Users\ZEYNEP_SALTIK\.m2\repository\org\junit\platform\junit-platform-engine\1.10.2\junit-platform-engine-1.10.2.jar;"/>
     <property name="sun.cpu.endian" value="little"/>
@@ -30,7 +30,7 @@
     <property name="line.separator" value="&#10;"/>
     <property name="java.vm.specification.vendor" value="Oracle Corporation"/>
     <property name="java.specification.name" value="Java Platform API Specification"/>
-    <property name="surefire.real.class.path" value="C:\Users\ZEYNEP_SALTIK\AppData\Local\Temp\surefire8943386191044027885\surefirebooter-20261224224028690_3.jar"/>
+    <property name="surefire.real.class.path" value="C:\Users\ZEYNEP_SALTIK\AppData\Local\Temp\surefire8114276496079569217\surefirebooter-20261224224551560_3.jar"/>
     <property name="user.script" value=""/>
     <property name="sun.management.compiler" value="HotSpot 64-Bit Tiered Compilers"/>
     <property name="java.runtime.version" value="17.0.21.1+2"/>
@@ -59,75 +59,77 @@
     <property name="maven.repo.local" value="C:\Users\ZEYNEP_SALTIK\.m2\repository"/>
     <property name="java.class.version" value="61.0"/>
   </properties>
-  <testcase name="yapiVeKapsullemeKurallari" classname="com.hadibiplan.HadiBiPlanTest" time="0.333"/>
-  <testcase name="okumaHatasindaBellekKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="0.592"/>
-  <testcase name="singletonVeDepoKopyalari" classname="com.hadibiplan.HadiBiPlanTest" time="0.431"/>
-  <testcase name="gercekHatirlatmaThreadiTekMesajVeYenidenPlanlama" classname="com.hadibiplan.HadiBiPlanTest" time="0.042"/>
-  <testcase name="eslesenEtkinlikYoksaButceyiAsmayanGenelAlternatifDonmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.468"/>
-  <testcase name="eszamanliGercekOyTekKayitBirakir" classname="com.hadibiplan.HadiBiPlanTest" time="0.377"/>
-  <testcase name="gecmiseTasinanPlanEskiTarihiniKorur" classname="com.hadibiplan.HadiBiPlanTest" time="0.02"/>
-  <testcase name="oturumKimligiVeRolDogrulanir" classname="com.hadibiplan.HadiBiPlanTest" time="1.628"/>
-  <testcase name="uyumSiralamasiVeGeceYarisiKontrolu" classname="com.hadibiplan.HadiBiPlanTest" time="0.439"/>
-  <testcase name="gecerliUyeGuncellemesiBosAlanlariKorur" classname="com.hadibiplan.HadiBiPlanTest" time="0.403"/>
-  <testcase name="eskiGecersizIletisimUyeKaydiniSilmez" classname="com.hadibiplan.HadiBiPlanTest" time="0.054"/>
-  <testcase name="planOylamaKatilimVeYilSonuYenidenAcilistaKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="2.915"/>
-  <testcase name="alicisizPlanTercihAcilincaBildirilir" classname="com.hadibiplan.HadiBiPlanTest" time="1.006"/>
-  <testcase name="grupVeUyeYonetimiCalismali" classname="com.hadibiplan.HadiBiPlanTest" time="0.439"/>
-  <testcase name="ortakEtkinlikteKontenjanVeGrupSilme" classname="com.hadibiplan.HadiBiPlanTest" time="1.558"/>
-  <testcase name="gecmisBaslangicElleVeSablondanReddedilir" classname="com.hadibiplan.HadiBiPlanTest" time="0.012"/>
-  <testcase name="cakismaKisiyeOzeldirVeIptalEdilenPlanEngellemez" classname="com.hadibiplan.HadiBiPlanTest" time="1.289"/>
-  <testcase name="pasifUyePlanVeOylamaAdaylariniElemez" classname="com.hadibiplan.HadiBiPlanTest" time="0.034"/>
-  <testcase name="hataliSatirUzerineYazilmadanOnceYedeklenir" classname="com.hadibiplan.HadiBiPlanTest" time="0.042"/>
-  <testcase name="oylamaTekrarliOyEngeliVeEsitlikCalismali" classname="com.hadibiplan.HadiBiPlanTest" time="1.532"/>
-  <testcase name="varsayilanDortOneriTekrarlanmamaliVeHatirlatmaUretmemeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.033"/>
-  <testcase name="kimlikVeKalitimSozlesmesi" classname="com.hadibiplan.HadiBiPlanTest" time="0.023"/>
-  <testcase name="gruplarArasiKayitVeIliskiliSilmeEngellenir" classname="com.hadibiplan.HadiBiPlanTest" time="2.414"/>
-  <testcase name="oylamaSirasindaButceDuserseOyVeSecimEngellenir" classname="com.hadibiplan.HadiBiPlanTest" time="0.761"/>
-  <testcase name="haftalarVeUyelerDisaridanDegistirilemez" classname="com.hadibiplan.HadiBiPlanTest" time="0.381"/>
+  <testcase name="yapiVeKapsullemeKurallari" classname="com.hadibiplan.HadiBiPlanTest" time="0.313"/>
+  <testcase name="okumaHatasindaBellekKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="0.597"/>
+  <testcase name="singletonVeDepoKopyalari" classname="com.hadibiplan.HadiBiPlanTest" time="0.697"/>
+  <testcase name="gercekHatirlatmaThreadiTekMesajVeYenidenPlanlama" classname="com.hadibiplan.HadiBiPlanTest" time="0.043"/>
+  <testcase name="eslesenEtkinlikYoksaButceyiAsmayanGenelAlternatifDonmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.471"/>
+  <testcase name="eszamanliGercekOyTekKayitBirakir" classname="com.hadibiplan.HadiBiPlanTest" time="0.46"/>
+  <testcase name="gecmiseTasinanPlanEskiTarihiniKorur" classname="com.hadibiplan.HadiBiPlanTest" time="0.021"/>
+  <testcase name="oturumKimligiVeRolDogrulanir" classname="com.hadibiplan.HadiBiPlanTest" time="1.705"/>
+  <testcase name="uyumSiralamasiVeGeceYarisiKontrolu" classname="com.hadibiplan.HadiBiPlanTest" time="0.453"/>
+  <testcase name="gecerliUyeGuncellemesiBosAlanlariKorur" classname="com.hadibiplan.HadiBiPlanTest" time="0.437"/>
+  <testcase name="eskiGecersizIletisimUyeKaydiniSilmez" classname="com.hadibiplan.HadiBiPlanTest" time="0.057"/>
+  <testcase name="planOylamaKatilimVeYilSonuYenidenAcilistaKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="2.959"/>
+  <testcase name="alicisizPlanTercihAcilincaBildirilir" classname="com.hadibiplan.HadiBiPlanTest" time="1.062"/>
+  <testcase name="grupVeUyeYonetimiCalismali" classname="com.hadibiplan.HadiBiPlanTest" time="0.409"/>
+  <testcase name="ortakEtkinlikteKontenjanVeGrupSilme" classname="com.hadibiplan.HadiBiPlanTest" time="1.777"/>
+  <testcase name="gecmisBaslangicElleVeSablondanReddedilir" classname="com.hadibiplan.HadiBiPlanTest" time="0.015"/>
+  <testcase name="cakismaKisiyeOzeldirVeIptalEdilenPlanEngellemez" classname="com.hadibiplan.HadiBiPlanTest" time="1.332"/>
+  <testcase name="pasifUyePlanVeOylamaAdaylariniElemez" classname="com.hadibiplan.HadiBiPlanTest" time="0.035"/>
+  <testcase name="hataliSatirUzerineYazilmadanOnceYedeklenir" classname="com.hadibiplan.HadiBiPlanTest" time="0.044"/>
+  <testcase name="oylamaTekrarliOyEngeliVeEsitlikCalismali" classname="com.hadibiplan.HadiBiPlanTest" time="1.621"/>
+  <testcase name="varsayilanDortOneriTekrarlanmamaliVeHatirlatmaUretmemeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.077"/>
+  <testcase name="kimlikVeKalitimSozlesmesi" classname="com.hadibiplan.HadiBiPlanTest" time="0.021"/>
+  <testcase name="gruplarArasiKayitVeIliskiliSilmeEngellenir" classname="com.hadibiplan.HadiBiPlanTest" time="2.244"/>
+  <testcase name="oylamaSirasindaButceDuserseOyVeSecimEngellenir" classname="com.hadibiplan.HadiBiPlanTest" time="0.64"/>
+  <testcase name="haftalarVeUyelerDisaridanDegistirilemez" classname="com.hadibiplan.HadiBiPlanTest" time="0.354"/>
   <testcase name="yazmaHatasiBildirilmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.013"/>
-  <testcase name="konsoldaHataliIletisimAlaniTekrarSorulur" classname="com.hadibiplan.HadiBiPlanTest" time="1.783"/>
-  <testcase name="topluKayitYazmaHatasindaGeriAlinir" classname="com.hadibiplan.HadiBiPlanTest" time="0.067"/>
-  <testcase name="iptalEdilenEtkinlikSecilemezVeKatilimAlamaz" classname="com.hadibiplan.HadiBiPlanTest" time="0.36"/>
-  <testcase name="gecersizYoneticiIkiIslemiDeEngeller" classname="com.hadibiplan.HadiBiPlanTest" time="0.581"/>
-  <testcase name="hatirlatmaAlicilariTerciheGoreSuzulur" classname="com.hadibiplan.HadiBiPlanTest" time="2.898"/>
-  <testcase name="konsolGirdisiBitinceGuvenliKapanir" classname="com.hadibiplan.HadiBiPlanTest" time="1.292"/>
-  <testcase name="geceYarisiCakismasiEskiYanitiKorur" classname="com.hadibiplan.HadiBiPlanTest" time="0.049"/>
-  <testcase name="siralamaVeGecmisTasimaCalismali" classname="com.hadibiplan.HadiBiPlanTest" time="0.024"/>
-  <testcase name="kuraYalnizcaOyAlanLiderlerArasindaCekilir" classname="com.hadibiplan.HadiBiPlanTest" time="1.318"/>
-  <testcase name="ikinciUygulamaVeriDizininiAcamaz" classname="com.hadibiplan.HadiBiPlanTest" time="0.182"/>
-  <testcase name="adayVeOyKimliklerindeHarfFarkiTekrarOlusturmaz" classname="com.hadibiplan.HadiBiPlanTest" time="0.015"/>
-  <testcase name="elliIkiHaftaVeKalicilikCalismali" classname="com.hadibiplan.HadiBiPlanTest" time="0.411"/>
-  <testcase name="yoneticiDevriVeGecersizTercih" classname="com.hadibiplan.HadiBiPlanTest" time="0.789"/>
-  <testcase name="etkinlikYazmaHatasindaKayitlarVeSiraKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="0.046"/>
-  <testcase name="sablondanPlanliEtkinlikOlusturulabilmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.349"/>
-  <testcase name="kisiselAnaEkranOturumVeYanitlarlaYenilenir" classname="com.hadibiplan.HadiBiPlanTest" time="2.775"/>
+  <testcase name="konsoldaHataliIletisimAlaniTekrarSorulur" classname="com.hadibiplan.HadiBiPlanTest" time="1.739"/>
+  <testcase name="topluKayitYazmaHatasindaGeriAlinir" classname="com.hadibiplan.HadiBiPlanTest" time="0.066"/>
+  <testcase name="iptalEdilenEtkinlikSecilemezVeKatilimAlamaz" classname="com.hadibiplan.HadiBiPlanTest" time="0.397"/>
+  <testcase name="gecersizYoneticiIkiIslemiDeEngeller" classname="com.hadibiplan.HadiBiPlanTest" time="0.693"/>
+  <testcase name="hatirlatmaAlicilariTerciheGoreSuzulur" classname="com.hadibiplan.HadiBiPlanTest" time="2.975"/>
+  <testcase name="konsolGirdisiBitinceGuvenliKapanir" classname="com.hadibiplan.HadiBiPlanTest" time="1.2"/>
+  <testcase name="geceYarisiCakismasiEskiYanitiKorur" classname="com.hadibiplan.HadiBiPlanTest" time="0.036"/>
+  <testcase name="siralamaVeGecmisTasimaCalismali" classname="com.hadibiplan.HadiBiPlanTest" time="0.025"/>
+  <testcase name="kuraYalnizcaOyAlanLiderlerArasindaCekilir" classname="com.hadibiplan.HadiBiPlanTest" time="1.288"/>
+  <testcase name="ikinciUygulamaVeriDizininiAcamaz" classname="com.hadibiplan.HadiBiPlanTest" time="0.225"/>
+  <testcase name="adayVeOyKimliklerindeHarfFarkiTekrarOlusturmaz" classname="com.hadibiplan.HadiBiPlanTest" time="0.035"/>
+  <testcase name="oylamaYalnizSecilenEnErkenAdaydanOnceBiter" classname="com.hadibiplan.HadiBiPlanTest" time="0.042"/>
+  <testcase name="elliIkiHaftaVeKalicilikCalismali" classname="com.hadibiplan.HadiBiPlanTest" time="0.396"/>
+  <testcase name="yoneticiDevriVeGecersizTercih" classname="com.hadibiplan.HadiBiPlanTest" time="0.7"/>
+  <testcase name="etkinlikYazmaHatasindaKayitlarVeSiraKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="0.037"/>
+  <testcase name="sablondanPlanliEtkinlikOlusturulabilmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.342"/>
+  <testcase name="kisiselAnaEkranOturumVeYanitlarlaYenilenir" classname="com.hadibiplan.HadiBiPlanTest" time="2.696"/>
   <testcase name="dosyaSonuVeBosSatirlar" classname="com.hadibiplan.HadiBiPlanTest" time="0.014"/>
-  <testcase name="basarisizOyVeSonuclandirmaGeriAlinir" classname="com.hadibiplan.HadiBiPlanTest" time="0.083"/>
+  <testcase name="basarisizOyVeSonuclandirmaGeriAlinir" classname="com.hadibiplan.HadiBiPlanTest" time="0.057"/>
   <testcase name="generikDepoAltTurVeTekrarKontrolu" classname="com.hadibiplan.HadiBiPlanTest" time="0.014"/>
-  <testcase name="katilimVeHaftaYazmaHatasindaGeriAlinir" classname="com.hadibiplan.HadiBiPlanTest" time="0.066"/>
-  <testcase name="akilliOneriButceVeMusaitlikFiltresiUygulanmali" classname="com.hadibiplan.HadiBiPlanTest" time="0.337"/>
-  <testcase name="iletisimBicimleriVeGecersizTelefonGuncellemesi" classname="com.hadibiplan.HadiBiPlanTest" time="0.036"/>
-  <testcase name="pasifUyeKisisellestirmeyiVeUyumPuaniniEtkilemez" classname="com.hadibiplan.HadiBiPlanTest" time="0.044"/>
-  <testcase name="hataliGirdiVeBozukDosyaSatirlariYonetilmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.022"/>
-  <testcase name="etkinlikIzniKapaliykenIkiYolDaEngellenir" classname="com.hadibiplan.HadiBiPlanTest" time="0.596"/>
-  <testcase name="arayuzlerUzerindenIslemYapilabilir" classname="com.hadibiplan.HadiBiPlanTest" time="0.014"/>
-  <testcase name="uyeYonetimIzniKapaliykenKayitDegismez" classname="com.hadibiplan.HadiBiPlanTest" time="0.582"/>
-  <testcase name="besSetterBosVeSinirDisiMetinleriReddeder" classname="com.hadibiplan.HadiBiPlanTest" time="0.368"/>
-  <testcase name="grupUyeVeTercihlerYazmaHatasindaKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="0.052"/>
-  <testcase name="konsoldaGecmisBaslangicVeErkenBitisTekrarSorulur" classname="com.hadibiplan.HadiBiPlanTest" time="0.558"/>
-  <testcase name="onIkiMenuVeIkinciAcilis" classname="com.hadibiplan.HadiBiPlanTest" time="5.276"/>
-  <testcase name="butceDisiAdayOylamayaGiremez" classname="com.hadibiplan.HadiBiPlanTest" time="0.709"/>
-  <testcase name="eksikTercihlerPuaniDusurmez" classname="com.hadibiplan.HadiBiPlanTest" time="0.328"/>
-  <testcase name="eskiHesapVeGrupSiniriKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="0.941"/>
-  <testcase name="genelOneriKontenjaniDikkateAlir" classname="com.hadibiplan.HadiBiPlanTest" time="0.396"/>
-  <testcase name="konumKaydiGeriyeUyumludur" classname="com.hadibiplan.HadiBiPlanTest" time="0.669"/>
-  <testcase name="turlerArayuzlerVeSayisalOrtalama" classname="com.hadibiplan.HadiBiPlanTest" time="0.724"/>
-  <testcase name="gecersizEpostaUyeBilgileriniKismenDegistirmez" classname="com.hadibiplan.HadiBiPlanTest" time="0.455"/>
-  <testcase name="eszamanliOyKullanmaTekOyKaydetmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.015"/>
-  <testcase name="oylamaOneriFiltreleriniUygular" classname="com.hadibiplan.HadiBiPlanTest" time="0.385"/>
-  <testcase name="kesilenTopluKayitGeriAlinir" classname="com.hadibiplan.HadiBiPlanTest" time="0.738"/>
-  <testcase name="esitlikteGuncelUygunlukDogrulanir" classname="com.hadibiplan.HadiBiPlanTest" time="1.33"/>
-  <testcase name="yanlisParolaSonrasiTekrarVeIptal" classname="com.hadibiplan.HadiBiPlanTest" time="2.457"/>
+  <testcase name="katilimVeHaftaYazmaHatasindaGeriAlinir" classname="com.hadibiplan.HadiBiPlanTest" time="0.05"/>
+  <testcase name="akilliOneriButceVeMusaitlikFiltresiUygulanmali" classname="com.hadibiplan.HadiBiPlanTest" time="0.388"/>
+  <testcase name="iletisimBicimleriVeGecersizTelefonGuncellemesi" classname="com.hadibiplan.HadiBiPlanTest" time="0.041"/>
+  <testcase name="pasifUyeKisisellestirmeyiVeUyumPuaniniEtkilemez" classname="com.hadibiplan.HadiBiPlanTest" time="0.037"/>
+  <testcase name="hataliGirdiVeBozukDosyaSatirlariYonetilmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.024"/>
+  <testcase name="etkinlikIzniKapaliykenIkiYolDaEngellenir" classname="com.hadibiplan.HadiBiPlanTest" time="0.71"/>
+  <testcase name="arayuzlerUzerindenIslemYapilabilir" classname="com.hadibiplan.HadiBiPlanTest" time="0.02"/>
+  <testcase name="uyeYonetimIzniKapaliykenKayitDegismez" classname="com.hadibiplan.HadiBiPlanTest" time="0.738"/>
+  <testcase name="besSetterBosVeSinirDisiMetinleriReddeder" classname="com.hadibiplan.HadiBiPlanTest" time="0.39"/>
+  <testcase name="grupUyeVeTercihlerYazmaHatasindaKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="0.049"/>
+  <testcase name="konsoldaGecmisBaslangicVeErkenBitisTekrarSorulur" classname="com.hadibiplan.HadiBiPlanTest" time="0.67"/>
+  <testcase name="acikOylamadakiEtkinlikBitisSaatineAlinamaz" classname="com.hadibiplan.HadiBiPlanTest" time="0.036"/>
+  <testcase name="onIkiMenuVeIkinciAcilis" classname="com.hadibiplan.HadiBiPlanTest" time="5.4"/>
+  <testcase name="butceDisiAdayOylamayaGiremez" classname="com.hadibiplan.HadiBiPlanTest" time="0.717"/>
+  <testcase name="eksikTercihlerPuaniDusurmez" classname="com.hadibiplan.HadiBiPlanTest" time="0.471"/>
+  <testcase name="eskiHesapVeGrupSiniriKorunur" classname="com.hadibiplan.HadiBiPlanTest" time="1.112"/>
+  <testcase name="genelOneriKontenjaniDikkateAlir" classname="com.hadibiplan.HadiBiPlanTest" time="0.458"/>
+  <testcase name="konumKaydiGeriyeUyumludur" classname="com.hadibiplan.HadiBiPlanTest" time="0.727"/>
+  <testcase name="turlerArayuzlerVeSayisalOrtalama" classname="com.hadibiplan.HadiBiPlanTest" time="0.768"/>
+  <testcase name="gecersizEpostaUyeBilgileriniKismenDegistirmez" classname="com.hadibiplan.HadiBiPlanTest" time="0.453"/>
+  <testcase name="eszamanliOyKullanmaTekOyKaydetmeli" classname="com.hadibiplan.HadiBiPlanTest" time="0.014"/>
+  <testcase name="oylamaOneriFiltreleriniUygular" classname="com.hadibiplan.HadiBiPlanTest" time="0.382"/>
+  <testcase name="kesilenTopluKayitGeriAlinir" classname="com.hadibiplan.HadiBiPlanTest" time="0.687"/>
+  <testcase name="esitlikteGuncelUygunlukDogrulanir" classname="com.hadibiplan.HadiBiPlanTest" time="1.243"/>
+  <testcase name="yanlisParolaSonrasiTekrarVeIptal" classname="com.hadibiplan.HadiBiPlanTest" time="2.673"/>
   <testcase name="konumTercihiSiralamayiDegistirir" classname="com.hadibiplan.HadiBiPlanTest" time="0.391"/>
-  <testcase name="bitisikPlanlarSerbestSaatDegisikligiVeYenidenAcmaDenetlenir" classname="com.hadibiplan.HadiBiPlanTest" time="0.043"/>
+  <testcase name="bitisikPlanlarSerbestSaatDegisikligiVeYenidenAcmaDenetlenir" classname="com.hadibiplan.HadiBiPlanTest" time="0.041"/>
 </testsuite>

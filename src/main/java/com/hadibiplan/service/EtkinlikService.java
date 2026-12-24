@@ -6,6 +6,7 @@ import com.hadibiplan.model.Etkinlik;
 import com.hadibiplan.model.EtkinlikDurumu;
 import com.hadibiplan.model.KapaliMekanEtkinligi;
 import com.hadibiplan.model.OneriSonucu;
+import com.hadibiplan.model.OylamaDurumu;
 import com.hadibiplan.model.PiknikEtkinligi;
 import com.hadibiplan.model.SinemaEtkinligi;
 import com.hadibiplan.repository.VeriYonetimi;
@@ -121,6 +122,15 @@ public class EtkinlikService {
                     && asil.getDurum() != kopya.getDurum();
             if (zamanDegisti || yenidenPlanlandi) baslangiciDogrula(kopya.getBaslangicZamani());
             if (kopya.getDurum() == EtkinlikDurumu.PLANLANDI && (zamanDegisti || yenidenPlanlandi)) {
+                for (var oylama : veri.getOylamalar().values()) {
+                    if (oylama.getDurum() == OylamaDurumu.ACIK
+                            && !kopya.getBaslangicZamani().isAfter(oylama.getBitisTarihi())
+                            && oylama.getAdayEtkinlikIdleri().stream().anyMatch(kopya.getId()::equalsIgnoreCase)) {
+                        throw new IllegalArgumentException("Etkinlik " + oylama.getId()
+                                + " oylamasının bitişinden sonra başlamalıdır ("
+                                + TarihIslemleri.tarihSaatFormatla(oylama.getBitisTarihi()) + ").");
+                    }
+                }
                 KatilimService.planDegisikliginiDogrula(veri, kopya);
             }
             veri.etkinlikGuncelle(kopya);

@@ -907,6 +907,39 @@ public class HadiBiPlanTest {
         assertFalse(ece.substring(ece.lastIndexOf("Üye ID (boş")).contains("Hoş geldin"));
     }
 
+    @Test
+    void oylamaYalnizSecilenEnErkenAdaydanOnceBiter() throws OylamaException {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var bas = LocalDateTime.now().plusDays(4).withSecond(0).withNano(0);
+        saatliPlan(g.getId(), bas.minusDays(1), 60);
+        var ilk = saatliPlan(g.getId(), bas, 60);
+        var son = saatliPlan(g.getId(), bas.plusDays(1), 60);
+        var adaylar = List.of(son.getId(), ilk.getId());
+        for (var bitis : List.of(LocalDateTime.now().minusMinutes(1), bas, bas.plusMinutes(1), bas.plusDays(2))) {
+            assertThrows(OylamaException.class, () ->
+                    oylamaService.oylamaOlustur(g.getId(), "Gezi", bitis, adaylar));
+        }
+        assertTrue(veri.getOylamalar().isEmpty());
+        var o = oylamaService.oylamaOlustur(g.getId(), "Gezi", bas.minusMinutes(1), adaylar);
+        assertEquals(adaylar, o.getAdayEtkinlikIdleri());
+        assertEquals(bas.minusMinutes(1), o.getBitisTarihi());
+    }
+
+    @Test
+    void acikOylamadakiEtkinlikBitisSaatineAlinamaz() throws OylamaException {
+        var g = grupService.grupOlustur("Gezi", "", "Ada");
+        var a = planla(g.getId());
+        var b = planla(g.getId());
+        var bitis = LocalDateTime.now().plusDays(2);
+        oylamaService.oylamaOlustur(g.getId(), "Gezi", bitis, List.of(a.getId(), b.getId()));
+        var kopya = etkinlikService.duzenlemeKopyasi(a.getId());
+        kopya.setZamanAraligi(bitis, bitis.plusHours(1));
+        assertThrows(IllegalArgumentException.class, () -> etkinlikService.etkinlikGuncelle(kopya));
+        assertSame(a, etkinlikService.etkinlikBul(a.getId()));
+        kopya.setZamanAraligi(bitis.plusMinutes(1), bitis.plusHours(1));
+        etkinlikService.etkinlikGuncelle(kopya);
+    }
+
     private Etkinlik saatliPlan(String grupId, LocalDateTime bas, int dakika) {
         return etkinlikService.sablondanPlanliEtkinlikOlustur("TPL-KAFE", grupId,
                 bas, bas.plusMinutes(dakika), 50, "Park", (byte) 10);
@@ -1343,6 +1376,7 @@ public class HadiBiPlanTest {
         var ilk = konsol(girdi.replace("2035", String.valueOf(LocalDateTime.now().getYear() + 2)));
         for (String beklenen : List.of("Geçersiz sayı", "0 ile 13", "Geçersiz tarih/saat", "Grup güncellendi",
                 "Üye bilgileri güncellendi", "Yaz piknigi", "Süre: 240 dk", "KİŞİSELLEŞTİRİLMİŞ",
+                "Oylama ilk etkinlik başlamadan önce bitmelidir.",
                 "daha önce oy kullanmıştır", "Kazanan etkinlik seçildi: ETK-002", "Hafta 52",
                 "toplam oy sayısı: 1 (beklenen: 1)", "Etkinlik silindi", "Üye gruptan silindi", "Grup silindi")) {
             assertTrue(ilk.contains(beklenen), beklenen);

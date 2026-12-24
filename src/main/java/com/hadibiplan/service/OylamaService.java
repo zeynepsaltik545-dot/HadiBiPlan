@@ -1,6 +1,7 @@
 package com.hadibiplan.service;
 
 import com.hadibiplan.exception.OylamaException;
+import com.hadibiplan.model.Etkinlik;
 import com.hadibiplan.model.Oylama;
 import com.hadibiplan.model.OylamaDurumu;
 import com.hadibiplan.interfaces.Oylanabilir;
@@ -32,8 +33,36 @@ public class OylamaService {
     }
 
     /** Grup bütçesine uyan gelecekteki ortak ve gruba ait planları oylamaya sunar. */
-    public List<com.hadibiplan.model.Etkinlik> uygunAdaylar(String grupId) {
+    public List<Etkinlik> uygunAdaylar(String grupId) {
         return new OneriService(veri, grupService).oylanabilirPlanlar(grupId);
+    }
+
+    /** Seçimi doğrular, adayların giriş sırasını korur. */
+    private static List<Etkinlik> secilenAdaylar(List<Etkinlik> uygun, List<String> kimlikler) throws OylamaException {
+        if (kimlikler == null) throw new OylamaException("Aday listesi eksik.");
+        List<Etkinlik> secilen = new ArrayList<>();
+        for (String aday : kimlikler) {
+            var etkinlik = uygun.stream().filter(e -> e.getId().equalsIgnoreCase(aday))
+                    .findFirst().orElseThrow(() -> new OylamaException("Grup bütçesine veya oylama koşullarına uymayan aday: " + aday));
+            if (!secilen.contains(etkinlik)) secilen.add(etkinlik);
+        }
+        if (secilen.size() < 2) throw new OylamaException("En az iki farklı etkinlik seçin.");
+        return secilen;
+    }
+
+    public static Etkinlik ilkAday(List<Etkinlik> uygun, List<String> kimlikler) throws OylamaException {
+        return ilkAday(secilenAdaylar(uygun, kimlikler));
+    }
+
+    private static Etkinlik ilkAday(List<Etkinlik> secilen) {
+        return java.util.Collections.min(secilen, java.util.Comparator.comparing(Etkinlik::getBaslangicZamani));
+    }
+
+    public static void bitisDogrula(LocalDateTime bitis, LocalDateTime ilkBaslangic) throws OylamaException {
+        if (bitis == null || !bitis.isAfter(LocalDateTime.now()))
+            throw new OylamaException("Oylama bitişi şu andan sonra olmalıdır.");
+        if (!bitis.isBefore(ilkBaslangic))
+            throw new OylamaException("Oylama ilk etkinlik başlamadan önce bitmelidir.");
     }
 
     /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
@@ -67,12 +96,10 @@ public class OylamaService {
         }
         grupService.yoneticiDogrula(grupId);
         String id = yeniOylamaIdUret();
-        if (adayEtkinlikIdleri == null) throw new OylamaException("Aday listesi eksik.");
-        var uygun = uygunAdaylar(grupId);
+        var secilen = secilenAdaylar(uygunAdaylar(grupId), adayEtkinlikIdleri);
+        bitisDogrula(bitisTarihi, ilkAday(secilen).getBaslangicZamani());
         Oylama oylama = new Oylama(id, grupId, baslik, bitisTarihi, OylamaDurumu.HAZIR, oyDegistirmeIzni);
-        for (String aday : adayEtkinlikIdleri) {
-            var etkinlik = uygun.stream().filter(e -> e.getId().equalsIgnoreCase(aday))
-                    .findFirst().orElseThrow(() -> new OylamaException("Grup bütçesine veya oylama koşullarına uymayan aday: " + aday));
+        for (var etkinlik : secilen) {
             oylama.adayEkle(etkinlik.getId());
         }
         // Interface referansı (Oylanabilir) kullanımı
