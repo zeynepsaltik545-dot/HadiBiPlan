@@ -164,7 +164,7 @@ classDiagram
 
 Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama ve Raporlama Kuralları* belgesinin 1–12. bölümleri esas alındı. Sunum ve teslimde ayrı *Dönem Projesi Teslim ve Sunum Kılavuzu* esas alındı. Bölüm 14 puanları ölçüt ağırlığıdır. Not tahmini yapılmadı.
 
-JDK 17 ile `mvn -o test` çalıştırıldı. 73 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T73 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
+JDK 17 ile `mvn -o test` çalıştırıldı. 74 test geçti, 0 başarısız, 0 hata, 0 atlanan. T01–T74 kodları aşağıdaki JUnit dizinine karşılık gelir. K, kaynak kod incelemesini, J ise JDK derleyici ağacında açıklama taramasını gösterir. Kod yapıları için K veya J doğrudan kanıttır. Yanındaki test ilgili davranışı kapsar. Sınıf adları aynı isimli .java dosyasını belirtir.
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
@@ -194,7 +194,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 73 test geçti, 0 başarısız, 0 h
 | 4 | Beş setter içinde null, aralık ve özel hata | Kullanici.setAdSoyad() 2–120, ArkadasGrubu.setGrupAdi() 2–120, Oylama.setBaslik() 2–150, Etkinlik.setAd() 2–150 ve setKonum() 1–250 karakter. GecersizAlanException fırlatılır. | Geçti · T29, 15 ret kontrolü |
 | 4 | Tüm model sınıflarında toString | 14 varlıkta doğrudan toString() tanımı var. GrupYoneticisi ve PiknikEtkinligi üst sınıf davranışını kullanır. | Geçti · T31, T32 |
 | 4 | equals, hashCode ve HashSet | Kullanici.equals()/hashCode() harf farkı gözetmeyen kimlik kullanır. ArkadasGrubu.uyeEkle() LinkedHashSet kullanır. Testte doğrudan HashSet iki rolü aynı kimlikte tek kayıt sayar. | Geçti · T03, T17 |
-| 5 | İki sınıfta static alan ve en az iki static metot | VeriYonetimi.toplamKayitSayisi, TarihIslemleri.TARIH_FORMATI. VeriYonetimi.getToplamKayitSayisi(), TarihIslemleri.gunEkle(), gunCikar(). | Geçti · K, T19, T31 |
+| 5 | İki sınıfta static alan ve en az iki static metot | VeriYonetimi.toplamKayitSayisi, TarihIslemleri.TARIH_FORMATI. VeriYonetimi.getToplamKayitSayisi(), TarihIslemleri.gunEkle(), gunCoz(). | Geçti · K, T19, T31 |
 | 5 | static blok, iki final alan ve iki static final sabit | VeriYonetimi static bloğu başlığı, sloganı ve sayacı hazırlar. Kullanici.id ve Etkinlik.id yapıcıda atanır. MeydanOkumaService.TOPLAM_HAFTA ve Etkinlik.HATIRLATMA_ESIK_SAAT sabittir. | Geçti · K, T19, T23 |
 | 5 | final gerekçesi, Singleton, this | VeriYonetimi final ve yapıcısı private. TekOrnek.INSTANCE ilk erişimde oluşturulur. getInstance() aynı nesneyi döndürür. final getId() alt türlerin kimlik kuralını bozmasını önler. this.id = id.trim() alanı parametreden ayırır. | Geçti · K, T17, T19 |
 | 6.1 | İki ayrı kalıtım zinciri ve üç seviye | Kullanici → GrupUyesi → GrupYoneticisi veya StandartUye. Etkinlik → AcikHavaEtkinligi → PiknikEtkinligi ve Etkinlik → KapaliMekanEtkinligi → SinemaEtkinligi. | Geçti · K, T17, T30, T31 |
@@ -203,23 +203,23 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 73 test geçti, 0 başarısız, 0 h
 | 6.3 | En az iki arayüz ve her birinde en az üç metot | Kimlikli 3, Depo 4, Hatirlatilabilir 3, Oylanabilir 3. Kimlikli.kimligiEslesir() depo aramasında çağrılır. | Geçti · K, T18, T20, T32 |
 | 6.3 | Aynı sınıfta extends ve implements, çoklu arayüz, arayüz referansları | GrupUyesi extends Kullanici implements Comparable&lt;GrupUyesi&gt;. Etkinlik üç, Oylama iki arayüz uygular. OylamaService.oyKullan() Oylanabilir, HatirlatmaService.hatirlatmalariTopla() Hatirlatilabilir referansı kullanır. | Geçti · K, T18, T23, T30 |
 | 6.4 | En az beş @Override ve üç overload | Örnek override metotları getRolAdi, yetkiOzetiOlustur, etkinlikTuruAdi, ozelDetayOzeti, planlanmisKopyaOlustur. Overload örnekleri GrupUyesi.ilgiAlaniEkle, GrupService.uyeEkle, OylamaService.oylamaOlustur. | Geçti · K, T03, T22, T30 |
-| 6.4 | Dinamik bağlama, ortak koleksiyon ve güvenli dönüşüm | UyeMenu.uyeleriListele() List&lt;GrupUyesi&gt; içinde iki alt türde getRolAdi() çağırır. EtkinlikService.etkinlikAltSinifDetayi() instanceof sonrasında alt türe dönüştürür. | Geçti · T17, T30, T31 |
-| 6.5 | İç veya anonim sınıf | EtkinlikService.adaGoreSirala() anonim Comparator, HatirlatmaService.HatirlatmaThread iç sınıf kullanır. | Geçti · T10, T23 |
+| 6.4 | Dinamik bağlama, ortak koleksiyon ve güvenli dönüşüm | UyeMenu.uyeleriListele() List&lt;GrupUyesi&gt; içinde iki alt türde getRolAdi() çağırır. UyeDeposu üye kaydını yazarken instanceof sonrasında alt türe dönüştürür. | Geçti · T17, T30, T31 |
+| 6.5 | İç veya anonim sınıf | HatirlatmaService.HatirlatmaThread iç sınıf kullanır. | Geçti · T10, T23 |
 | 7 | En az üç koleksiyon ve arayüz türüyle referans | EtkinlikDeposu.kayitlar List/ArrayList, GrupDeposu.gruplar Map/TreeMap, KatilimDeposu.katilimKayitlari List/LinkedList, GrupUyesi.ilgiAlanlari Set/HashSet, OneriService.uyumHaritasiHesapla() HashMap. | Geçti · K, T03, T11, T15 |
 | 7 | Ekleme, silme, güncelleme, arama, sıralama | EtkinlikDeposu.ekle() add, sil() removeIf, degistir() indexOf ve set, GrupDeposu.sil() remove, KoleksiyonAraclari.dogalSirala() Collections.sort. | Geçti · T01, T10, T20, T28, T31 |
 | 7 | İç içe koleksiyon ve Map dolaşımı | GrupDeposu.getGrupUyeleriMap() Map&lt;String, List&lt;GrupUyesi&gt;&gt; üretir. UyeDeposu.uyeleriKaydet() entrySet(), GrupService.yeniGrupIdUret() keySet() kullanır. | Geçti · K, T19, T22 |
 | 8.1 | Generic sınıf ve sınırlı parametre | EtkinlikDeposu&lt;T extends Etkinlik&gt; ve Depo&lt;T extends Kimlikli&gt;. Piknik alt türünden depo kuruldu. | Geçti · T20 |
 | 8.1 | İki generic metot ve wildcard | KoleksiyonAraclari.filtrele(), dogalSirala(), ortalama(List&lt;? extends Number&gt;). Depo.filtrele(Predicate&lt;? super T&gt;). | Geçti · T10, T20, T30 |
 | 8.2 | Comparable ve doğal sıralama | Etkinlik.compareTo() tarih ve kimlik kullanır. KoleksiyonAraclari.dogalSirala() Collections.sort çağırır. | Geçti · T10, T31 |
-| 8.2 | İki Comparator ve menü seçimi | KoleksiyonAraclari.ButceComparator, UyumComparator ve anonim ad karşılaştırıcısı. EtkinlikMenu.etkinlikSiralamaEkrani() seçenek 1–4. | Geçti · T10, T15, T31 |
-| 9 | En az beş try-catch ve üç hata türü | GirdiYardimcisi.tamSayiOku ve ondalikliOku NumberFormatException, tarihOku ve tarihSaatOku DateTimeParseException, DosyaIslemleri.satirlariYaz IOException yakalar. | Geçti · K, T12, T13, T31 |
+| 8.2 | İki Comparator ve menü seçimi | KoleksiyonAraclari.ButceComparator, UyumComparator ve Comparator.comparing ile ad sıralaması. EtkinlikMenu.etkinlikSiralamaEkrani() seçenek 1–4. | Geçti · T10, T15, T31 |
+| 9 | En az beş try-catch ve üç hata türü | GirdiYardimcisi.tamSayiOku ve ondalikliOku NumberFormatException, tarihSaatOku DateTimeParseException, DosyaIslemleri.satirlariYaz IOException yakalar. | Geçti · K, T12, T13, T31 |
 | 9 | Checked ve unchecked özel hata | OylamaException checked, GecersizButceException, GecersizAlanException ve VeriKayitException unchecked. Oy tekrarı, negatif bütçe, geçersiz metin ve yazma hatası sınandı. | Geçti · T08, T12, T13, T29 |
 | 9 | throws, finally, try-with-resources | OylamaService.oyKullan() throws OylamaException. Main.main() finally ile thread durdurur. DosyaIslemleri.satirlariYaz() yazıcıyı kapatıp geçici dosyayı temizler. | Geçti · K, T13, T23, T31 |
 | 9 | İki yerde ayrı catch blokları, özelden genele | DosyaIslemleri.bufferedReaderIleOku ve scannerIleOku önce FileNotFoundException, sonra IOException, ardından SecurityException yakalar. Sıra derlemeyle kontrol edildi. T25 okuma hatasını sınar, tüm işletim sistemi hatalarını tetiklemez. | Geçti · K, T25 |
 | 10 | Arka plan görevi ve iki thread oluşturma biçimi | HatirlatmaThread extends Thread ile 15 saniyelik tarama. OyKullanmaGorevi implements Runnable ve iki Thread nesnesi. | Geçti · T09, T23, T31 |
 | 10 | Paylaşılan veri ve synchronized gerekçesi | Oylama.oyKullan() aynı kilit altında containsKey ve put yapar. Aksi halde iki görev aynı üyeyi eşzamanlı kabul edip bir oyu ezebilir. Bir başarılı işlem ve tek kalıcı oy doğrulandı. | Geçti · T09, T24 |
 | 10 | join, sleep ve InterruptedException | HatirlatmaThread.run() uyur, durdur() keser, guvenliDurdur() join ile bekler. OylamaService.eszamanliOyTestiCalistir() iki görevi join ile bekler. | Geçti · K, T09, T23 |
-| 11.1 | İki tarih türü, biçimlendirme, karşılaştırma ve hesap | TarihIslemleri LocalDate, LocalDateTime, DateTimeFormatter kullanır. tarihFormatla(), gunEkle(), gunCikar(), Etkinlik.setZamanAraligi() isAfter. | Geçti · T10, T15, T30, T31 |
+| 11.1 | İki tarih türü, biçimlendirme, karşılaştırma ve hesap | TarihIslemleri LocalDate, LocalDateTime, DateTimeFormatter kullanır. tarihFormatla(), gunEkle() ile pozitif veya negatif gün sayısı, Etkinlik.setZamanAraligi() isAfter. | Geçti · T10, T15, T30, T31 |
 | 11.2 | İki veya daha fazla dosya tekniği ve okuma kontrolü | DosyaIslemleri.scannerIleOku() Scanner(File, kodlama) ve hasNextLine, bufferedReaderIleOku() BufferedReader/FileReader ve null kontrolü, satirlariYaz() BufferedWriter/FileWriter. | Geçti · K, T22, T25, T31, T33 |
 | 11.2 | Açılışta okuma, değişiklikleri saklama ve göreli yollar | Main.main() → VeriYonetimi.verileriYukle(). Modül kayıtları ve çıkışta tumVerileriKaydet(). DosyaIslemleri.yolOlustur() File.separator ile data dizinine ulaşır. İkinci açılışta altı dosya aynı kaldı. | Geçti · T22, T27, T31 |
 | 12 | En az sekiz menü maddesi, döngü, seçim, yanlış giriş ve çıkış | MenuYonetimi.baslat() do-while içinde 1–13 seçimlerini app.menu paketindeki sekiz menü sınıfına yönlendirir. Hatalı seçimde tekrar sorar. 0 ile kaydedip çıkar. Kaynak senaryo src/test/resources/konsol-senaryosu.txt. | Geçti · T31 |
@@ -350,6 +350,7 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T71 | konsoldaGecmisBaslangicVeErkenBitisTekrarSorulur() | Hatalı başlangıç ve bitiş için yeniden giriş | Geçti |
 | T72 | oylamaYalnizSecilenEnErkenAdaydanOnceBiter() | Bitiş zamanı, seçilen adayların en erken başlangıcından önce olmalıdır | Geçti |
 | T73 | acikOylamadakiEtkinlikBitisSaatineAlinamaz() | Açık oylama adayının başlangıcı oylama bitişine veya öncesine taşınamaz | Geçti |
+| T74 | tercihListeleriEksiksizOkunur() | Hatalı kategori ve gün listeleri yeniden sorulur. Boş giriş önceki tercihleri korur. |
 
 ### Konsol deneyi
 

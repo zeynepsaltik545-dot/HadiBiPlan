@@ -75,6 +75,7 @@ public abstract class Kullanici implements Kimlikli {
         this.adSoyad = adSoyadDogrula(adSoyad);
     }
 
+    /** Ad ve soyad için giriş kurallarını denetler. */
     private static String adSoyadDogrula(String adSoyad) {
         if (adSoyad == null || adSoyad.trim().length() < 2 || adSoyad.trim().length() > 120) {
             throw new com.hadibiplan.exception.GecersizAlanException("Ad soyad", 2, 120);
@@ -92,6 +93,7 @@ public abstract class Kullanici implements Kimlikli {
         this.eposta = epostaDogrula(eposta);
     }
 
+    /** Girilen e-posta adresinin biçimini kontrol eder. */
     public static String epostaDogrula(String eposta) {
         if (eposta == null || eposta.isBlank()) return "belirtilmedi@hadibiplan.local";
         String adres = eposta.strip();
@@ -111,6 +113,7 @@ public abstract class Kullanici implements Kimlikli {
         this.telefon = telefonDuzenle(telefon);
     }
 
+    /** Telefon numarasını kontrol ederek ortak biçime getirir. */
     private static String telefonDuzenle(String telefon) {
         if (telefon == null || telefon.isBlank() || telefon.equals("-")) return "-";
         return telefonDogrula(telefon);

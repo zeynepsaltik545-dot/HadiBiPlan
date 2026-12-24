@@ -3,7 +3,6 @@ package com.hadibiplan.repository;
 import com.hadibiplan.model.Etkinlik;
 
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import com.hadibiplan.interfaces.Depo;
 import java.util.Collection;
@@ -36,6 +35,7 @@ public final class EtkinlikDeposu<T extends Etkinlik> implements Depo<T> {
         return kayitlar.set(i, yeni);
     }
 
+    /** Kayıt başarısız olursa etkinliği depoya geri koyar. */
     synchronized void geriEkle(int sira, T etkinlik) {
         kayitlar.add(sira, etkinlik);
     }
@@ -74,13 +74,6 @@ public final class EtkinlikDeposu<T extends Etkinlik> implements Depo<T> {
         for (T etkinlik : kaynak) {
             if (!ekle(etkinlik)) throw new IllegalArgumentException("Boş veya tekrarlı etkinlik.");
         }
-    }
-
-    /** Depodaki sırayı değiştirmeden karşılaştırıcıya göre sıralar. */
-    public List<T> siraliGetir(Comparator<? super T> karsilastirici) {
-        List<T> kopya = tumunuGetir();
-        kopya.sort(karsilastirici);
-        return kopya;
     }
 
     /** Yeniden yükleme öncesi bellekteki etkinlikleri kaldırır. */

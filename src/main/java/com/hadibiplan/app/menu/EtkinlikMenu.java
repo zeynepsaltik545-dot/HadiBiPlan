@@ -13,7 +13,6 @@ import com.hadibiplan.service.GrupService;
 import com.hadibiplan.service.HatirlatmaService;
 import com.hadibiplan.util.GirdiYardimcisi;
 import com.hadibiplan.util.KoleksiyonAraclari;
-import com.hadibiplan.util.TarihIslemleri;
 
 import java.io.EOFException;
 import java.time.LocalDateTime;
@@ -28,6 +27,7 @@ public final class EtkinlikMenu {
     private final GirdiYardimcisi girdi;
     private final GrupMenu grupMenu;
 
+    /** Menünün kullanacağı bileşenleri alır. */
     public EtkinlikMenu(GrupService grupService, EtkinlikService etkinlikService,
             HatirlatmaService hatirlatmaService, GirdiYardimcisi girdi,
             GrupMenu grupMenu) {
@@ -55,9 +55,7 @@ public final class EtkinlikMenu {
 
         System.out.println("\n--- B) Geçmiş / Tamamlanmış Etkinlikler ---");
         if (gecmis.isEmpty()) {
-            java.time.LocalDate birHaftaOnce = TarihIslemleri.gunCikar(java.time.LocalDate.now(), 7);
-            System.out.println("  (Geçmiş etkinlik kaydı yok. Örnek tarih penceresi başlangıcı: "
-                    + TarihIslemleri.tarihFormatla(birHaftaOnce) + ")");
+            System.out.println("  Henüz tamamlanan etkinlik yok.");
         } else {
             KoleksiyonAraclari.etkinlikOzetiYazdir(gecmis);
         }
@@ -66,11 +64,11 @@ public final class EtkinlikMenu {
         KoleksiyonAraclari.etkinlikOzetiYazdir(sablonlar);
 
         if (!planli.isEmpty() || !gecmis.isEmpty()) {
-            String detayId = girdi.metinOku("\nAlt sınıf detayı görmek istediğiniz etkinlik ID (boş=geç): ");
+            String detayId = girdi.metinOku("\nEtkinlik detayları için ID girin (boş=geri): ");
             if (!detayId.isEmpty()) {
                 Etkinlik secilen = etkinlikService.etkinlikBul(detayId);
                 if (secilen != null) {
-                    System.out.println("  " + etkinlikService.etkinlikAltSinifDetayi(secilen));
+                    System.out.println("  " + secilen.ozelDetayOzeti());
                 } else {
                     System.out.println("  [!] Etkinlik bulunamadı.");
                 }
@@ -78,7 +76,6 @@ public final class EtkinlikMenu {
         }
     }
 
-    // ==================== 5. ETKİNLİK EKLE / DÜZENLE / SİL ====================
     /** Etkinlik alt menüsündeki seçimi işler. */
     public void etkinlikIslemleri() throws EOFException {
         System.out.println("=== ETKİNLİK EKLE / DÜZENLE / SİL ===");
@@ -295,6 +292,7 @@ public final class EtkinlikMenu {
         }
     }
 
+    /** Geçmişte kalan başlangıçları reddeder. */
     private LocalDateTime baslangicOku(String istem) throws EOFException {
         while (true) {
             var bas = girdi.tarihSaatOku(istem);
@@ -307,6 +305,7 @@ public final class EtkinlikMenu {
         }
     }
 
+    /** Başlangıçtan sonraki bir bitiş zamanını okur. */
     private LocalDateTime bitisOku(String istem, LocalDateTime bas) throws EOFException {
         while (true) {
             var bit = girdi.tarihSaatOku(istem);
@@ -330,10 +329,7 @@ public final class EtkinlikMenu {
 
     /** Numaralı listeden seçilen kategoriyi döndürür. */
     private EtkinlikKategorisi kategoriSec() throws EOFException {
-        EtkinlikKategorisi[] liste = EtkinlikKategorisi.values();
-        for (int i = 0; i < liste.length; i++) {
-            System.out.printf("   %d. %s (%s)%n", i + 1, liste[i].name(), liste[i].getGorunenAd());
-        }
+        EtkinlikKategorisi[] liste = girdi.kategorileriGoster();
         int no = girdi.tamSayiOku("Kategori no: ", 1, liste.length);
         return liste[no - 1];
     }
@@ -372,7 +368,6 @@ public final class EtkinlikMenu {
         KoleksiyonAraclari.etkinlikOzetiYazdir(sirali);
     }
 
-    // ==================== 10. YAKLAŞAN ETKİNLİKLER ====================
     /** Gelecek planları ve yeni hatırlatmaları listeler. */
     public void yaklasanEtkinliklerEkrani() {
         System.out.println("=== YAKLAŞAN ETKİNLİKLER ===");

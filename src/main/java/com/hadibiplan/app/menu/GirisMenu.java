@@ -11,6 +11,7 @@ public final class GirisMenu {
     private final GrupService grupService;
     private final GirdiYardimcisi girdi;
 
+    /** Menünün kullanacağı bileşenleri alır. */
     public GirisMenu(GrupService grupService, GirdiYardimcisi girdi) {
         this.grupService = grupService;
         this.girdi = girdi;
@@ -45,6 +46,7 @@ public final class GirisMenu {
         return parola;
     }
 
+    /** Açık oturumu kontrol edip üyeyi döndürür. */
     GrupUyesi oturumGerekli() {
         var uye = grupService.oturumSahibi();
         if (uye == null) throw new SecurityException("Önce 13. menüden giriş yapın.");

@@ -17,6 +17,7 @@ public final class UyeMenu {
     private final GirisMenu girisMenu;
     private final GrupMenu grupMenu;
 
+    /** Menünün kullanacağı bileşenleri alır. */
     public UyeMenu(GrupService grupService, GirdiYardimcisi girdi, GirisMenu girisMenu,
             GrupMenu grupMenu) {
         this.grupService = grupService;
@@ -49,12 +50,12 @@ public final class UyeMenu {
                 uyeleriListele(grup.getGrupId());
                 break;
             case 2:
-                String ad = girdi.zorunluMetinOku("Üye ad soyad: ");
-                String eposta = iletisimOku("E-posta (opsiyonel): ", Kullanici::epostaDogrula);
-                String tel = iletisimOku("Telefon (opsiyonel): ", Kullanici::telefonDogrula);
-                boolean yonetici = girdi.evetHayirOku("Yönetici yetkisi verilsin mi?");
                 try {
                     grupService.uyeEklemeIzniDogrula(grup.getGrupId());
+                    String ad = girdi.zorunluMetinOku("Üye ad soyad: ");
+                    String eposta = iletisimOku("E-posta (opsiyonel): ", Kullanici::epostaDogrula);
+                    String tel = iletisimOku("Telefon (opsiyonel): ", Kullanici::telefonDogrula);
+                    boolean yonetici = girdi.evetHayirOku("Yönetici yetkisi verilsin mi?");
                     char[] parola = girisMenu.parolaOku("Yeni üyenin parolası (en az 10 karakter): ");
                     GrupUyesi yeni;
                     try {
@@ -108,7 +109,8 @@ public final class UyeMenu {
                     u.getId(), u.getAdSoyad(), u.getRolAdi(), butce, grupService.uyeDetayliRolMetni(u));
             System.out.printf("             İlgi: %s | Müsait Gün: %s | Saat: %s-%s%n",
                     u.getIlgiAlanlari().isEmpty() ? "Girilmedi" : u.getIlgiAlanlari(),
-                    u.getMusaitGunler().isEmpty() ? "Girilmedi" : u.getMusaitGunler(),
+                    u.getMusaitGunler().isEmpty() ? "Girilmedi" : u.getMusaitGunler().stream().sorted()
+                            .map(TarihIslemleri::gunTurkceAdi).toList(),
                     TarihIslemleri.saatFormatla(u.getMusaitBaslangic()),
                     TarihIslemleri.saatFormatla(u.getMusaitBitis()));
         }

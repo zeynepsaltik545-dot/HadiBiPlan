@@ -19,6 +19,7 @@ public final class OneriMenu {
     private final EtkinlikMenu etkinlikMenu;
     private final OylamaMenu oylamaMenu;
 
+    /** Menünün kullanacağı bileşenleri alır. */
     public OneriMenu(EtkinlikService etkinlikService, KatilimService katilimService,
             GirdiYardimcisi girdi, GrupMenu grupMenu, EtkinlikMenu etkinlikMenu,
             OylamaMenu oylamaMenu) {

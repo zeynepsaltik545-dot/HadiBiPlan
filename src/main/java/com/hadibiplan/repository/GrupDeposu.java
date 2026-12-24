@@ -17,19 +17,23 @@ final class GrupDeposu {
     private final Map<String, ArkadasGrubu> gruplar = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
     private final Map<String, boolean[]> haftalikIlerleme = new HashMap<>();
 
+    /** Bellekteki kayıtları temizler. */
     void temizle() {
         gruplar.clear();
         haftalikIlerleme.clear();
     }
 
+    /** Depodaki kayıt sayısını verir. */
     int boyut() {
         return gruplar.size();
     }
 
+    /** Kimliğe göre grubu arar. */
     ArkadasGrubu bul(String id) {
         return gruplar.get(id);
     }
 
+    /** Belirtilen kaydı depodan kaldırır. */
     ArkadasGrubu sil(String id) {
         var grup = gruplar.remove(id);
         if (grup != null) haftalikIlerleme.remove(grup.getId());

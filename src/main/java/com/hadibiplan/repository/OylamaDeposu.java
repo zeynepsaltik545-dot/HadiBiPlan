@@ -15,22 +15,27 @@ import java.util.TreeMap;
 final class OylamaDeposu {
     private final Map<String, Oylama> oylamalar = new TreeMap<>(String.CASE_INSENSITIVE_ORDER);
 
+    /** Bellekteki kayıtları temizler. */
     void temizle() {
         oylamalar.clear();
     }
 
+    /** Depodaki kayıt sayısını verir. */
     int boyut() {
         return oylamalar.size();
     }
 
+    /** Belirtilen kaydı depodan kaldırır. */
     void sil(String id) {
         oylamalar.remove(id);
     }
 
+    /** Gruba ait oylamaları kaldırır. */
     void grupOylamalariniSil(String grupId) {
         oylamalar.values().removeIf(o -> grupId.equalsIgnoreCase(o.getGrupId()));
     }
 
+    /** Etkinliğin oylama adayları arasında olup olmadığını kontrol eder. */
     boolean adayMi(String etkinlikId) {
         return oylamalar.values().stream().anyMatch(o -> o.getAdayEtkinlikIdleri()
                 .stream().anyMatch(etkinlikId::equalsIgnoreCase));

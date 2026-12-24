@@ -22,11 +22,6 @@ public class OylamaService {
     private final GrupService grupService;
 
     /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
-    public OylamaService(VeriYonetimi veri) {
-        this(veri, new GrupService(veri));
-    }
-
-    /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
     public OylamaService(VeriYonetimi veri, GrupService grupService) {
         this.veri = veri;
         this.grupService = grupService;
@@ -50,14 +45,17 @@ public class OylamaService {
         return secilen;
     }
 
+    /** En erken başlayacak adayı bulur. */
     public static Etkinlik ilkAday(List<Etkinlik> uygun, List<String> kimlikler) throws OylamaException {
         return ilkAday(secilenAdaylar(uygun, kimlikler));
     }
 
+    /** En erken başlayacak adayı bulur. */
     private static Etkinlik ilkAday(List<Etkinlik> secilen) {
         return java.util.Collections.min(secilen, java.util.Comparator.comparing(Etkinlik::getBaslangicZamani));
     }
 
+    /** Oylamanın ilk etkinlikten önce kapanmasını zorunlu tutar. */
     public static void bitisDogrula(LocalDateTime bitis, LocalDateTime ilkBaslangic) throws OylamaException {
         if (bitis == null || !bitis.isAfter(LocalDateTime.now()))
             throw new OylamaException("Oylama bitişi şu andan sonra olmalıdır.");
@@ -67,19 +65,7 @@ public class OylamaService {
 
     /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
     public String yeniOylamaIdUret() {
-        int maks = 0;
-        for (String id : veri.getOylamalar().keySet()) {
-            if (id.startsWith("OYL-")) {
-                try {
-                    int n = Integer.parseInt(id.substring(4));
-                    if (n > maks) {
-                        maks = n;
-                    }
-                } catch (NumberFormatException ignored) {
-                }
-            }
-        }
-        return veri.yeniIdUret("OYL", maks + 1);
+        return veri.yeniIdUret("OYL", veri.getOylamalar().values());
     }
 
     /** Grubu ve adayları doğruladıktan sonra oylamayı açar. */
@@ -179,6 +165,7 @@ public class OylamaService {
         }
     }
 
+    /** Oylama sonucunda gösterilecek mesajı oluşturur. */
     private String kazananMesaji(String id) {
         var etkinlik = veri.getEtkinlikDeposu().idIleBul(id);
         return "Kazanan etkinlik seçildi: " + id + (etkinlik == null ? "" : " (" + etkinlik.getAd() + ")");

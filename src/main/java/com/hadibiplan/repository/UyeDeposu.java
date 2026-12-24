@@ -21,6 +21,7 @@ import java.util.Set;
 final class UyeDeposu {
     private final GrupDeposu grupDeposu;
 
+    /** Üye kayıtlarının bağlı olduğu depoyu hazırlar. */
     UyeDeposu(GrupDeposu grupDeposu) {
         this.grupDeposu = grupDeposu;
     }

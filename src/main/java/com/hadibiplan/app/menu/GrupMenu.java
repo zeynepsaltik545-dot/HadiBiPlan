@@ -16,6 +16,7 @@ public final class GrupMenu {
     private final GirdiYardimcisi girdi;
     private final GirisMenu girisMenu;
 
+    /** Menünün kullanacağı bileşenleri alır. */
     public GrupMenu(GrupService grupService, MeydanOkumaService meydanOkumaService,
             GirdiYardimcisi girdi, GirisMenu girisMenu) {
         this.grupService = grupService;

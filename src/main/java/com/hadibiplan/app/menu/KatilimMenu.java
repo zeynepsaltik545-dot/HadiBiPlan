@@ -19,6 +19,7 @@ public final class KatilimMenu {
     private final GirdiYardimcisi girdi;
     private final GirisMenu girisMenu;
 
+    /** Menünün kullanacağı bileşenleri alır. */
     public KatilimMenu(EtkinlikService etkinlikService, KatilimService katilimService,
             GirdiYardimcisi girdi, GirisMenu girisMenu) {
         this.etkinlikService = etkinlikService;

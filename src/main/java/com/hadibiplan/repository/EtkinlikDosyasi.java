@@ -18,6 +18,7 @@ import java.util.List;
 final class EtkinlikDosyasi {
     private final EtkinlikDeposu<Etkinlik> etkinlikDeposu;
 
+    /** Etkinlik dosyası işlemleri için yardımcı sınıftır. */
     EtkinlikDosyasi(EtkinlikDeposu<Etkinlik> etkinlikDeposu) {
         this.etkinlikDeposu = etkinlikDeposu;
     }

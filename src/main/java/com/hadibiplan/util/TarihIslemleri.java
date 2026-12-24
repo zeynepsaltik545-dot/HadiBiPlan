@@ -73,11 +73,6 @@ public final class TarihIslemleri {
         return tarih.plusDays(gunSayisi);
     }
 
-    /** Verilen tarihten belirtilen gün kadar geriye gider. */
-    public static LocalDate gunCikar(LocalDate tarih, long gunSayisi) {
-        return tarih.minusDays(gunSayisi);
-    }
-
     /**
      * İki tarih-saat arasında karşılaştırma yapar (zaman1 gelecekte mi?).
      */
@@ -87,52 +82,22 @@ public final class TarihIslemleri {
 
     /** Haftanın gününü Türkçe adıyla gösterir. */
     public static String gunTurkceAdi(DayOfWeek gun) {
-        if (gun == null) {
-            return "-";
-        }
-        switch (gun) {
-            case MONDAY:
-                return "Pazartesi";
-            case TUESDAY:
-                return "Salı";
-            case WEDNESDAY:
-                return "Çarşamba";
-            case THURSDAY:
-                return "Perşembe";
-            case FRIDAY:
-                return "Cuma";
-            case SATURDAY:
-                return "Cumartesi";
-            case SUNDAY:
-                return "Pazar";
-            default:
-                return gun.name();
-        }
+        return gun == null ? "-" : gun.getDisplayName(java.time.format.TextStyle.FULL, Locale.forLanguageTag("tr"));
     }
 
-    /** Gün adını veya kısaltmasını haftanın gününe dönüştürür. */
+    /** Tam gün adını veya kısaltmasını okur. Tanınmayan değerlerde null döner. */
     public static DayOfWeek gunCoz(String metin) {
-        if (metin == null || metin.trim().isEmpty()) {
-            return null;
-        }
-        String temiz = metin.trim().toUpperCase(new Locale("tr", "TR"));
-        if (temiz.startsWith("PZT") || temiz.startsWith("PAZART") || temiz.equals("MONDAY")) {
-            return DayOfWeek.MONDAY;
-        } else if (temiz.startsWith("SAL") || temiz.equals("TUESDAY")) {
-            return DayOfWeek.TUESDAY;
-        } else if (temiz.startsWith("CAR") || temiz.startsWith("ÇAR") || temiz.equals("WEDNESDAY")) {
-            return DayOfWeek.WEDNESDAY;
-        } else if (temiz.startsWith("PER") || temiz.equals("THURSDAY")) {
-            return DayOfWeek.THURSDAY;
-        } else if (temiz.startsWith("CUM") && !temiz.startsWith("CUMA") && !temiz.startsWith("CUMART")) {
-            return DayOfWeek.FRIDAY;
-        } else if (temiz.startsWith("CMT") || temiz.startsWith("CUMART") || temiz.equals("SATURDAY")) {
-            return DayOfWeek.SATURDAY;
-        } else if (temiz.startsWith("CUMA") || temiz.equals("FRIDAY")) {
-            return DayOfWeek.FRIDAY;
-        } else if (temiz.startsWith("PAZ") || temiz.startsWith("PZR") || temiz.equals("SUNDAY")) {
-            return DayOfWeek.SUNDAY;
-        }
-        return null;
+        if (metin == null) return null;
+        String ad = metin.strip().toUpperCase(Locale.ROOT).replace('İ', 'I');
+        return switch (ad) {
+            case "PZT", "PAZARTESI", "MONDAY" -> DayOfWeek.MONDAY;
+            case "SAL", "SALI", "TUESDAY" -> DayOfWeek.TUESDAY;
+            case "ÇAR", "CAR", "ÇARŞAMBA", "CARSAMBA", "WEDNESDAY" -> DayOfWeek.WEDNESDAY;
+            case "PER", "PERŞEMBE", "PERSEMBE", "THURSDAY" -> DayOfWeek.THURSDAY;
+            case "CUM", "CUMA", "FRIDAY" -> DayOfWeek.FRIDAY;
+            case "CMT", "CUMARTESI", "SATURDAY" -> DayOfWeek.SATURDAY;
+            case "PAZ", "PZR", "PAZAR", "SUNDAY" -> DayOfWeek.SUNDAY;
+            default -> null;
+        };
     }
 }

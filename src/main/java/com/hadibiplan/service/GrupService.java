@@ -11,7 +11,6 @@ import com.hadibiplan.repository.VeriYonetimi;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -30,39 +29,14 @@ public class GrupService {
 
     /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
     public String yeniGrupIdUret() {
-        int maks = 0;
-        for (String id : veri.getGruplar().keySet()) {
-            if (id.startsWith("GRP-")) {
-                try {
-                    int n = Integer.parseInt(id.substring(4));
-                    if (n > maks) {
-                        maks = n;
-                    }
-                } catch (NumberFormatException ignored) {
-                    // Özel formatlı ID varsa atla
-                }
-            }
-        }
-        return veri.yeniIdUret("GRP", maks + 1);
+        return veri.yeniIdUret("GRP", veri.getGruplar().values());
     }
 
     /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
     public String yeniUyeIdUret() {
-        int maks = 0;
-        for (Collection<GrupUyesi> liste : veri.getGrupUyeleriMap().values()) {
-            for (GrupUyesi u : liste) {
-                if (u.getId().startsWith("UYE-")) {
-                    try {
-                        int n = Integer.parseInt(u.getId().substring(4));
-                        if (n > maks) {
-                            maks = n;
-                        }
-                    } catch (NumberFormatException ignored) {
-                    }
-                }
-            }
-        }
-        return veri.yeniIdUret("UYE", maks + 1);
+        List<GrupUyesi> uyeler = new ArrayList<>();
+        for (var grup : veri.getGruplar().values()) uyeler.addAll(grup.getUyeler());
+        return veri.yeniIdUret("UYE", uyeler);
     }
 
     private volatile GrupUyesi oturum;

@@ -1,5 +1,6 @@
 package com.hadibiplan.repository;
 
+import com.hadibiplan.interfaces.Kimlikli;
 import com.hadibiplan.model.ArkadasGrubu;
 import com.hadibiplan.model.Etkinlik;
 import com.hadibiplan.model.GrupUyesi;
@@ -53,6 +54,7 @@ public final class VeriYonetimi {
     private final KatilimDeposu katilimDeposu = new KatilimDeposu();
     private final List<String> yuklemeUyarilari = new ArrayList<>();
 
+    /** Tek örnek oluşturulmasını sağlamak için dışarıdan çağrılamaz. */
     private VeriYonetimi() {
     }
 
@@ -79,9 +81,21 @@ public final class VeriYonetimi {
         }
     }
 
-    /** Öneki ve sıra numarasını ETK-001 gibi sabit biçimli kayıt kimliğine dönüştürür. */
-    public String yeniIdUret(String onek, int siraNo) {
-        return String.format(java.util.Locale.ROOT, "%s-%03d", onek, siraNo);
+    /** GRP-001 gibi kimliklerde en büyük numarayı bulur. Şablonlar sayılmaz. */
+    public String yeniIdUret(String onek, Iterable<? extends Kimlikli> kayitlar) {
+        String baslangic = onek + "-";
+        int enBuyuk = 0;
+        for (Kimlikli kayit : kayitlar) {
+            String id = kayit.getId();
+            if (!id.startsWith(baslangic)) continue;
+            try {
+                int numara = Integer.parseInt(id.substring(baslangic.length()));
+                enBuyuk = Math.max(enBuyuk, numara);
+            } catch (NumberFormatException e) {
+                // Sayı ile bitmeyen özel kimlikler sıraya katılmaz.
+            }
+        }
+        return String.format(java.util.Locale.ROOT, "%s%03d", baslangic, enBuyuk + 1);
     }
 
     /** Diskteki dosyaları değiştirmeden bellek durumunu sıfırlar. */
@@ -241,6 +255,7 @@ public final class VeriYonetimi {
         oylamaDeposu.oylamaEkle(oylama);
     }
 
+    /** Yeni oylamayı ekler ve kayıt hatasında geri alır. */
     public synchronized void oylamaEkleVeKaydet(Oylama oylama) {
         oylamaEkle(oylama);
         geriAlmaliKaydet(this::oylamalariKaydet, () -> oylamaDeposu.sil(oylama.getId()));
@@ -251,6 +266,7 @@ public final class VeriYonetimi {
         katilimDeposu.katilimEkle(kayit);
     }
 
+    /** Katılımı ekler ve kayıt hatasında geri alır. */
     public synchronized void katilimEkleVeKaydet(KatilimKaydi kayit) {
         katilimEkle(kayit);
         geriAlmaliKaydet(this::katilimlariKaydet, () -> katilimDeposu.sil(kayit));

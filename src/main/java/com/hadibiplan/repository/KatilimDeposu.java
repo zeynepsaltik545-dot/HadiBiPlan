@@ -15,27 +15,33 @@ import java.util.Set;
 final class KatilimDeposu {
     private final List<KatilimKaydi> katilimKayitlari = new LinkedList<>();
 
+    /** Bellekteki kayıtları temizler. */
     void temizle() {
         katilimKayitlari.clear();
     }
 
+    /** Depodaki kayıt sayısını verir. */
     int boyut() {
         return katilimKayitlari.size();
     }
 
+    /** Belirtilen kaydı depodan kaldırır. */
     void sil(KatilimKaydi kayit) {
         katilimKayitlari.remove(kayit);
     }
 
+    /** Silinen kayıtlarla ilişkili katılım bilgilerini kaldırır. */
     void iliskiliKayitlariSil(Set<String> etkinlikler, Set<String> uyeler) {
         katilimKayitlari.removeIf(k -> etkinlikler.contains(k.getEtkinlikId()) || uyeler.contains(k.getUyeId()));
     }
 
+    /** Etkinliğe katılacağını bildiren üyeleri sayar. */
     long katilanSayisi(String id) {
         return katilimKayitlari.stream().filter(k -> id.equalsIgnoreCase(k.getEtkinlikId())
                 && k.getDurum() == KatilimDurumu.KATILIYOR).count();
     }
 
+    /** Üyenin bu etkinlik için kaydı olup olmadığını kontrol eder. */
     boolean kayitVarMi(String id) {
         return katilimKayitlari.stream().anyMatch(k -> id.equalsIgnoreCase(k.getEtkinlikId()));
     }

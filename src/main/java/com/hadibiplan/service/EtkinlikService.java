@@ -1,21 +1,15 @@
 package com.hadibiplan.service;
 
-import com.hadibiplan.model.AcikHavaEtkinligi;
-import com.hadibiplan.model.ArkadasGrubu;
 import com.hadibiplan.model.Etkinlik;
 import com.hadibiplan.model.EtkinlikDurumu;
-import com.hadibiplan.model.KapaliMekanEtkinligi;
 import com.hadibiplan.model.OneriSonucu;
 import com.hadibiplan.model.OylamaDurumu;
-import com.hadibiplan.model.PiknikEtkinligi;
-import com.hadibiplan.model.SinemaEtkinligi;
 import com.hadibiplan.repository.VeriYonetimi;
 import com.hadibiplan.util.KoleksiyonAraclari;
 import com.hadibiplan.util.TarihIslemleri;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -32,9 +26,6 @@ import java.util.stream.Collectors;
  */
 public class EtkinlikService {
 
-    public static final float AGIRLIK_ILGI = OneriService.AGIRLIK_ILGI;
-    public static final float AGIRLIK_BUTCE = OneriService.AGIRLIK_BUTCE;
-    public static final float AGIRLIK_KONUM = OneriService.AGIRLIK_KONUM;
 
     private final VeriYonetimi veri;
     private final GrupService grupService;
@@ -49,19 +40,7 @@ public class EtkinlikService {
 
     /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
     public String yeniEtkinlikIdUret() {
-        int maks = 0;
-        for (Etkinlik e : veri.getEtkinlikDeposu().tumunuGetir()) {
-            if (e.getId().startsWith("ETK-")) {
-                try {
-                    int n = Integer.parseInt(e.getId().substring(4));
-                    if (n > maks) {
-                        maks = n;
-                    }
-                } catch (NumberFormatException ignored) {
-                }
-            }
-        }
-        return veri.yeniIdUret("ETK", maks + 1);
+        return veri.yeniIdUret("ETK", veri.getEtkinlikDeposu().tumunuGetir());
     }
 
     /** Gruba bağlı planlarda o grubun yöneticisini, ortak planlarda aktif yönetici arar. */
@@ -234,11 +213,6 @@ public class EtkinlikService {
         return oneriler.akilliOnerilerUret(grupId);
     }
 
-    /** Kişiselleştirilmemiş şablonları belirtilen sınırlara göre süzer. */
-    public List<OneriSonucu> genelAlternatifleriOlustur(Double butce, String aciklama) {
-        return oneriler.genelAlternatifleriOlustur(butce, aciklama);
-    }
-
     /** Her etkinlik kimliğini grup uyum yüzdesiyle eşler. */
     public Map<String, Double> uyumHaritasiHesapla(String grupId, List<Etkinlik> kaynak) {
         return oneriler.uyumHaritasiHesapla(grupId, kaynak);
@@ -251,56 +225,25 @@ public class EtkinlikService {
 
     /** En düşük maliyetli etkinliği başa alır. */
     public List<Etkinlik> butceyeGoreSirala(List<Etkinlik> kaynak) {
-        List<Etkinlik> kopya = new ArrayList<>(kaynak);
-        Collections.sort(kopya, new KoleksiyonAraclari.ButceComparator());
-        return kopya;
+        return sirala(kaynak, new KoleksiyonAraclari.ButceComparator());
     }
 
     /** En yüksek grup uyumuna sahip etkinlikleri öne alır. */
     public List<Etkinlik> uyumaGoreSirala(String grupId, List<Etkinlik> kaynak) {
         Map<String, Double> harita = uyumHaritasiHesapla(grupId, kaynak);
-        List<Etkinlik> kopya = new ArrayList<>(kaynak);
-        kopya.sort(new KoleksiyonAraclari.UyumComparator(harita));
-        return kopya;
+        return sirala(kaynak, new KoleksiyonAraclari.UyumComparator(harita));
     }
 
-    /**
-     * Anonymous inner class örneği: Etkinlikleri adına göre alfabetik sıralar.
-     */
+    /** Ad sıralaması da diğer sıralamalar gibi bir kopya üzerinde çalışır. */
     public List<Etkinlik> adaGoreSirala(List<Etkinlik> kaynak) {
+        return sirala(kaynak, Comparator.comparing(Etkinlik::getAd, String.CASE_INSENSITIVE_ORDER));
+    }
+
+    /** Asıl listedeki sırayı değiştirmeden verilen ölçüte göre sıralar. */
+    private List<Etkinlik> sirala(List<Etkinlik> kaynak, Comparator<Etkinlik> olcut) {
         List<Etkinlik> kopya = new ArrayList<>(kaynak);
-        kopya.sort(new Comparator<Etkinlik>() {
-            /** İki etkinliğin bu sıralama ölçütündeki göreli konumunu verir. */
-            @Override
-            public int compare(Etkinlik e1, Etkinlik e2) {
-                return e1.getAd().compareToIgnoreCase(e2.getAd());
-            }
-        });
+        kopya.sort(olcut);
         return kopya;
     }
 
-    /**
-     * instanceof + güvenli downcasting ile alt sınıf özel detaylarını döndürür.
-     */
-    public String etkinlikAltSinifDetayi(Etkinlik e) {
-        if (e instanceof PiknikEtkinligi) {
-            PiknikEtkinligi p = (PiknikEtkinligi) e;
-            return "Piknik Özeti -> " + p.ozelDetayOzeti();
-        } else if (e instanceof SinemaEtkinligi) {
-            SinemaEtkinligi s = (SinemaEtkinligi) e;
-            return "Sinema Özeti -> " + s.ozelDetayOzeti();
-        } else if (e instanceof AcikHavaEtkinligi) {
-            AcikHavaEtkinligi a = (AcikHavaEtkinligi) e;
-            return "Açık Hava Özeti -> " + a.ozelDetayOzeti();
-        } else if (e instanceof KapaliMekanEtkinligi) {
-            KapaliMekanEtkinligi k = (KapaliMekanEtkinligi) e;
-            return "Kapalı Mekan Özeti -> " + k.ozelDetayOzeti();
-        }
-        return e.ozelDetayOzeti();
-    }
-
-    /** Etkinlik işlemi için grubu kimliğinden bulur. */
-    public ArkadasGrubu grubuGetir(String grupId) {
-        return grupService.grupBul(grupId);
-    }
 }

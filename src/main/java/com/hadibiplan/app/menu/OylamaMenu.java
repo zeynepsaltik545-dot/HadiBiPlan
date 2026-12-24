@@ -20,6 +20,7 @@ public final class OylamaMenu {
     private final GirisMenu girisMenu;
     private final GrupMenu grupMenu;
 
+    /** Menünün kullanacağı bileşenleri alır. */
     public OylamaMenu(OylamaService oylamaService, GirdiYardimcisi girdi, GirisMenu girisMenu,
             GrupMenu grupMenu) {
         this.oylamaService = oylamaService;

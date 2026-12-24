@@ -2,9 +2,9 @@
 
 21 Aralık 2026 • Yetki düzeltmesi öncesindeki denetim
 
-**22 Aralık 2026** • 52 test geçti. Oturum, öneriden oylama ve kurtarma sonuçları PROJE_DOKUMANTASYONU.md içindeki T45–T51 ile birlikte değerlendirilmelidir.
+**24 Aralık 2026** • Geçici kopyada `mvn -o test` ile 74 test geçti. Güncel test dizini PROJE_DOKUMANTASYONU.md dosyasındadır.
 
-Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test geçti, başarısız, hatalı ve atlanan test sayıları sıfır. Ana kaynaklar ve gerçek veri dosyaları değiştirilmedi. T kodları [proje raporunun test dizinine](PROJE_DOKUMANTASYONU.md#test-kanıtları) aittir. “Ek deney” ifadesi geçici kopyada çalıştırılan, 34 teste dahil olmayan kontrolleri belirtir.
+Aşağıdaki ek deneyler önceki denetimin bulgularıdır. Güncel JUnit toplamına dahil değildir.
 
 ## İşlevler
 
@@ -41,6 +41,6 @@ Projenin geçici kopyasında `mvn -o -q clean test` çalıştırıldı. 34 test 
 
 - Hocanın 12 başlığına göre dosya, metot ve test eşlemesi PROJE_DOKUMANTASYONU.md bölüm 2'de. T32 yapısal alt sınırları denetliyor. Bu kontrol tek başına rol ve öneri iş kurallarını kanıtlamıyor.
 - Uygulama 8 pakete ayrılmış. Enum, lambda, Stream ve JUnit mevcut. Kişisel puan, liderlik tablosu veya grup içi görev paylaşımı görülmedi.
-- Statik çağrı taramasında EtkinlikDeposu.siraliGetir, EtkinlikService.grubuGetir, GirdiYardimcisi.tarihOku ve TarihIslemleri.gunTurkceAdi için doğrudan çağrı saptanmadı. Silme öncesinde dış kullanım incelenmeli.
-- README, Mermaid UML, paket açıklaması, test dizini, gereksinim tablosu ve görev taslağı mevcut. Çalışma klasörü Git deposu değil. Harici GitHub deposu doğrulanmadı.
+- Kullanılmayan sıralama, grup arama ve tarih okuma yardımcıları kaldırıldı. Üye ekranında günler gunTurkceAdi ile Türkçe gösteriliyor.
+- README, Mermaid UML, paket açıklaması, test dizini, gereksinim tablosu ve görev taslağı mevcut. Çalışma klasöründe Git kullanılıyor. Harici GitHub deposu doğrulanmadı.
 - Proje klasöründe PDF rapor, PDF/PPTX sunum ve teslim ZIP'i yok. README ve rapor başında video adresi yerine yer tutucu var. Video kaydı, gerçek görev dağılımı, farklı bilgisayarda çalışma ve Classroom teslimi doğrulanamadı.

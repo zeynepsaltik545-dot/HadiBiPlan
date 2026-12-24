@@ -88,14 +88,6 @@ public final class OneriService {
         return kisisellestirilmis;
     }
 
-    /**
-     * Genel alternatif şablonlarını oluşturur. Açık bir maksimum bütçe varsa onu aşan şablonu
-     * uygunmuş gibi göstermez (kesin bütçe kuralı).
-     */
-    public List<OneriSonucu> genelAlternatifleriOlustur(Double grupMaksButce, String aciklama) {
-        return genelAlternatifleriOlustur(0, grupMaksButce, aciklama);
-    }
-
     /** Kişiselleştirilmemiş şablonları belirtilen sınırlara göre süzer. */
     private List<OneriSonucu> genelAlternatifleriOlustur(int kisi, Double grupMaksButce, String aciklama) {
         List<OneriSonucu> liste = new ArrayList<>();

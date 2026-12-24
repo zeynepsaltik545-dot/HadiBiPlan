@@ -32,6 +32,7 @@ public final class ProfilMenu {
     private final GirdiYardimcisi girdi;
     private final GirisMenu girisMenu;
 
+    /** Menünün kullanacağı bileşenleri alır. */
     public ProfilMenu(VeriYonetimi veri, GrupService grupService, EtkinlikService etkinlikService,
             OylamaService oylamaService, MeydanOkumaService meydanOkumaService,
             GirdiYardimcisi girdi, GirisMenu girisMenu) {
@@ -77,6 +78,7 @@ public final class ProfilMenu {
         }
     }
 
+    /** Üyenin henüz oy vermediği açık oylamaları sayar. */
     private long bekleyenOylamaSayisi(GrupUyesi uye, LocalDateTime simdi) {
         var acik = oylamaService.tumOylamalariGetir().stream()
                 .filter(o -> uye.getGrupId().equalsIgnoreCase(o.getGrupId()))
@@ -103,34 +105,12 @@ public final class ProfilMenu {
 
             Set<EtkinlikKategorisi> ilgiler = uye.getIlgiAlanlari();
             if (girdi.evetHayirOku("İlgi alanlarını güncellemek ister misiniz?")) {
-                System.out.println("  Kategoriler:");
-                EtkinlikKategorisi[] tumKat = EtkinlikKategorisi.values();
-                for (int i = 0; i < tumKat.length; i++) {
-                    System.out.printf("   %d. %s (%s)%n", i + 1, tumKat[i].name(), tumKat[i].getGorunenAd());
-                }
-                String secimler = girdi.metinOku("Virgülle seçin (ör: 1,3,4): ");
-                ilgiler = new HashSet<>();
-                for (String parca : secimler.split(",")) {
-                    try {
-                        int no = Integer.parseInt(parca.trim());
-                        if (no >= 1 && no <= tumKat.length) {
-                            ilgiler.add(tumKat[no - 1]);
-                        }
-                    } catch (NumberFormatException ignored) {
-                    }
-                }
+                ilgiler = ilgileriOku(ilgiler);
             }
 
             Set<DayOfWeek> gunler = uye.getMusaitGunler();
             if (girdi.evetHayirOku("Müsait günleri güncellemek ister misiniz?")) {
-                String gunMetin = girdi.metinOku("Günler (ör: Cumartesi,Pazar,Cuma): ");
-                gunler = new HashSet<>();
-                for (String p : gunMetin.split(",")) {
-                    DayOfWeek g = TarihIslemleri.gunCoz(p);
-                    if (g != null) {
-                        gunler.add(g);
-                    }
-                }
+                gunler = gunleriOku(gunler);
             }
 
             LocalTime bas = uye.getMusaitBaslangic();
@@ -153,6 +133,48 @@ public final class ProfilMenu {
             System.out.println("[OK] Üye tercihleri güncellendi ve kaydedildi.");
         } catch (GecersizButceException | IllegalArgumentException e) {
             System.out.println("[HATA] " + e.getMessage());
+        }
+    }
+
+    /** Kategori listesini ancak tüm numaralar geçerliyse kabul eder. */
+    private Set<EtkinlikKategorisi> ilgileriOku(Set<EtkinlikKategorisi> eski) throws EOFException {
+        EtkinlikKategorisi[] liste = girdi.kategorileriGoster();
+        while (true) {
+            String metin = girdi.metinOku("Kategoriler (1,3 | boş: koru | -: sil): ").strip();
+            if (metin.isEmpty()) return eski;
+            Set<EtkinlikKategorisi> secim = new HashSet<>();
+            if (metin.equals("-")) return secim;
+            try {
+                for (String parca : metin.split(",", -1)) {
+                    int no = Integer.parseInt(parca.strip());
+                    if (no < 1 || no > liste.length) throw new NumberFormatException();
+                    secim.add(liste[no - 1]);
+                }
+                return secim;
+            } catch (NumberFormatException e) {
+                System.out.println("[UYARI] Listeden geçerli kategori numaraları girin.");
+            }
+        }
+    }
+
+    /** Hatalı bir gün varsa kısmi kayıt yapmadan listeyi yeniden sorar. */
+    private Set<DayOfWeek> gunleriOku(Set<DayOfWeek> eski) throws EOFException {
+        while (true) {
+            String metin = girdi.metinOku("Günler (Cuma,Pazar | boş: koru | -: sil): ").strip();
+            if (metin.isEmpty()) return eski;
+            Set<DayOfWeek> secim = new HashSet<>();
+            if (metin.equals("-")) return secim;
+            boolean gecerli = true;
+            for (String parca : metin.split(",", -1)) {
+                DayOfWeek gun = TarihIslemleri.gunCoz(parca);
+                if (gun == null) {
+                    System.out.println("[UYARI] Geçersiz gün: " + parca);
+                    gecerli = false;
+                    break;
+                }
+                secim.add(gun);
+            }
+            if (gecerli) return secim;
         }
     }
 }

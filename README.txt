@@ -151,7 +151,7 @@ app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
 service iş kuralları, repository veri deposu, util yardımcı işlemler,
 exception özel hatalar içindir.
 
-24.12.2026 tarihinde mvn -o test ile 73 test geçti, hata ve atlanan test yok.
+24.12.2026 tarihinde mvn -o test ile 74 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
 Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için
@@ -161,6 +161,27 @@ Yalnızca bu testi çalıştırmak için
 Test sınıfı src/test/java/com/hadibiplan/HadiBiPlanTest.java
 Sonuçlar target/surefire-reports/ altında üretilir.
 PROJE_DOKUMANTASYONU.md bölüm 2 her maddeyi sınıf, metot ve testle eşleştirir.
+
+Sunum provası
+-------------
+Bir arkadaş grubunun hafta sonu için plan yaptığını düşünün.
+
+1. Menü 1 ile grup oluşturun. Ekranda verilen grup ve üye kodlarını not alın.
+2. Menü 2 ile arkadaş ekleyin. Menü 3 ile kendi bütçenizi, ilgi alanlarınızı
+   ve uygun günlerinizi girin. Hatalı gün yazıp tekrar sorulduğunu gösterin.
+3. Menü 5 ile iki farklı gelecek tarihe şablondan etkinlik planlayın.
+   Menü 6 ile önerileri karşılaştırın. OneriService içinde ilgi, bütçe
+   ve konumun puana nasıl katkı yaptığını anlatın.
+4. Menü 7 ile oylama açın. Kapanış ilk etkinlikten önce olsun. Oy verin,
+   menü 13 ile hesap değiştirip diğer üyeyle de oy kullanın.
+5. Menü 8 ile katılım bildirin. Menü 0 ile çıkıp programı yeniden açın.
+   Katılım kaydını tekrar göstererek dosyaya yazma işlemini açıklayın.
+
+Kod anlatımı için tek bir işlemi takip edin. ProfilMenu kullanıcıdan
+tercihleri alır. GrupService değişikliği denetler. VeriYonetimi kayıt
+işlemini yürütür. Yazma başarısız olursa eski tercihler geri yüklenir.
+Kalıtımı göstermek için PiknikEtkinligi ve SinemaEtkinligi sınıflarının
+ozelDetayOzeti metodunu karşılaştırın.
 
 6. Teslim
 ---------

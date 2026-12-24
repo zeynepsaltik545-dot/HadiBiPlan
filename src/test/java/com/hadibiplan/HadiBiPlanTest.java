@@ -1556,4 +1556,15 @@ public class HadiBiPlanTest {
         oylamaService.oylamayiSonuclandir(o.getId());
         assertNull(o.getSecilenEtkinlikId());
     }
+
+    /** Geçersiz seçimlerden sonra düzeltmeyi ve boş girişle korumayı sınar. */
+    @Test
+    void tercihListeleriEksiksizOkunur() throws Exception {
+        String cikti = konsol("1\n2\nGezi\nTest\nAda\nTestParola123\n"
+                + "3\nH\nE\n2,999\n1\nE\nPazar,Cumabc\nCuma\nH\n\n"
+                + "3\nH\nE\n\nE\n\nH\n\n0\n");
+        assertTrue(cikti.contains("geçerli kategori") && cikti.contains("Geçersiz gün"));
+        String kayit = java.nio.file.Files.readString(tempDir.resolve("data/members.txt"));
+        assertTrue(kayit.contains("|KAFE|") && kayit.contains("|FRIDAY|"));
+    }
 }

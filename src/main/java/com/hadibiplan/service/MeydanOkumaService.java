@@ -23,11 +23,6 @@ public class MeydanOkumaService {
     private final GrupService grupService;
     private final HaftalikMeydanOkuma[] haftalar; // 1D dizi
 
-    /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
-    public MeydanOkumaService(VeriYonetimi veri) {
-        this(veri, new GrupService(veri));
-    }
-
     /** Haftalık değişikliklerde uygulamanın ortak oturumunu kullanır. */
     public MeydanOkumaService(VeriYonetimi veri, GrupService grupService) {
         this.grupService = grupService;

@@ -26,11 +26,6 @@ public class KatilimService {
     private final GrupService grupService;
 
     /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
-    public KatilimService(VeriYonetimi veri) {
-        this(veri, new GrupService(veri));
-    }
-
-    /** İşlemlerde kullanılacak ortak servis ve veri bağımlılıklarını bağlar. */
     public KatilimService(VeriYonetimi veri, GrupService grupService) {
         this.veri = veri;
         this.grupService = grupService;
@@ -38,19 +33,7 @@ public class KatilimService {
 
     /** En büyük mevcut sıra numarasından sonraki kayıt kimliğini üretir. */
     private String yeniKayitIdUret() {
-        int maks = 0;
-        for (KatilimKaydi k : veri.getKatilimKayitlari()) {
-            if (k.getKayitId().startsWith("KTL-")) {
-                try {
-                    int n = Integer.parseInt(k.getKayitId().substring(4));
-                    if (n > maks) {
-                        maks = n;
-                    }
-                } catch (NumberFormatException ignored) {
-                }
-            }
-        }
-        return veri.yeniIdUret("KTL", maks + 1);
+        return veri.yeniIdUret("KTL", veri.getKatilimKayitlari());
     }
 
     /** Bir etkinliğin bitiş anında başka bir etkinlik başlayabilir. */
@@ -83,16 +66,19 @@ public class KatilimService {
         return Optional.empty();
     }
 
+    /** Çakışma uyarısında gösterilecek plan bilgisini hazırlar. */
     private static String planOzeti(Etkinlik e) {
         return e.getAd() + " (" + e.getId() + ") | " + TarihIslemleri.tarihSaatFormatla(e.getBaslangicZamani())
                 + " - " + TarihIslemleri.tarihSaatFormatla(e.getBitisZamani());
     }
 
+    /** Oturumdaki üye için zaman çakışmasını denetler. */
     public Optional<String> oturumCakismasi(Etkinlik aday) {
         var uye = grupService.oturumSahibi();
         return uye == null ? Optional.empty() : uyeCakismasi(aday, uye.getId());
     }
 
+    /** Üyenin diğer planlarıyla saat çakışmasını arar. */
     private Optional<String> uyeCakismasi(Etkinlik aday, String uyeId) {
         var ids = new TreeSet<String>(String.CASE_INSENSITIVE_ORDER);
         ids.add(uyeId);

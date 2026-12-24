@@ -1,7 +1,7 @@
 package com.hadibiplan.util;
 
+import com.hadibiplan.model.EtkinlikKategorisi;
 import java.io.EOFException;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
@@ -101,18 +101,6 @@ public class GirdiYardimcisi {
         }
     }
 
-    /** Takvimde geçerli bir gün girilmesini bekler. */
-    public LocalDate tarihOku(String istem) throws EOFException {
-        while (true) {
-            String giris = metinOku(istem + " (gg.AA.yyyy): ");
-            try {
-                return TarihIslemleri.tarihCoz(giris);
-            } catch (DateTimeParseException e) {
-                System.out.println("[!] Geçersiz tarih! Örnek format: 25.12.2026");
-            }
-        }
-    }
-
     /** Geçerli saat ve dakika girilmesini bekler. */
     public LocalTime saatOku(String istem) throws EOFException {
         while (true) {
@@ -123,5 +111,14 @@ public class GirdiYardimcisi {
                 System.out.println("[!] Geçersiz saat! Örnek format: 18:30");
             }
         }
+    }
+
+    /** Etkinlik ve tercih ekranlarında aynı kategori numaralarını gösterir. */
+    public EtkinlikKategorisi[] kategorileriGoster() {
+        EtkinlikKategorisi[] liste = EtkinlikKategorisi.values();
+        for (int i = 0; i < liste.length; i++) {
+            System.out.printf("   %d. %s%n", i + 1, liste[i].getGorunenAd());
+        }
+        return liste;
     }
 }
