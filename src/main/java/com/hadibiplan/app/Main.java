@@ -31,15 +31,15 @@ public class Main {
                     System.err.println("[UYARI] Bu veri dizini başka bir uygulama tarafından kullanılıyor.");
                     return;
                 }
-                calistir(args);
+                calistir();
             }
         } catch (java.io.IOException | java.nio.channels.OverlappingFileLockException ex) {
             System.err.println("[HATA] Veri dizini kilitlenemedi: " + ex.getMessage());
         }
     }
 
-    /** Veri kilidi alındıktan sonra normal menüyü veya ilk parola bakımını çalıştırır. */
-    private static void calistir(String[] args) {
+    /** Veri kilidi alındıktan sonra verileri yükler ve ana menüyü başlatır. */
+    private static void calistir() {
         VeriYonetimi veri = VeriYonetimi.getInstance();
         try {
             veri.verileriYukle();
@@ -49,24 +49,6 @@ public class Main {
         }
 
         GrupService grupService = new GrupService(veri);
-        if (args.length == 2 && "--ilk-parola".equals(args[0])) {
-            var terminal = System.console();
-            if (terminal == null || !veri.getYuklemeUyarilari().isEmpty()) {
-                System.err.println("İlk parola için doğrudan terminal ve hatasız kayıtlar gerekir.");
-                return;
-            }
-            char[] parola = terminal.readPassword("Üye %s için ilk parola (en az 10 karakter): ", args[1]);
-            if (parola == null) return;
-            try {
-                grupService.ilkParolaAta(args[1], parola);
-                System.out.println("İlk parola kaydedildi.");
-            } catch (IllegalArgumentException | SecurityException | java.io.UncheckedIOException ex) {
-                System.err.println(ex.getMessage());
-            } finally {
-                java.util.Arrays.fill(parola, '\0');
-            }
-            return;
-        }
         EtkinlikService etkinlikService = new EtkinlikService(veri, grupService);
         OylamaService oylamaService = new OylamaService(veri, grupService);
         KatilimService katilimService = new KatilimService(veri, grupService);

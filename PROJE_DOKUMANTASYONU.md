@@ -8,6 +8,8 @@
 
 ## 1. UML Sınıf Diyagramı
 
+Diyagram temel sınıfları ve ilişkilerini gösterir. Menüden gelen istekleri servisler işler. Grup, üye, etkinlik, oylama ve katılım kimliklerini ilgili servisler `VeriYonetimi.yeniIdUret()` ile üretir.
+
 ```mermaid
 classDiagram
     class Kimlikli {
@@ -44,6 +46,8 @@ classDiagram
 
     class GrupUyesi {
         -String grupId
+        -String parolaKaydi
+        -String konumTercihi
         -Set~EtkinlikKategorisi~ ilgiAlanlari
         -Double maksButce
         -Set~DayOfWeek~ musaitGunler
@@ -103,8 +107,10 @@ classDiagram
         -String konum
         -byte kontenjan
         -EtkinlikDurumu durum
-        -boolean sablonMu
-        -boolean hatirlatildi
+        -final boolean sablonMu
+        -String grupId
+        -String aciklama
+        -volatile boolean hatirlatildi
         +etkinlikTuruAdi()* String
         +ozelDetayOzeti()* String
         +planlanmisKopyaOlustur(...)* Etkinlik
@@ -160,7 +166,7 @@ classDiagram
 
 ## 2. Gereksinim karşılama tablosu
 
-20 Aralık 2026 · BMT-209 · 2026–2027 Güz
+24 Aralık 2026 · BMT-209 · 2026–2027 Güz
 
 Teknik ölçütler için Ö. Ayberk Şencan'ın *Minimum Gereksinimler, Puanlama ve Raporlama Kuralları* belgesinin 1–12. bölümleri esas alındı. Sunum ve teslimde ayrı *Dönem Projesi Teslim ve Sunum Kılavuzu* esas alındı. Bölüm 14 puanları ölçüt ağırlığıdır. Not tahmini yapılmadı.
 
@@ -168,7 +174,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 74 test geçti, 0 başarısız, 0 h
 
 | Bölüm | Zorunlu madde | Uygulama ve çalışan karşılık | Sonuç ve kanıt |
 |---|---|---|---|
-| 1.1 | En az 12 tür ve bir giriş noktası | 56 ana dosya, 48 sınıf, 4 arayüz ve 4 enum. Main.main() verileri ve servisleri başlatır. | Geçti · K, T31, T32 |
+| 1.1 | En az 12 tür ve bir giriş noktası | 56 ana kaynak dosyasında 48 üst düzey sınıf, 4 arayüz ve 4 enum bulunur. 1.3 satırındaki sayım ayrıca test sınıfını ve adlandırılmış iç türleri kapsar. Main.main() verileri ve servisleri başlatır. | Geçti · K, T31, T32 |
 | 1.1 | 2 soyut sınıf ve iki ailede 4 alt sınıf | Kullanici ve Etkinlik altında 3 kullanıcı ve 4 etkinlik alt sınıfı. GrupService.uyeEkle(), EtkinlikMenu.yeniEtkinlikOlustur(). | Geçti · T17, T30, T32 |
 | 1.1 | En az 2 arayüz, 2 yardımcı ve 2 özel hata | Kimlikli, Depo, Hatirlatilabilir, Oylanabilir. DosyaIslemleri, GirdiYardimcisi, KoleksiyonAraclari ve TarihIslemleri. Dört özel hata §9'da. | Geçti · K, T12, T13, T18, T29 |
 | 1.1 | Generic sınıf ve Singleton | EtkinlikDeposu&lt;T extends Etkinlik&gt;. VeriYonetimi.getInstance(). | Geçti · T19, T20 |
@@ -181,7 +187,7 @@ JDK 17 ile `mvn -o test` çalıştırıldı. 74 test geçti, 0 başarısız, 0 h
 | 2.1 | En az üç wrapper | GrupUyesi.getMaksButce() Double, Oylama.oySayilariniHesapla() Integer, EtkinlikDosyasi.etkinlikleriYukle() Boolean, Byte ve Short dönüşümleri. | Geçti · K, T22, T31 |
 | 2.2 | Toplama, çıkarma, çarpma, bölme ve mod | OneriService.etkinlikDegerlendir() ağırlıklı toplam ve bütçe oranı. GrupMenu.meydanOkumaEkrani() her 13 haftada bir ayraç için % kullanır. | Geçti · K, T06, T31 |
 | 2.2 | En az dört karşılaştırma ve mantık işleci | Etkinlik.setZamanAraligi(), OneriService.zamanUygunMu() ve Oylama.oyKullan() içinde &&, mantıksal veya, !, ==, !=, &lt; ve &gt;. | Geçti · K, T08, T15 |
-| 2.2 | Yedi String metodu ve içerik eşitliği | EtkinlikService.yeniEtkinlikIdUret() startsWith, substring. DosyaIslemleri.temizle() trim, replace. UyeDeposu.uyeleriYukle() split, isEmpty, charAt, equalsIgnoreCase. GirdiYardimcisi.evetHayirOku() equals ve toUpperCase. null denetimleri referans kontrolüdür. | Geçti · K, T22, T31 |
+| 2.2 | Yedi String metodu ve içerik eşitliği | VeriYonetimi.yeniIdUret() startsWith, substring. DosyaIslemleri.temizle() trim, replace. UyeDeposu.uyeleriYukle() split, isEmpty, charAt, equalsIgnoreCase. GirdiYardimcisi.evetHayirOku() equals ve toUpperCase. null denetimleri referans kontrolüdür. | Geçti · K, T22, T31 |
 | 2.2 | Örtük ve açık tür dönüşümü | OneriService.etkinlikDegerlendir() içinde ilgiEslesen * 100.0 ifadesinde int double'a genişler. Math.round sonucu (int) ile daralır. Menü kontenjanı (byte) yapar. | Geçti · K, T06, T31 |
 | 2.3 | Scanner ve hatalı girişten dönüş | Main.main(), GirdiYardimcisi.tamSayiOku(), tarihSaatOku(). abc, 99 ve 31 Şubat reddedildi, sonraki geçerli değerlerle işlem sürdü. | Geçti · T30, T31, T34 |
 | 3 | Parametreli ve değer döndüren metotlar, ortak işlevler | GrupService.uyeBul(grupId, uyeId) ve KoleksiyonAraclari.filtrele() çağıranlarla ortak arama ve filtreleme davranışı paylaşır. | Geçti · T01, T03, T10 |
@@ -247,17 +253,13 @@ JDK 17 derleyici ağacında sınıf adları için PascalCase, metot ve değişke
 
 ### Yönetici izinleri
 
-Grup oluştururken kurucu, üye eklerken yeni üye en az 10 karakterlik parolasını girer. Kurucunun oturumu otomatik açılır. Üye eklemek oturumu değiştirmez. Menü 13 ile üye kimliğini ve parolanızı girin. Kimliği boş bırakırsanız oturum kapanır. Hatalı parolada aynı hesap için yeniden deneyin veya Enter ile menüye dönün. Gerçek terminal parolayı gizler. IDE konsolunda giriş görünür olabilir. Parolalar ayrı tuzlarla PBKDF2-HMAC-SHA256 kullanılarak saklanır.
+Grup oluştururken kurucu, üye eklerken yeni üye en az 10 karakterlik parolasını girer. Kurucunun oturumu otomatik açılır. Üye eklemek oturumu değiştirmez. Menü 13 ile üye kimliğini ve parolanızı girin. Kimliği boş bırakırsanız oturum kapanır. Hatalı parolada aynı hesap için yeniden deneyin veya Enter ile menüye dönün. Parola Scanner ile okunur ve yazarken ekranda görünür. Sunumda örnek parola kullanın. Parolalar ayrı tuzlarla PBKDF2-HMAC-SHA256 kullanılarak saklanır.
 
-Önceki sürümün parolasız kayıtlarında programı kapatın. Yalnızca veri klasörünün güvenilir yerel sorumlusu PowerShell'de aşağıdaki komutu çalıştırmalıdır. UYE-001 yerine ilgili üye kimliğini yazın. Komut doğrudan terminal gerektirir ve mevcut parolayı değiştirmez.
-
-    java "-Dfile.encoding=UTF-8" -cp target/classes com.hadibiplan.app.Main --ilk-parola UYE-001
-
-Bu yerel bakım komutu işletim sistemi hesabına güvenir. Veri dizinine erişimi ve yedekleri koruyun. Aynı bilgisayar hesabını kullanan kişilere karşı dosya erişimi yalıtılmaz. Listeleme ve bildirimler ortak konsoldadır.
+Eski parolasız hesaplara uygulama üzerinden ilk parola atanamaz. Veri dizinine erişimi ve yedekleri koruyun. Aynı bilgisayar hesabını kullanan kişilere karşı dosya erişimi yalıtılmaz. Listeleme ve bildirimler ortak konsoldadır.
 
 Üye işlemleri için ilgili grubun aktif yöneticisinin üye yönetim izni, plan değişiklikleri için etkinlik izni gerekir. Grubu yalnızca birincil yönetici silebilir. Grup yöneticileri oylamayı açıp kapatır ve haftaları günceller. Tercih, oy ve katılım yalnızca oturum sahibine aittir. Grup varsa ortak planları etkinlik izni olan yöneticiler yönetebilir. Grup yoksa ortak plan oluşturulabilir.
 
-Menü 6 en az iki kişiselleştirilmiş plandan doğrudan oylama açar. Menü 7 de aynı tarih, grup, kontenjan, zaman ve bütçe kurallarını uygular. Tercih yoksa uygun planlar kullanılabilir. İlgi ve konum sıralamayı etkiler. Sonuçlandırmada eşit liderlerden yalnızca uygun olanlar kalır. Hiçbiri uygun değilse kazanan seçilmez.
+Menü 6 en az iki uygun plan arasından oylama açmaya imkân verir. Menü 7 de aynı tarih, grup, kontenjan, zaman ve bütçe kurallarını uygular. Tercih yoksa uygun planlar kullanılabilir. İlgi ve konum sıralamayı etkiler. Sonuçlandırmada eşit liderlerden yalnızca uygun olanlar kalır. Hiçbiri uygun değilse kazanan seçilmez.
 
 ### Oylamada bütçe
 
@@ -350,7 +352,7 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 | T71 | konsoldaGecmisBaslangicVeErkenBitisTekrarSorulur() | Hatalı başlangıç ve bitiş için yeniden giriş | Geçti |
 | T72 | oylamaYalnizSecilenEnErkenAdaydanOnceBiter() | Bitiş zamanı, seçilen adayların en erken başlangıcından önce olmalıdır | Geçti |
 | T73 | acikOylamadakiEtkinlikBitisSaatineAlinamaz() | Açık oylama adayının başlangıcı oylama bitişine veya öncesine taşınamaz | Geçti |
-| T74 | tercihListeleriEksiksizOkunur() | Hatalı kategori ve gün listeleri yeniden sorulur. Boş giriş önceki tercihleri korur. |
+| T74 | tercihListeleriEksiksizOkunur() | Hatalı kategori ve gün listeleri yeniden sorulur. Boş giriş önceki tercihleri korur. | Geçti |
 
 ### Konsol deneyi
 
@@ -358,9 +360,9 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 |---|---|---|
 | Boş dizin, ardından abc, 99 ve 31 Şubat | Hatalarda tekrar sorulması | Üç uyarıdan sonra menü ve planlama sürdü |
 | 1–3 ile grup, üye, güncelleme ve tercihler | Grup ve üyenin kaydı | Gezginler, Ada Kaya, 100 TL sınırı ve piknik tercihi |
-| 4–6 ile şablondan kafe, piknik ve sinema, düzenleme ve öneri | Tarihli planlar, türe göre ayrıntı, bütçe filtresi | Yaz piknigi, 240 dk ve kişiselleştirilmiş liste. Bütçe dışı adayın elenmesi T06 ile ayrıca doğrulandı |
+| 4–6 ile kafe, piknik ve sinema planları, düzenleme ve öneri | Tarihli planlar, türe göre ayrıntı, bütçe filtresi | Yaz piknigi, 240 dk ve kişiselleştirilmiş liste. Bütçe dışı adayın elenmesi T06 ile ayrıca doğrulandı |
 | 9 ve 10 ile dört sıralama ve yaklaşanlar | Tüm seçeneklerin çalışması | Akış kesilmedi. Sıralama değerleri T10 ve T15 ile sınandı |
-| 7 ile iki aday, UYE-002 ve uye-002 | İkinci girişin reddedilmesi | ETK-002 bir oyla kazandı |
+| 7 ve 13 ile hesap değiştirme ve aynı üyeyle tekrar oy verme | İkinci oyun reddedilmesi | ETK-002 bir oyla kazandı |
 | 8 ile belirsizden katılıyor durumuna geçiş | Tek kayıt | KTL-001, Geliyorum |
 | 11 ve 12 | 52. haftanın işaretlenmesi ve tek oy | 1 / 52, %1,9 ve eşzamanlı testte 1 oy |
 | Geçici etkinlik, üye ve grubu silme, 0 ile çıkış | Bağlı olmayan kayıtların kalkması | 1 grup, 2 üye, 4 şablon + 2 plan, 1 oylama, 1 katılım, 1 ilerleme satırı |
@@ -391,10 +393,10 @@ Test dosyası `src/test/java/com/hadibiplan/HadiBiPlanTest.java`. Tek testi tekr
 
 ### Doğrulama ve veri kuralları
 
-- Temiz Maven derlemesinde 52 JUnit testi geçti. Ayrı bir çalışma klasöründe iki açılış ve normal çıkış sonrasında dört şablon korundu.
+- T01–T74 sonuçları bölüm 2’de yer alır. T31, iki ayrı çalıştırmada altı veri dosyasının korunduğunu denetler.
 - Zaman kesin filtredir. Uygun adayların zaman puanı 100 olur. Gün kısıtında etkinliğin kapsadığı günler kontrol edilir. Günlük saat sınırı varsa ertesi güne taşan planlar elenir.
 - Genel öneriler grup büyüklüğü ve bilinen bütçeyle sınırlıdır. Şablondan grup planı oluştururken güncel maliyet ve kontenjan yeniden kontrol edilir.
-- Oylama adayları gelecekteki planlanmış ortak etkinliklerden ve grubun kendi etkinliklerinden seçilir. Tercih, oy ve katılım işlemlerinde açık hesap kullanılır.
+- Oylama adayları gelecekteki planlanmış ortak etkinliklerden ve grubun kendi etkinliklerinden seçilir. Tercih, oy ve katılım işlemlerinde açık hesap kullanılır. Oylama, seçilen adaylar arasında en erken başlayacak etkinlikten önce kapanmalıdır. Açık oylamadaki bir etkinlik, oylama bitişine veya daha erkene alınamaz (T72–T73).
 - En yüksek oyu paylaşan uygun adaylar arasından eşit olasılıkla bir kazanan seçilir. Sonuç kaydedilir ve tekrar sonuçlandırmada kura yenilenmez. Hiç oy yoksa veya uygun lider kalmamışsa kazanan seçilmez.
 - Katılım onayında aynı üyenin henüz bitmemiş, planlı ve kesin katılımlı etkinlikleri kontrol edilir. Bitiş ve başlangıcın eşit olması serbesttir. Çakışmada önceki yanıt korunur. Önerilerde kişisel uyarı gösterilir. Saat değişikliği ve yeniden planlama tüm kesin katılımcılar için denetlenir.
 - Kişisel ana ekran her menü dönüşünde yenilenir. Üyenin grubu, rolü, bütçesi, grup ilerlemesi, yaklaşan planları ve henüz oy vermediği, uygun adayı bulunan açık oylamalar gösterilir. Katılmayacağı planlar sayılmaz. Belirsiz veya eksik yanıtlar bekleyenlere dahildir.
@@ -436,4 +438,9 @@ ZIP adı: `BMT209_Proje_<OgrenciNo1>_<OgrenciNo2>.zip`
 - [x] `README.txt` (JDK 17, Maven ve saf `javac`/`java` komutları, YouTube bağlantısı alanı)
 - [x] `PROJE_DOKUMANTASYONU.md` (PDF raporuna aktarılacak gereksinim tablosu, UML ve görev dağılımı)
 - [ ] `target/` ve `.class` dosyaları ZIP içine **konulmayacak**
-- [ ] Sunum videosu (10–15 dk, YouTube Liste Dışı) bağlantısı README ve raporun ilk sayfasına eklenecek
+- [ ] İki öğrencinin gerçek görevlerini ve bilgilerini rapora yazın.
+- [ ] `BMT209_Proje_Raporu_<OgrenciNo1>_<OgrenciNo2>.pdf` dosyasına gereksinim ve görev dağılımı tablolarını ekleyin.
+- [ ] Sunumda kullanılan PDF veya PPTX dosyasını ZIP’e ekleyin.
+- [ ] 10–15 dakikalık canlı gösterimde her iki öğrenci de kamerası açık şekilde kendi bölümünü anlatsın.
+- [ ] YouTube Liste Dışı bağlantısını README’ye ve raporun ilk sayfasına ekleyin. Oturum açmadan erişimi kontrol edin.
+- [ ] Video dosyasını ZIP dışında tutun. Gruptan bir öğrenci arşivi Classroom’a yüklesin.

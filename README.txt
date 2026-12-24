@@ -59,13 +59,16 @@ otomatik numaralandırır. Aşağıdaki akışta ekranda verilen kimlikleri kull
  1  Kurucu için parola belirleyin. Eski hesaplar için bölüm 4'e bakın.
     Grup oluşturun. Yönetici otomatik eklenir. Grubu listeleyip düzenleyin.
  2  Üye ekleyin. Ad, e-posta ve telefon bilgilerini güncelleyin.
- 3  Bütçe, ilgi alanları, uygun günler ve saatleri girin.
+ 3  Bütçe, ilgi alanları, konum, uygun günler ve saatleri girin.
+    Kategorileri numarayla (1,3), günleri adlarıyla (Cuma,Pazar) seçin.
+    Hatalı bir seçimde listenin tamamı tekrar sorulur. Kategori, gün ve
+    konum için boş giriş mevcut tercihi korur, tek başına - tercihi siler.
  4  Planları, geçmişi, ortalama maliyeti ve şablonları görüntüleyin.
  5  İleri tarihe iki etkinlik ekleyin. Alt menüde 2 bir şablonu planlar.
  6  Grubu seçip önerileri alın. Genel öneriden doğrudan plan oluşturabilirsiniz.
  7  En az iki uygun etkinliğin kimliğini virgülle ayırarak seçin.
-    Oylama bitişi şu andan sonra ve seçilen ilk etkinliğin başlangıcından
-    önce olmalıdır. Geçersiz tarihte yalnızca bitiş zamanı tekrar sorulur.
+    Oylama bitişi şu andan sonra ve seçilen adaylar arasında en erken
+    başlayacak etkinlikten önce olmalıdır. Hatalı bitiş zamanı tekrar sorulur.
     Önce oylamayı açın, sonra oylama ve aday kimliğiyle oy verin. Eşitlikte
     en yüksek oyu paylaşan uygun adaylar arasından kura ile bir kazanan
     seçilir ve kaydedilir. Hiç oy yoksa kura çekilmez. Oy değiştirme
@@ -89,6 +92,7 @@ E veya H girin. Bütçede virgül veya nokta kullanılabilir. Başlangıç biti�
 önce olmalıdır. Kontenjan 1–120, etkinlik maliyeti 0–50.000 TL aralığındadır.
 
 4. Öneriler, kayıtlar ve sınırlar
+---------------------------------
 
 Öneriler, uyum sıralaması ve oylama adayları yalnızca aktif üyelerin sayısına ve tercihlerine göre hesaplanır. Üye yeniden etkinleştirildiğinde kayıtlı tercihleri tekrar dikkate alınır.
 
@@ -96,18 +100,15 @@ E-posta ve telefon isteğe bağlıdır. Güncellemede boş bırakılan alan koru
 
 Öneri ve oylamada kişi başı sınır, aktif üyelerin bildirdiği en düşük bütçedir. Bütçe yoksa sınır uygulanmaz. Sınıra eşit maliyet kabul edilir. Aday listesi, oylama açılışı, oy kullanımı ve ilk kazanan seçimi güncel sınırı kullanır. Tek lider sınırı aşarsa oylama kazanan seçilmeden kapanır.
 
-Grup oluştururken kurucu, üye eklerken yeni üye en az 10 karakterlik parolasını girer. Kurucunun oturumu otomatik açılır. Üye eklemek oturumu değiştirmez. Menü 13 ile üye kimliğini ve parolanızı girin. Kimliği boş bırakırsanız oturum kapanır. Hatalı parolada aynı hesap için yeniden deneyin veya Enter ile menüye dönün. Gerçek terminal parolayı gizler. IDE konsolunda giriş görünür olabilir. Parolalar ayrı tuzlarla PBKDF2-HMAC-SHA256 kullanılarak saklanır.
+Grup oluştururken kurucu, üye eklerken yeni üye en az 10 karakterlik parolasını girer. Kurucunun oturumu otomatik açılır. Üye eklemek oturumu değiştirmez. Menü 13 ile üye kimliğini ve parolanızı girin. Kimliği boş bırakırsanız oturum kapanır. Hatalı parolada aynı hesap için yeniden deneyin veya Enter ile menüye dönün. Parola Scanner ile okunur ve yazarken ekranda görünür. Sunumda örnek parola kullanın. Parolalar ayrı tuzlarla PBKDF2-HMAC-SHA256 kullanılarak saklanır.
 
-Önceki sürümün parolasız kayıtlarında programı kapatın. Yalnızca veri klasörünün güvenilir yerel sorumlusu PowerShell'de aşağıdaki komutu çalıştırmalıdır. UYE-001 yerine ilgili üye kimliğini yazın. Komut doğrudan terminal gerektirir ve mevcut parolayı değiştirmez.
-
-    java "-Dfile.encoding=UTF-8" -cp target/classes com.hadibiplan.app.Main --ilk-parola UYE-001
-
-Bu yerel bakım komutu işletim sistemi hesabına güvenir. Veri dizinine erişimi ve yedekleri koruyun. Aynı bilgisayar hesabını kullanan kişilere karşı dosya erişimi yalıtılmaz. Listeleme ve bildirimler ortak konsoldadır.
+Eski parolasız hesaplara uygulama üzerinden ilk parola atanamaz. Veri dizinine erişimi ve yedekleri koruyun. Aynı bilgisayar hesabını kullanan kişilere karşı dosya erişimi yalıtılmaz. Listeleme ve bildirimler ortak konsoldadır.
 
 Üye işlemleri için ilgili grubun aktif yöneticisinin üye yönetim izni, plan değişiklikleri için etkinlik izni gerekir. Grubu yalnızca birincil yönetici silebilir. Grup yöneticileri oylamayı açıp kapatır ve haftaları günceller. Tercih, oy ve katılım yalnızca oturum sahibine aittir. Grup varsa ortak planları etkinlik izni olan yöneticiler yönetebilir. Grup yoksa ortak plan oluşturulabilir.
 
-Menü 6 en az iki kişiselleştirilmiş plandan doğrudan oylama açar. Menü 7 de aynı tarih, grup, kontenjan, zaman ve bütçe kurallarını uygular. Tercih yoksa uygun planlar kullanılabilir. İlgi ve konum sıralamayı etkiler. Sonuçlandırmada eşit liderlerden yalnızca uygun olanlar kalır. Hiçbiri uygun değilse kazanan seçilmez.
----------------------------------
+Menü 6 en az iki uygun plan arasından oylama açmaya imkân verir. Menü 7 de aynı tarih, grup, kontenjan, zaman ve bütçe kurallarını uygular. Tercih yoksa uygun planlar kullanılabilir. İlgi ve konum sıralamayı etkiler. Sonuçlandırmada eşit liderlerden yalnızca uygun olanlar kalır. Hiçbiri uygun değilse kazanan seçilmez.
+Açık oylamada yer alan bir etkinliğin başlangıcı oylama bitiş anına veya daha erken bir saate taşınamaz.
+
 Yeni etkinlik oluştururken veya tarih değiştirirken başlangıç şu andan sonra,
 bitiş ise başlangıçtan sonra olmalıdır. Hatalı tarih tekrar sorulur.
 Önceden kaydedilmiş geçmiş etkinlikler yüklenmeye devam eder.
@@ -147,13 +148,13 @@ EtkinlikDosyasi dosya dönüşümleri ve şablonlar için EtkinlikDeposu ile ça
 MenuYonetimi ana döngüyü ve yönlendirmeyi yönetir. app/menu altında
 GirisMenu, GrupMenu, UyeMenu, ProfilMenu, EtkinlikMenu, OneriMenu,
 OylamaMenu ve KatilimMenu bulunur.
-app giriş ve menü, model varlıklar ve enum'lar, interfaces sözleşmeler,
-service iş kuralları, repository veri deposu, util yardımcı işlemler,
-exception özel hatalar içindir.
+app giriş ve ana menü, app.menu işlem ekranları, model varlıklar ve enum’lar,
+interfaces sözleşmeler, service iş kuralları, repository veri deposu,
+util yardımcı işlemler, exception özel hatalar içindir.
 
 24.12.2026 tarihinde mvn -o test ile 74 test geçti, hata ve atlanan test yok.
-Testler geçici veri klasörleri kullanır. Konsol testi iki JVM çalıştırır.
-Senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
+Testler geçici veri klasörleri kullanır. T31, programı iki ayrı JVM’de başlatır.
+T31 senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için
 
     mvn "-Dtest=HadiBiPlanTest#onIkiMenuVeIkinciAcilis" test
@@ -190,4 +191,5 @@ olmalıdır. Bağlantı oturum açmadan kontrol edilmelidir. ZIP içine src/
 (test kaynakları dahil), data/, pom.xml, README.txt, PDF rapor ve PDF/PPTX
 sunum eklenir. target/, out/, .class, özel yedekler ve video eklenmez.
 Tam puan teslimi 28 Aralık 2026 saat 23.59'a kadardır.
+30 Aralık 2026 saat 23.59’a kadar geç teslimler %75 üzerinden değerlendirilir.
 

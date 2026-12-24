@@ -1,0 +1,14 @@
+# Maven ve Java derleme çıktıları
+/target/
+/out/
+*.class
+
+# IntelliJ IDEA proje ayarları
+/.idea/
+*.iml
+
+# Yerel kilit, kurtarma dosyaları ve yedekler
+/data/.uygulama.lock
+/data/.kayit-suruyor
+/data/onceki-kayit.zip
+/data/*.bak

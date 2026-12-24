@@ -1,40 +1,42 @@
 # HadiBiPlan • Ek isteklerin doğrulanması
 
-21 Aralık 2026 • Yetki düzeltmesi öncesindeki denetim
+24 Aralık 2026 • HadiBiPlan işlevleri ve ilgili testler
 
 **24 Aralık 2026** • Geçici kopyada `mvn -o test` ile 74 test geçti. Güncel test dizini PROJE_DOKUMANTASYONU.md dosyasındadır.
 
-Aşağıdaki ek deneyler önceki denetimin bulgularıdır. Güncel JUnit toplamına dahil değildir.
+T kodları [JUnit test dizinine](PROJE_DOKUMANTASYONU.md#test-kanıtları) karşılık gelir. Önceki elle yapılan denemeler 74 testin dışında tutulmuştur.
 
 ## İşlevler
 
-| İstenen özellik | Mevcut karşılık ve kanıt | Java dosyası ve metot | Eksik veya hatalı kısım | Önerilen işlem |
-|---|---|---|---|---|
-| 1. Grup yönetimi | Geçti | GrupService.girisYap ve aktifYonetici | T47, T48 | İlk parola için README bölüm 4. |
-| 2. Üye yönetimi | Geçti | GrupService.uyeYonetiminiDogrula | T35, T47 | Aktif yönetici ve işlem izni gerekir. |
-| 3–5. Tercihler | İlgi, bütçe, gün ve saat kaydı ve kullanımı geçti. T06, T22, T26, T31 | GrupService.java · uyeTercihGuncelle, UyeDeposu.java · uyeleriKaydet ve uyeleriYukle | Bu senaryolarda engel görülmedi. | Mevcut testleri koru. |
-| 6. Etkinlik işlemleri | Geçti | EtkinlikService.planYetkisi | T36, T47 | Grup kapsamı ve izin denetlenir. |
-| 7. Akıllı öneri | Bütçe, kapasite, kategori ve zaman filtreleri çalışıyor. T02, T06, T07, T15 | OneriService.java · akilliOnerilerUret ve etkinlikDegerlendir | Düzeltildi. Konum ve eksik ölçütler T40–T42 ile doğrulandı. | Zaman kesin filtre olarak korunur. |
-| 8. Önerilenler arasında oylama | Geçti | OneriService.uygunPlanlar ve OylamaMenu.oylamaAc | T31, T38, T39, T46, T51 | Menü 6 ve 7 aynı filtreleri kullanır. |
-| 9. Sonuç ve kazanan | Tek oy, değişiklik izni, eşitlik, kazanan ve iptal geçti. T08, T21, T22, T28. Ek deneyde geçmiş bitişli oylama reddedildi. | Oylama.java · oyKullan, liderAdaylariBul. OylamaService.java · oylamayiSonuclandir | Denenen akışlarda sorun görülmedi. | Değişiklik açıkken bir üyeye ait tek güncel kaydı koru. |
-| 10. Katılım | Durum güncelleme, kapasite ve üyelik geçti. T01, T16, T22 | KatilimService.java · katilimKaydetVeyaGuncelle | Denenen akışlarda sorun görülmedi. | Mevcut kontrolleri koru. |
-| 11. Geçmiş | Biten etkinliğin geçmişe taşınması geçti. T10 | EtkinlikService.java · gecmisEtkinlikleriGuncelle | Geçmiş kaydının yeniden açılışını özel olarak doğrulayan test saptanmadı. | T10'a yeniden yükleme doğrulaması ekle. |
-| 12–13. Sıralama | Tarih, bütçe, uyum ve ad geçti. T10, T15, T31 | Etkinlik.java · compareTo. EtkinlikService.java · butceyeGoreSirala, uyumaGoreSirala, adaGoreSirala | Denenen akışlarda sorun görülmedi. | Menü seçeneklerini koru. |
-| 14. Hatırlatma | Gerçek thread, tek bildirim ve yeniden planlama geçti. T23 | HatirlatmaService.java · HatirlatmaThread.run, yaklasanlariKontrolEt, guvenliDurdur | Bildirim ortak konsola gider. Alıcılar aktiflik, katılım ve tercih bilgisine göre süzülür. T43 ve T44 geçti. | Bireysel bildirim iddiasında bulunma. |
-| 15. Yıllık takip | T11, T22, T31. Ek deneyde 52 haftanın tamamı işaretlendi, yeniden yüklemede 52/52 ve %100 elde edildi. | MeydanOkumaService.java · haftaDurumuGuncelle, ilerlemeYuzdesi, tumGruplarMatrisiOlustur | Denenen akışlarda sorun görülmedi. | Mevcut yapıyı koru. |
-| 16. Kalıcılık | Geçti | TopluKayit.kaydet ve kurtar | T45, T49, T50 | Ayrı disk yedeği tutulmalı. |
+| İşlev | Uygulamadaki davranış | İlgili sınıflar | Testler |
+|---|---|---|---|
+| 1. Grup yönetimi | Kurucu oturumu, yönetici yetkileri ve hatalı paroladan sonra tekrar giriş | GrupService, GirisMenu | T47, T48, T52 |
+| 2. Üye yönetimi | Üye ekleme yetkisi, iletişim bilgisi kontrolü ve hatalı güncellemede eski kaydın korunması | UyeMenu, GrupService, Kullanici | T35, T47, T53–T54, T61–T63 |
+| 3–5. Tercihler | Bütçe, konum, ilgi ve uygunluk kaydı. Gün ve kategori listeleri hatalıysa yeniden sorulur, boşsa korunur. | ProfilMenu, GrupService, UyeDeposu | T06, T22, T42, T64, T74 |
+| 6. Etkinlik işlemleri | Yetki denetimi, geçmiş tarihli planların engellenmesi ve yazma hatasında geri alma | EtkinlikMenu, EtkinlikService | T36, T47, T58, T69–T71 |
+| 7. Öneri | Aktif üyelerin tercihleri, bütçe, kontenjan ve müsaitlik dikkate alınır. | OneriService | T02, T06, T07, T15, T40–T42, T59–T60 |
+| 8. Oylama açma | Menü 6 ve 7 aynı uygunluk kurallarını kullanır. Bitiş, seçilen adaylardan en erken başlayanın başlangıcından önce olmalıdır. | OneriService, OylamaMenu, OylamaService | T31, T38–T39, T46, T72–T73 |
+| 9. Oy ve sonuç | Üye başına tek güncel oy tutulur. Eşitlikte uygun liderler arasında kura çekilir. Oy yoksa kazanan seçilmez. | Oylama, OylamaService | T08, T21, T28, T51, T68 |
+| 10. Katılım | Üyelik, kapasite ve aynı üyenin çakışan planları kontrol edilir. | KatilimService | T01, T16, T22, T65–T67 |
+| 11. Geçmiş | Biten planlar geçmişe taşınır. | EtkinlikService | T10 |
+| 12–13. Sıralama | Tarih, bütçe, uyum ve ad seçenekleri sunulur. | Etkinlik, EtkinlikService, KoleksiyonAraclari | T10, T15, T31 |
+| 14. Hatırlatma | Arka planda çalışan görev, uygun alıcıları ortak konsolda gösterir. | HatirlatmaService | T23, T43–T44 |
+| 15. Yıllık takip | 52 haftalık ilerleme grup bazında kaydedilir. | MeydanOkumaService, GrupDeposu | T11, T22, T31, T56 |
+| 16. Kalıcılık | Kesintiye uğrayan toplu kayıt kurtarılır. Yazma hatasında değişiklikler geri alınır. | VeriYonetimi, TopluKayit | T45, T49–T50, T55–T58 |
+
+T10 geçmişe taşıma işlemini sınar. Geçmişe taşınmış bir kaydın program yeniden açıldığında korunduğunu ayrıca denetleyen bir test bulunmuyor.
 
 ## İstenen 17 test senaryosu
 
-| Senaryo | Yeniden çalıştırılan kanıt |
+| Senaryo | İlgili testler ve önceki ek denemeler |
 |---|---|
-| 1–3 Grup, üyelik ve tercih güncellemesi | T03, T06, T22, T31 |
-| 4–5 Öneri ve bütçeye göre eleme | T02, T06, T07, T15. Düzeltme sonrası T38 ve T39 geçti. |
-| 6–7 Tekrar oy ve sonuç | T08, T21, T22, T28 |
+| 1–3 Grup, üyelik ve tercih güncellemesi | T03, T06, T22, T31, T74 |
+| 4–5 Öneri ve bütçeye göre eleme | T02, T06, T07, T15. T38, T39, T59 ve T60. |
+| 6–7 Tekrar oy ve sonuç | T08, T21, T22, T28, T51, T68 |
 | 8–9 Doğal sıralama ve iki karşılaştırıcı | T10, T15, T31 |
 | 10–11 Hatırlatma ve eşzamanlı oy | T09, T23, T24 |
 | 12–13 Haftalar ve yeniden açılış | T11, T22, T31 ve 52/52 ek deneyi |
-| 14–15 Geçersiz sayı, tarih ve bütçe | T12, T30, T31. Ek deneyde 100.001 TL reddedildi. |
+| 14–15 Geçersiz sayı, tarih ve bütçe | T12, T30, T31, T69–T73. Ek deneyde 100.001 TL reddedildi. |
 | 16–17 Eksik dosya, bozuk satır, boş liste ve bulunamayan kayıt | T25, T27, T31, T33, T34. Ek deneyde ilk grup listesi boştu ve bilinmeyen etkinlik araması null döndürdü. |
 
 ## Teknik kapsam ve teslim

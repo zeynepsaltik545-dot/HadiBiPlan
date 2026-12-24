@@ -37,13 +37,9 @@ public final class GirisMenu {
         }
     }
 
-    /** Terminalde parolayı gizler. IDE konsolunda standart girdiyi kullanır. */
+    /** Parolayı Scanner üzerinden okur ve girişin görünür olduğunu belirtir. */
     char[] parolaOku(String istem) throws EOFException {
-        var terminal = System.console();
-        if (terminal == null) return girdi.metinOku(istem + "(girdi görünür) ").toCharArray();
-        var parola = terminal.readPassword("%s", istem);
-        if (parola == null) throw new EOFException("Giriş akışı kapandı.");
-        return parola;
+        return girdi.metinOku(istem + "(girdi görünür) ").toCharArray();
     }
 
     /** Açık oturumu kontrol edip üyeyi döndürür. */
