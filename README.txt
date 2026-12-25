@@ -1,37 +1,100 @@
-HadiBiPlan
-BMT-209 Nesne Yönelimli Programlama • 2026–2027 Güz
-Arkadaş grupları için etkinlik planlama ve takip sistemi
+﻿HadiBiPlan
+==========
+BMT-209 Nesne Yönelimli Programlama | 2026–2027 Güz
 
-YouTube Liste Dışı sunum bağlantısı
-[Bağlantı henüz sağlanmadı. Teslimden önce bu satıra ve PDF raporun ilk sayfasına eklenmeli.]
+HadiBiPlan, arkadaş gruplarının ortak bir etkinliğe karar vermesini ve
+katılımı takip etmesini sağlayan Türkçe bir Java konsol uygulamasıdır.
+Örneğin hafta sonu için piknik ve kafe seçenekleri oluşturabilirsiniz.
+Program grubun bütçesine, uygun saatlerine ve kontenjana göre seçenekleri
+eler. Kalanları ilgi alanları, bütçe ve konuma göre puanlar. Üyeler aynı
+konsolda sırayla oturum açarak oy verir ve katılım durumlarını bildirir.
 
-1. Gereksinimler ve hızlı başlangıç
-----------------------------------
-JDK 17, Apache Maven 3.9.16 ve UTF-8 destekli bir terminal kullanıldı.
-Uygulama yalnızca Java standart kütüphanelerini kullanır. Testler JUnit Jupiter
-5.10.2 ile çalışır. İlk Maven çalıştırmasında bağımlılıklar için internet
-gerekebilir. Komutları pom.xml dosyasının bulunduğu klasörde çalıştırın.
+Uygulama kayıtları çalıştırıldığı klasörün altındaki data/ dizininde tutar.
+Veritabanı, web sunucusu veya tarayıcı kurulumu gerekmez. Hatırlatmalar
+program açıkken konsolda görünür. Uygulamayı kapatmak için ana menüde 0 girin.
+
+1. Hızlı başlangıç
+------------------
+JDK 17 ve Maven kuruluysa terminali pom.xml dosyasının bulunduğu HadiBiPlan
+klasöründe açın. Windows'ta bu klasörü Dosya Gezgini'nde açıp adres çubuğuna
+powershell yazabilir ve Enter'a basabilirsiniz. Komutları sırayla çalıştırın.
 
     java -version
     javac -version
     mvn -version
     mvn clean test
-    java -Dfile.encoding=UTF-8 -cp target/classes com.hadibiplan.app.Main
-
-PowerShell'de JVM seçeneğini tırnak içinde verin.
-
     java "-Dfile.encoding=UTF-8" -cp target/classes com.hadibiplan.app.Main
 
-Maven PATH üzerinde değilse PowerShell'de kurulum yolunu kullanın. Test edilen
-bilgisayarda aşağıdaki komut çalıştı.
+İlk üç komut kurulu araçları gösterir. Maven önce eski target/ çıktısını
+temizler, kaynakları derler ve testleri çalıştırır. BUILD SUCCESS gördükten
+sonra son komutu çalıştırın. Ana menü aynı terminalde açılır. Bir işlem
+seçmek için numarasını yazıp Enter'a basın.
 
-    & "C:\Tools\apache-maven-3.9.16\bin\mvn.cmd" -U clean test
-
-Alternatif başlatma komutu
+Kod değişmediyse sonraki açılışlarda yalnızca son komut yeterlidir.
+Değişikliklerden sonra derleyip doğrudan açmak için şunu kullanabilirsiniz.
 
     mvn compile exec:java
 
-2. Maven olmadan derleme
+2. Kurulum
+----------
+Proje Java 17 hedefiyle derlenir. Uygulama Java standart kütüphanelerini
+kullanır. Maven, testlerde kullanılan JUnit Jupiter 5.10.2 bağımlılığını ve
+derleme eklentilerini pom.xml üzerinden indirir. İlk derleme için internet
+erişimi gerekebilir. JUnit'i ayrıca kurmanız gerekmez.
+
+Windows'ta JDK 17
+
+  1. https://adoptium.net/temurin/releases/?version=17 adresinden Windows
+     ve işlemcinize uygun JDK 17 MSI paketini indirin. Derleyici (javac)
+     gerektiği için paket türü olarak JDK seçin.
+  2. Kurulumda PATH ve JAVA_HOME seçeneklerini etkinleştirin. Elle ayarlamak
+     için Başlat menüsünde "Ortam değişkenleri" araması yapın ve kullanıcı
+     değişkenlerini açın. JAVA_HOME değerine JDK'nın kurulduğu klasörün
+     tam yolunu yazın. Bu yolun sonuna bin eklemeyin.
+  3. Kullanıcı Path değişkenine yeni bir satır olarak %JAVA_HOME%\bin ekleyin.
+     Önceden tanımlı diğer satırları koruyun.
+
+Windows'ta Apache Maven
+
+  1. https://maven.apache.org/download.cgi adresinden Maven 3.9.x sürümünün
+     Binary zip archive paketini indirin. Bu projede 3.9.16 kullanıldı.
+  2. ZIP'i örneğin C:\Tools altına çıkartın. mvn.cmd dosyasını içeren
+     bin klasörünü bulun ve tam yolunu kullanıcı Path değişkenine ekleyin.
+     Örnek yol C:\Tools\apache-maven-3.9.16\bin şeklindedir.
+  3. Terminali yeniden açın. Bölüm 1'deki sürüm komutlarını çalıştırın.
+     java ve javac için 17, mvn -version çıktısında Java version için 17
+     görmelisiniz. Maven başka bir Java kullanıyorsa JAVA_HOME'u kontrol edin.
+
+Ubuntu / Debian
+
+    sudo apt update
+    sudo apt install openjdk-17-jdk maven
+
+macOS (Homebrew kuruluysa)
+
+    brew install --cask temurin@17
+    brew install maven
+    export JAVA_HOME=$(/usr/libexec/java_home -v 17)
+    export PATH="$JAVA_HOME/bin:$PATH"
+
+Terminali her açtığınızda aynı JDK'yı seçmek için macOS'ta son iki satırı
+kullandığınız kabuğun başlangıç dosyasına (zsh için ~/.zshrc) ekleyebilirsiniz.
+Kurulumdan sonra proje klasöründe bölüm 1'deki komutları uygulayın.
+
+IntelliJ IDEA ile çalıştırma
+
+  1. File > Open üzerinden pom.xml dosyasını seçip proje olarak açın.
+  2. File > Project Structure > Project altında SDK olarak JDK 17'yi seçin.
+     Maven araç penceresinden projeyi yeniden yükleyip eşitlemeyi bekleyin.
+     IDE'nin paketli Maven sürümünü kullanıyorsanız ayrıca sistem Maven'i
+     kurmadan IDE içinden derleme yapabilirsiniz.
+  3. src/main/java/com/hadibiplan/app/Main.java dosyasını açın. main
+     metodunun yanındaki yeşil üçgenden Run seçeneğini çalıştırın.
+  4. Run penceresine tıklayıp menü numarasını girin. Terminalle aynı verileri
+     görmek için Run > Edit Configurations altında Working directory alanını
+     pom.xml'in bulunduğu klasöre ayarlayın. Aynı anda tek kopya çalıştırın.
+
+Maven olmadan çalıştırma
 ------------------------
 Bu yöntem ana uygulamayı çalıştırır. JUnit testleri için bölüm 1'i kullanın.
 
@@ -53,8 +116,22 @@ Linux ve macOS
 ---------------
 Boş çalışma klasöründe data/ ve altı UTF-8 dosyası oluşturulur. İlk açılışta
 kafe (120 TL), kampüs (0 TL), kutu oyunu (50 TL) ve piknik (80 TL) tarihsiz
-şablonları yüklenir. Şablonlar hatırlatma üretmez. Program yeni kayıtları
-otomatik numaralandırır. Aşağıdaki akışta ekranda verilen kimlikleri kullanın.
+şablonları yüklenir. Şablonlar hatırlatma üretmez. Program yeni kayıtları otomatik numaralandırır.
+
+İlk grup için ana menüde 1, ardından grup oluşturmak için 2 seçin.
+Grup adı olarak Gezginler, açıklama olarak Hafta sonu, kurucu adı olarak
+Ece girin. En az 10 karakterlik bir deneme parolası belirleyin. Parola
+yazarken ekranda görünür. Kurucunun oturumu otomatik açılır. Ekrandaki
+grup ve üye kimliklerini not edin. Mevcut hesapla giriş için menü 13'ü seçin.
+
+İlk denemede menü 2 ile bir arkadaş ekleyin. Menü 5 üzerinden iki farklı
+şablonu gelecek hafta için planlayın. Menü 6 ile uygun seçenekleri inceleyin.
+Menü 7 ile oylamayı açıp ilk oyunuzu verin. Arkadaşınız menü 13 ile kendi
+hesabına geçip oy verebilir. Sonucu gördükten sonra menü 8 ile katılımınızı
+bildirin. Menü 0 ile çıkıp tekrar açarak kayıtlarınızı kontrol edin.
+
+Ana menü numaraları
+-------------------
 
  1  Kurucu için parola belirleyin. Eski hesaplar için bölüm 4'e bakın.
     Grup oluşturun. Yönetici otomatik eklenir. Grubu listeleyip düzenleyin.
@@ -152,19 +229,53 @@ app giriş ve ana menü, app.menu işlem ekranları, model varlıklar ve enum’
 interfaces sözleşmeler, service iş kuralları, repository veri deposu,
 util yardımcı işlemler, exception özel hatalar içindir.
 
-24.12.2026 tarihinde mvn -o test ile 74 test geçti, hata ve atlanan test yok.
 Testler geçici veri klasörleri kullanır. T31, programı iki ayrı JVM’de başlatır.
 T31 senaryo girdisi src/test/resources/konsol-senaryosu.txt içindedir.
 Yalnızca bu testi çalıştırmak için
 
     mvn "-Dtest=HadiBiPlanTest#onIkiMenuVeIkinciAcilis" test
 
-Test sınıfı src/test/java/com/hadibiplan/HadiBiPlanTest.java
-Sonuçlar target/surefire-reports/ altında üretilir.
-PROJE_DOKUMANTASYONU.md bölüm 2 her maddeyi sınıf, metot ve testle eşleştirir.
 
-Sunum provası
--------------
+Test sınıfı src/test/java/com/hadibiplan/HadiBiPlanTest.java dosyasındadır.
+Test raporları target/surefire-reports/ klasöründe oluşturulur.
+
+6. Sorun giderme
+----------------
+"java", "javac" veya "mvn" komutu tanınmıyor
+    PowerShell'de Get-Command java,javac,mvn ile bulunan yolları inceleyin.
+    Eksik aracın bin klasörünü Path'e ekleyip terminali yeniden açın.
+
+"release version 17 not supported"
+    mvn -version ile Maven'in kullandığı JDK'yı kontrol edin. JAVA_HOME'u
+    JDK 17 klasörüne yönlendirin ve projeyi yeniden derleyin.
+
+"MissingProjectException" veya pom.xml bulunamadı
+    Terminalde bulunduğunuz dizini kontrol edin. Projenin src/ ve pom.xml
+    içeren ana klasörüne geçin.
+
+"Could not find or load main class"
+    mvn compile çalıştırın. Derleme başarılıysa bölüm 1'deki java komutunu
+    aynı klasörde tekrar deneyin. javac ile derlediyseniz -cp out kullanın.
+
+Türkçe karakterler bozuk görünüyor
+    Windows terminalinde chcp 65001 çalıştırıp programı bölüm 1'deki
+    UTF-8 seçeneğiyle açın. IDE'de konsol kodlamasını UTF-8 seçin.
+
+Kayıtlar görünmüyor veya veri dizini kilitli
+    Çalışma klasörünün doğru olduğunu ve data/ dizinine yazma izniniz
+    bulunduğunu kontrol edin. IDE'de veya başka bir terminalde açık olan
+    kopyayı menü 0 ile kapatın. Yedek almadan veri dosyalarını silmeyin.
+
+Oylama için yeterli aday çıkmıyor
+    En az iki gelecek tarihli plan oluşturun. Grubu, aktif üye sayısını,
+    kontenjanı, en düşük bütçeyi ve üyelerin uygun saatlerini kontrol edin.
+    Tarihsiz şablonları önce menü 5 üzerinden planlayın.
+
+7. Sunum provası
+----------------
+YouTube Liste Dışı sunum bağlantısı
+[Bağlantı henüz sağlanmadı. Teslimden önce bu satıra ve PDF raporun ilk sayfasına eklenmeli.]
+
 Bir arkadaş grubunun hafta sonu için plan yaptığını düşünün.
 
 1. Menü 1 ile grup oluşturun. Ekranda verilen grup ve üye kodlarını not alın.
@@ -184,7 +295,7 @@ işlemini yürütür. Yazma başarısız olursa eski tercihler geri yüklenir.
 Kalıtımı göstermek için PiknikEtkinligi ve SinemaEtkinligi sınıflarının
 ozelDetayOzeti metodunu karşılaştırın.
 
-6. Teslim
+8. Teslim
 ---------
 Teslim ve Sunum Kılavuzu uyarınca video 10–15 dakika, YouTube Liste Dışı
 olmalıdır. Bağlantı oturum açmadan kontrol edilmelidir. ZIP içine src/
