@@ -1368,15 +1368,19 @@ public class HadiBiPlanTest {
         var javaYolu = Path.of(System.getProperty("java.home"), "bin",
                 System.getProperty("os.name").startsWith("Windows") ? "java.exe" : "java");
         var cikti = tempDir.resolve("konsol.txt");
-        var islem = new ProcessBuilder(javaYolu.toString(), "-Dfile.encoding=UTF-8", "-cp",
+        var utf8 = java.nio.charset.StandardCharsets.UTF_8;
+        // JDK 17 ve daha yeni sürümlerde iki akış da aynı dosyaya yönlendiriliyor.
+        var islem = new ProcessBuilder(javaYolu.toString(), "-Dfile.encoding=UTF-8",
+                "-Dsun.stdout.encoding=UTF-8", "-Dsun.stderr.encoding=UTF-8",
+                "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8", "-cp",
                 siniflar.toString(), "com.hadibiplan.app.Main").directory(tempDir.toFile())
                 .redirectErrorStream(true).redirectOutput(cikti.toFile()).start();
         try {
             try (var giris = islem.getOutputStream()) {
-                giris.write(girdi.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                giris.write(girdi.getBytes(utf8));
             }
             assertTrue(islem.waitFor(30, java.util.concurrent.TimeUnit.SECONDS));
-            var metin = java.nio.file.Files.readString(cikti);
+            var metin = java.nio.file.Files.readString(cikti, utf8);
             assertEquals(0, islem.exitValue(), metin);
             assertFalse(metin.contains("[HATA]"), metin);
             assertTrue(metin.contains(beklenenKapanis), metin);

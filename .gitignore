@@ -8,7 +8,7 @@
 *.iml
 
 # Yerel kilit, kurtarma dosyaları ve yedekler
-/data/.uygulama.lock
-/data/.kayit-suruyor
-/data/onceki-kayit.zip
+/data_eski/.uygulama.lock
+/data_eski/.kayit-suruyor
+/data_eski/onceki-kayit.zip
 /data/*.bak

@@ -1,0 +1,2 @@
+YONETICI|UYE-001|Tuana Naz Işık|yonetici@hadibiplan.local|-|GRP-001|2000.0|PIKNIK|SATURDAY,SUNDAY|10:00|20:00|2026-12-25|Grup kurucusu||true|false|true|true|Gölbaşı|v1:amE5sfFCn+A5L/uh6fPmtA==:U1lkQwioAJ2VERqMfPtTnJMLnhQCrIj3yKQ7iaj0RFc=
+STANDART|UYE-002|Fatma Şafak|uye@hadibiplan.local|05641237889|GRP-001||||||2026-12-25||K|true|true|false|false||v1:eFBSu8lexuVwRmtWMjmGlw==:SnnWKufsWkH1TeXw35ZPCTQuc9A2lOmt0yLciMILH0o=

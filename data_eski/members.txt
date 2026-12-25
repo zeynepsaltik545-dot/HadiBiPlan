@@ -1,0 +1,2 @@
+YONETICI|UYE-001|Zeynep Saltık|yonetici@hadibiplan.local|-|GRP-001||||||2026-12-25|Grup kurucusu||true|false|true|true||v1:IV0HhpL+W9en1+KN014DJA==:+uAmpmzs3oKPZ4gzzemhM1tynH5B7T+Z+wGN4gFzbZ4=
+YONETICI|UYE-002|Tuana Naz Işık|yonetici@hadibiplan.local|-|GRP-002||||||2026-12-25|Grup kurucusu||true|false|true|true||v1:+GmJHgdwsScamARU14x1Nw==:MCgJPOj6yXRZPDT+q2Z7tuOKNXK+qfU9riZzvDJ6j0E=
