@@ -10,8 +10,8 @@ Hazırlayan: Tuana Naz IŞIK   25181616066
             Zeynep SALTIK    25181616070
 Teknoloji : Java 17, Maven, JUnit 5 (konsol uygulaması)
 
-SUNUM VİDEOSU (YouTube, Liste Dışı)
->>> BAĞLANTIYI BURAYA YAPIŞTIRIN <<<
+SUNUM VİDEOSU (YouTube)
+https://youtu.be/Cld4eNpaHdg
 
 
 İÇİNDEKİLER
