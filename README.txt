@@ -1,3 +1,4 @@
+﻿
 ======================================================================
                               HadiBiPlan
      Arkadaş Grupları İçin Akıllı Etkinlik Planlama ve Takip Sistemi
@@ -26,6 +27,8 @@ SUNUM VİDEOSU (YouTube, Liste Dışı)
    9. Proje yapısı ve nesne yönelimli tasarım
   10. Testler
   11. Sorun giderme
+  12. Sunum provası ve teslim
+  13. Proje katkıları
 
 
 ======================================================================
@@ -377,4 +380,63 @@ Kayıtlar görünmüyor veya veri dizini kullanımda
 "Geçersiz sayı formatı"
   Sorulan şey bir sıra numarasıdır; etkinlik kimliği değil, yalnızca
   sayı girin.
+
+
 ======================================================================
+12. SUNUM PROVASI VE TESLİM
+======================================================================
+YouTube Liste Dışı sunum bağlantısı:
+[Bağlantı henüz sağlanmadı. Teslimden önce bu satıra ve PDF raporun
+ilk sayfasına eklenmeli.]
+
+Bir arkadaş grubunun hafta sonu için plan yaptığını düşünün.
+
+1. Menü 1 ile grup oluşturun. Ekranda verilen grup ve üye kodlarını not alın.
+2. Menü 2 ile arkadaş ekleyin. Menü 3 ile kendi bütçenizi, ilgi alanlarınızı
+   ve uygun günlerinizi girin. Hatalı gün yazıp tekrar sorulduğunu gösterin.
+3. Menü 5 ile iki farklı gelecek tarihe şablondan etkinlik planlayın.
+   Menü 6 ile önerileri karşılaştırın. OneriService içinde ilgi, bütçe
+   ve konumun puana nasıl katkı yaptığını anlatın.
+4. Menü 7 ile oylama açın. Kapanış ilk etkinlikten önce olsun. Oy verin,
+   menü 13 ile hesap değiştirip diğer üyeyle de oy kullanın.
+5. Menü 8 ile katılım bildirin. Menü 0 ile çıkıp programı yeniden açın.
+   Katılım kaydını tekrar göstererek dosyaya yazma işlemini açıklayın.
+
+Kod anlatımı için tek bir işlemi takip edin. ProfilMenu kullanıcıdan
+tercihleri alır. GrupService değişikliği denetler. VeriYonetimi kayıt
+işlemini yürütür. Yazma başarısız olursa eski tercihler geri yüklenir.
+Kalıtımı göstermek için PiknikEtkinligi ve SinemaEtkinligi sınıflarının
+ozelDetayOzeti metodunu karşılaştırın.
+
+Teslim ve Sunum Kılavuzu uyarınca video 10–15 dakika, YouTube Liste Dışı
+olmalıdır. Bağlantı oturum açmadan kontrol edilmelidir. ZIP içine src/
+(test kaynakları dahil), data/, pom.xml, README.txt, PDF rapor ve PDF/PPTX
+sunum eklenir. target/, out/, .class, özel yedekler ve video eklenmez.
+Tam puan teslimi 28 Aralık 2026 saat 23.59'a kadardır.
+30 Aralık 2026 saat 23.59’a kadar geç teslimler %75 üzerinden değerlendirilir.
+
+
+
+======================================================================
+13. PROJE KATKILARI
+======================================================================
+
+Tuana Naz Işık:
+- Paket yapısının tasarlanması ve düzenlenmesi
+- Sınıf diyagramının hazırlanması
+- Interface yapılarının oluşturulması
+- Özel Exception sınıflarının geliştirilmesi
+- Kullanici abstract sınıfının tasarlanması
+- Private ve protected erişim belirleyicilerinin uygulanması
+- Kalıtım (Inheritance) ve çok biçimlilik (Polymorphism)
+
+Zeynep Saltık:
+- Generic yapılar ve koleksiyonların geliştirilmesi
+- Thread ve Runnable kullanılarak çoklu iş parçacığı işlemleri
+- Dosya işlemleri ve tarih-saat yönetimi
+- Menü yapısının ve menü yönetiminin geliştirilmesi
+- VeriYonetimi sınıfının geliştirilmesi
+- Singleton tasarım deseni, static ve final kullanımları
+
+======================================================================
+
